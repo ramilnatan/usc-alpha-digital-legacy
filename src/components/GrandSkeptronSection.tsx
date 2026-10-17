@@ -1,68 +1,87 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { ArrowUpRight, CalendarDays, FileText, X } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, FileText, UserRound, X } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 
 type DirectoryRecord = {
   id: string;
   year: string;
   fullName: string;
-  historicalNote?: string;
-  supportingDocumentation?: string;
 };
 
-// Hardcoded historical records for the initial presentation.
-// Preserve supplied entries and ordering. Supabase integration is planned later.
-const directoryRecords: DirectoryRecord[] = [
-  { id: 'gs-1990-1', year: '1990', fullName: 'Clark Algallar' },
-  { id: 'gs-1991-1', year: '1991', fullName: 'Glenn Edward Dael' },
-  { id: 'gs-1992-1', year: '1992', fullName: 'Dexter Duremdes' },
-  {
-    id: 'gs-1993-1',
-    year: '1993',
-    fullName: 'Justice Mandolado',
-    historicalNote: 'Served from June through September.',
-  },
-  { id: 'gs-1993-2', year: '1993', fullName: 'Bataan (Batz) Coliflores' },
-  { id: 'gs-1994-1', year: '1994', fullName: 'Lex (Lexboy) Manapsal' },
-  { id: 'gs-1995-1', year: '1995', fullName: 'Marssus Lamagon' },
-  { id: 'gs-1996-1', year: '1996', fullName: 'Frederic Vincent Agcaoili' },
-  { id: 'gs-1997-1', year: '1997', fullName: 'Frederic Vincent Agcaoili' },
-  { id: 'gs-1998-1', year: '1998', fullName: 'Ferdinand Apas' },
-  { id: 'gs-1999-1', year: '1999', fullName: 'Ferdinand Apas' },
-  { id: 'gs-2000-1', year: '2000', fullName: 'Tonyson Luther Lee' },
-  { id: 'gs-2001-1', year: '2001', fullName: 'Mark Anthony (Basti) Laus' },
-  { id: 'gs-2002-1', year: '2002', fullName: 'Omar James (OJ) Sievert' },
-  { id: 'gs-2002-2', year: '2002', fullName: 'Keneth Lee' },
-  { id: 'gs-2002-3', year: '2002', fullName: 'Jason Nazareth' },
-  { id: 'gs-2003-1', year: '2003', fullName: 'Anthony John (Antoy) Apura' },
-  { id: 'gs-2004-1', year: '2004', fullName: 'Joel Costelo' },
-  { id: 'gs-2005-1', year: '2005', fullName: 'Patrick James Polina' },
-  { id: 'gs-2006-1', year: '2006', fullName: 'Peter Melan' },
-  { id: 'gs-2007-1', year: '2007', fullName: 'Jayryl Morados' },
-  { id: 'gs-2008-1', year: '2008', fullName: 'Jhurds Neo' },
-  { id: 'gs-2009-1', year: '2009', fullName: 'Vincenzo Chua' },
-  { id: 'gs-2010-1', year: '2010', fullName: 'Francis Artemio “Ishoboy”' },
-  { id: 'gs-2011-1', year: '2011', fullName: 'Ken Byron Limpio' },
-  { id: 'gs-2012-1', year: '2012', fullName: 'Michael Caballer' },
-  { id: 'gs-2013-1', year: '2013', fullName: 'Reickmann Gesel (Ikee) Patangan' },
-  { id: 'gs-2014-1', year: '2014', fullName: 'Linlee Pino' },
-  { id: 'gs-2015-1', year: '2015', fullName: 'John Quilaquil' },
-  { id: 'gs-2016-1', year: '2016', fullName: 'Jairus Francis Albano' },
-  { id: 'gs-2017-1', year: '2017', fullName: 'Joseph Peñaranda' },
-  { id: 'gs-2018-1', year: '2018', fullName: 'John Renz Sarion' },
-  { id: 'gs-2019-1', year: '2019', fullName: 'John Renz Sarion' },
-  { id: 'gs-2020-1', year: '2020', fullName: 'Nathaniel Carl Alipe' },
-  { id: 'gs-2021-1', year: '2021', fullName: 'Nathaniel Carl Alipe' },
-  { id: 'gs-2022-1', year: '2022', fullName: 'Louis Kent Cruz' },
-  { id: 'gs-2023-1', year: '2023', fullName: 'Louis Kent Cruz' },
-  { id: 'gs-2024-1', year: '2024', fullName: 'Dexter Barilea' },
-  { id: 'gs-2025-1', year: '2025', fullName: 'Dexter Barilea' },
-  { id: 'gs-2026-1', year: '2026', fullName: 'Sean Mesa' },
-];
+type MasterMemberRow = {
+  first_name: string | null;
+  middle_name: string | null;
+  last_name: string | null;
+  suffix: string | null;
+};
+
+type ServiceRecordRow = {
+  id: string;
+  service_year: number | null;
+  master_members: MasterMemberRow | MasterMemberRow[] | null;
+};
+
+type FetchState = {
+  status: 'loading' | 'error' | 'ready';
+  records: DirectoryRecord[];
+  errorMessage: string | null;
+};
+
+function toFullName(member: MasterMemberRow): string {
+  return [member.first_name, member.middle_name, member.last_name, member.suffix]
+    .filter((part): part is string => Boolean(part && part.trim().length > 0))
+    .join(' ');
+}
+
+function toDirectoryRecord(row: ServiceRecordRow): DirectoryRecord {
+  const member = Array.isArray(row.master_members) ? row.master_members[0] : row.master_members;
+  const fullName = member ? toFullName(member) : '';
+
+  return {
+    id: row.id,
+    year: row.service_year === null ? '—' : String(row.service_year),
+    fullName: fullName.length > 0 ? fullName : 'Name pending verification',
+  };
+}
 
 function GrandSkeptronSection() {
+  const [fetchState, setFetchState] = useState<FetchState>({ status: 'loading', records: [], errorMessage: null });
+  const [retryCount, setRetryCount] = useState(0);
   const [selectedRecord, setSelectedRecord] = useState<DirectoryRecord | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadDirectory = async (): Promise<void> => {
+      const { data, error } = await supabase
+        .from('officer_service_records')
+        .select('id, service_year, master_members:master_members!inner ( first_name, middle_name, last_name, suffix )')
+        .eq('organizational_context', 'RESIDENCE')
+        .eq('officer_position', 'GS')
+        .order('service_year', { ascending: true });
+
+      if (cancelled) return;
+
+      if (error) {
+        setFetchState({ status: 'error', records: [], errorMessage: error.message });
+        return;
+      }
+
+      setFetchState({
+        status: 'ready',
+        records: ((data ?? []) as ServiceRecordRow[]).map(toDirectoryRecord),
+        errorMessage: null,
+      });
+    };
+
+    void loadDirectory();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [retryCount]);
 
   useEffect(() => {
     if (!selectedRecord) {
@@ -89,6 +108,72 @@ function GrandSkeptronSection() {
     if (event.target === event.currentTarget) {
       setSelectedRecord(null);
     }
+  };
+
+  const renderDirectory = (): React.ReactNode => {
+    if (fetchState.status === 'loading') {
+      return (
+        <div className="flex flex-col items-center gap-4 py-14 text-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/20 border-t-[#ffd500]" aria-hidden="true" />
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/60">Loading the directory…</p>
+        </div>
+      );
+    }
+
+    if (fetchState.status === 'error') {
+      return (
+        <div className="flex flex-col items-center gap-4 py-12 text-center">
+          <CalendarDays className="text-[#ed1c24]" size={26} strokeWidth={1.5} />
+          <p className="max-w-xl font-serif text-xl leading-snug text-white">The Grand Skeptron directory could not be loaded right now.</p>
+          {fetchState.errorMessage && (
+            <p className="max-w-xl rounded-lg border border-[#ed1c24]/30 bg-[#ed1c24]/10 px-4 py-2 text-xs leading-5 text-white/70">
+              {fetchState.errorMessage}
+            </p>
+          )}
+          <button
+            type="button"
+            className="mt-1 inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/[0.06] px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition hover:border-[#ffd500]/60 hover:text-[#ffd500] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd500] focus-visible:ring-offset-2 focus-visible:ring-offset-[#083f2b]"
+            onClick={() => setRetryCount((count) => count + 1)}
+          >
+            Try again
+          </button>
+        </div>
+      );
+    }
+
+    if (fetchState.records.length === 0) {
+      return (
+        <div className="flex flex-col items-center gap-3 py-12 text-center">
+          <UserRound className="text-[#ffd500]" size={26} strokeWidth={1.5} />
+          <p className="max-w-xl font-serif text-xl leading-snug text-white">No Residence Grand Skeptron records are published yet.</p>
+          <p className="max-w-xl text-sm leading-6 text-white/60">Records will appear here once approved in the official membership registry.</p>
+        </div>
+      );
+    }
+
+    return fetchState.records.map((record) => (
+      <button
+        type="button"
+        key={record.id}
+        className="group flex w-full items-center justify-between gap-4 border-b border-white/10 px-3 py-3 text-left text-white transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ffd500] sm:px-5"
+        onClick={() => handleDirectoryClick(record)}
+        aria-haspopup="dialog"
+      >
+        <span className="flex min-w-0 items-baseline gap-3 sm:gap-5">
+          <span className="w-12 shrink-0 font-semibold tabular-nums text-[#ffd500]">
+            {record.year}
+          </span>
+          <span className="text-sm leading-6 sm:text-base">
+            {record.fullName}
+          </span>
+        </span>
+        <ArrowUpRight
+          size={17}
+          className="shrink-0 text-[#ed1c24] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+          aria-hidden="true"
+        />
+      </button>
+    ));
   };
 
   return (
@@ -184,8 +269,8 @@ function GrandSkeptronSection() {
               </h3>
             </div>
             <p className="max-w-md text-sm leading-6 text-white/60">
-              Honoring the Grand Skeptrons who have helped shape the USC Alpha legacy from
-              1990 through 2026.
+              Honoring the Residence Grand Skeptrons who have helped shape the USC Alpha
+              legacy, as recorded in the official registry.
             </p>
           </div>
 
@@ -195,36 +280,14 @@ function GrandSkeptronSection() {
               Historical service years
             </div>
 
-            <div className="ml-auto w-full max-w-3xl">
-              {directoryRecords.map((record) => (
-                <button
-                  type="button"
-                  key={record.id}
-                  className="group flex w-full items-center justify-between gap-4 border-b border-white/10 px-3 py-3 text-left text-white transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ffd500] sm:px-5"
-                  onClick={() => handleDirectoryClick(record)}
-                  aria-haspopup="dialog"
-                >
-                  <span className="flex min-w-0 items-baseline gap-3 sm:gap-5">
-                    <span className="w-12 shrink-0 font-semibold tabular-nums text-[#ffd500]">
-                      {record.year}
-                    </span>
-                    <span className="text-sm leading-6 sm:text-base">
-                      {record.fullName}
-                    </span>
-                  </span>
-                  <ArrowUpRight
-                    size={17}
-                    className="shrink-0 text-[#ed1c24] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
-                    aria-hidden="true"
-                  />
-                </button>
-              ))}
+            <div className="mx-auto w-full max-w-3xl">
+              {renderDirectory()}
             </div>
 
             <p className="mt-5 flex items-center gap-2 text-xs leading-5 text-white/45">
               <FileText size={14} />
-              Historical records are presented for review; additional details and documentation
-              may be added after verification.
+              Names and service years are shown from the official registry; no personal
+              information beyond the public record is displayed.
             </p>
           </div>
         </div>
@@ -232,53 +295,63 @@ function GrandSkeptronSection() {
 
       {selectedRecord && (
         <div
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#031c13]/80 p-4 backdrop-blur-sm sm:items-center"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[#02120b]/80 p-4 backdrop-blur-sm motion-safe:transition-opacity sm:items-center"
           role="presentation"
           onMouseDown={handleOverlayClick}
         >
           <div
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-white/15 bg-[#f7f7f2] p-6 text-[#083f2b] shadow-2xl sm:p-8"
+            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#ffd500]/40 bg-gradient-to-b from-[#0d5c3a]/95 via-[#08402a]/95 to-[#04281a]/95 text-white shadow-[0_30px_90px_rgba(0,0,0,0.55)] backdrop-blur-xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="record-dialog-title"
           >
-            <div className="flex items-start justify-between gap-5">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#967600]">
-                  Historical Leadership Record
-                </p>
-                <h3
-                  id="record-dialog-title"
-                  className="mt-3 font-serif text-3xl leading-tight"
-                >
-                  {selectedRecord.year} — {selectedRecord.fullName}
-                </h3>
-              </div>
-              <button
-                type="button"
-                ref={closeButtonRef}
-                aria-label="Close leadership record"
-                className="rounded-full p-2 text-[#083f2b]/60 transition hover:bg-[#083f2b]/10 hover:text-[#083f2b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ed1c24]"
-                onClick={() => setSelectedRecord(null)}
-              >
-                <X size={20} />
-              </button>
-            </div>
+            <div
+              className="pointer-events-none absolute -left-16 -top-16 h-52 w-52 rounded-full bg-[#ffd500]/10 blur-2xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute -bottom-20 -right-14 h-60 w-60 rounded-full bg-white/[0.07] blur-2xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#ffd500]/60 to-transparent"
+              aria-hidden="true"
+            />
 
-            <div className="mt-8 space-y-5 border-t border-[#083f2b]/10 pt-6 text-sm leading-6">
-              <p>
-                <strong>Service Year / Term:</strong> {selectedRecord.year}
+            <button
+              type="button"
+              ref={closeButtonRef}
+              aria-label="Close leadership record"
+              className="absolute right-4 top-4 z-10 rounded-full border border-white/15 bg-white/[0.06] p-2 text-white/70 transition hover:border-[#ffd500]/60 hover:bg-white/[0.12] hover:text-[#ffd500] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd500]"
+              onClick={() => setSelectedRecord(null)}
+            >
+              <X size={18} />
+            </button>
+
+            <div className="relative px-6 pb-8 pt-10 sm:px-9 sm:pb-10 sm:pt-12">
+              <p className="text-center text-[10px] font-semibold uppercase tracking-[0.2em] text-[#ffd500]">
+                Residence Grand Skeptron
               </p>
-              <p>
-                <strong>Historical Note:</strong>{' '}
-                {selectedRecord.historicalNote ??
-                  'Additional historical details have not yet been supplied for verification.'}
+
+              <div className="mx-auto mt-7 flex h-36 w-36 items-center justify-center rounded-full border border-[#ffd500]/30 bg-white/[0.05] shadow-inner">
+                <UserRound size={64} strokeWidth={1} className="text-white/35" aria-hidden="true" />
+              </div>
+              <p className="mt-3 text-center text-[9px] uppercase tracking-[0.2em] text-white/40">
+                Portrait pending verification
               </p>
-              <p>
-                <strong>Supporting Documentation:</strong>{' '}
-                {selectedRecord.supportingDocumentation ??
-                  'Supporting documentation has not yet been supplied.'}
-              </p>
+
+              <h3
+                id="record-dialog-title"
+                className="mt-6 text-center font-serif text-3xl leading-tight text-white sm:text-4xl"
+              >
+                {selectedRecord.fullName}
+              </h3>
+
+              <div className="mx-auto mt-6 inline-flex w-full items-center justify-center gap-3 rounded-xl border border-[#ffd500]/25 bg-white/[0.04] px-5 py-3">
+                <CalendarDays size={15} className="text-[#ffd500]" aria-hidden="true" />
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">Service Year</span>
+                <span className="font-semibold tabular-nums text-[#ffd500]">{selectedRecord.year}</span>
+              </div>
             </div>
           </div>
         </div>
