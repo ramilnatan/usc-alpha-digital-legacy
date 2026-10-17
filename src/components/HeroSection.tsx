@@ -61,9 +61,9 @@ function HeroSection() {
               </button>
               {isLegacyOpen && (
                 <div className="legacy-menu" role="menu">
-                  <a href="#history" role="menuitem">USC Alpha History</a>
-                  <a href="#akrho-history" role="menuitem">AKRHO Cebu History</a>
-                  <a href="#pioneers" role="menuitem">Pioneers</a>
+                  <a href="#history" role="menuitem" onClick={() => setIsLegacyOpen(false)}>USC Alpha History</a>
+                  <a href="#akrho-history" role="menuitem" onClick={() => setIsLegacyOpen(false)}>AKRHO Cebu History</a>
+                  <a href="#pioneers" role="menuitem" onClick={() => setIsLegacyOpen(false)}>Pioneers</a>
                 </div>
               )}
             </div>
@@ -91,9 +91,9 @@ function HeroSection() {
           </button>
           {isLegacyOpen && (
             <div className="mobile-submenu">
-              <a href="#history">USC Alpha History</a>
-              <a href="#akrho-history">AKRHO Cebu History</a>
-              <a href="#pioneers">Pioneers</a>
+              <a href="#history" onClick={() => { setIsLegacyOpen(false); setIsMenuOpen(false); }}>USC Alpha History</a>
+              <a href="#akrho-history" onClick={() => { setIsLegacyOpen(false); setIsMenuOpen(false); }}>AKRHO Cebu History</a>
+              <a href="#pioneers" onClick={() => { setIsLegacyOpen(false); setIsMenuOpen(false); }}>Pioneers</a>
             </div>
           )}
           {navigationItems.map((item) => (
