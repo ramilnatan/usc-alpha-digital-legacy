@@ -1,12 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    'Supabase configuration error: VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY must both be defined in the environment. Values may not be empty.',
-  );
-}
+// USC Alpha's own Supabase project. Hard-coded at the owner's request because the
+// platform regenerates .env from its own template on every session, resetting the
+// VITE_* values to a different project.
+const supabaseUrl = 'https://yipzfgwarhroshymsths.supabase.co';
+const supabaseAnonKey = 'sb_publishable_rBO1AUo3nn-aXdDx7b6z2A_Cu4-tGpj';
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
