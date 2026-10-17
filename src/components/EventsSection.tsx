@@ -25,7 +25,14 @@ type EventRow = {
 
 const noHistoricalRecordsMessage = 'No historical event records are available for this period yet. Records may be added as historical information is recovered and verified.';
 
-const today = (): string => new Date().toISOString().slice(0, 10);
+// en-CA formats as YYYY-MM-DD; Asia/Manila pins "today" to the Philippine calendar
+// so the upcoming/historical split is identical for visitors in any timezone.
+const today = (): string => new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Manila',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+}).format(new Date());
 
 function toEventRecord(row: EventRow): EventRecord {
   const date = row.event_date ? row.event_date.slice(0, 10) : '';
