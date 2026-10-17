@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, CalendarDays, ImageOff, MapPin } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 
 type EventRecord = {
   id: string;
@@ -13,15 +14,48 @@ type EventRecord = {
   photograph?: string;
 };
 
-const publishedEvents: EventRecord[] = [];
+type EventRow = {
+  id: string;
+  title: string | null;
+  event_type: string | null;
+  event_date: string | null;
+  description: string | null;
+  location: string | null;
+};
 
 const noHistoricalRecordsMessage = 'No historical event records are available for this period yet. Records may be added as historical information is recovered and verified.';
+
+const today = (): string => new Date().toISOString().slice(0, 10);
+
+function toEventRecord(row: EventRow): EventRecord {
+  const date = row.event_date ? row.event_date.slice(0, 10) : '';
+  const description = row.description ?? '';
+  const excerpt = description.length > 180
+    ? `${description.slice(0, 180).replace(/\s+\S*$/, '')}…`
+    : description;
+
+  return {
+    id: row.id,
+    name: row.title ?? 'Untitled event',
+    date,
+    year: date ? date.slice(0, 4) : '',
+    location: row.location ?? '',
+    shortDescription: excerpt,
+    fullDescription: description,
+  };
+}
 
 function getEventIdFromHash(hash: string): string | null {
   return hash.startsWith('#events/') ? hash.slice('#events/'.length) : null;
 }
 
+type FetchState = {
+  status: 'loading' | 'error' | 'ready';
+  events: EventRecord[];
+};
+
 function EventsSection() {
+  const [fetchState, setFetchState] = useState<FetchState>({ status: 'loading', events: [] });
   const [selectedYear, setSelectedYear] = useState<string | null>(null);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(() => getEventIdFromHash(window.location.hash));
 
@@ -34,10 +68,37 @@ function EventsSection() {
     return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  const selectedEvent = publishedEvents.find((event) => event.id === selectedEventId) ?? null;
-  const upcomingEvents = useMemo(() => publishedEvents.filter((event) => event.date >= new Date().toISOString().slice(0, 10)), []);
-  const historicalYears = useMemo(() => Array.from(new Set(publishedEvents.map((event) => event.year))).sort((first, second) => Number(second) - Number(first)), []);
-  const historicalEvents = selectedYear ? publishedEvents.filter((event) => event.year === selectedYear) : [];
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadEvents = async (): Promise<void> => {
+      const { data, error } = await supabase
+        .from('events')
+        .select('id, title, event_type, event_date, description, location')
+        .order('event_date', { ascending: false });
+
+      if (cancelled) return;
+
+      if (error) {
+        setFetchState({ status: 'error', events: [] });
+        return;
+      }
+
+      setFetchState({ status: 'ready', events: (data as EventRow[]).map(toEventRecord) });
+    };
+
+    void loadEvents();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const { status, events } = fetchState;
+  const selectedEvent = events.find((event) => event.id === selectedEventId) ?? null;
+  const upcomingEvents = useMemo(() => events.filter((event) => event.date >= today()), [events]);
+  const historicalYears = useMemo(() => Array.from(new Set(events.map((event) => event.year))).sort((first, second) => Number(second) - Number(first)), [events]);
+  const historicalEvents = selectedYear ? events.filter((event) => event.year === selectedYear) : [];
 
   const openEventDetails = (event: EventRecord): void => {
     window.location.hash = `events/${event.id}`;
@@ -46,6 +107,40 @@ function EventsSection() {
   const returnToEvents = (): void => {
     window.location.hash = 'events';
   };
+
+  if (status === 'loading') {
+    return (
+      <section id="events" className="scroll-mt-24 bg-[#f7f7f2] text-[#083f2b]">
+        <div className="mx-auto max-w-[1440px] px-6 py-24 sm:px-10 sm:py-32 lg:px-16">
+          <div className="flex flex-col items-center gap-4 py-16 text-center">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-[#083f2b]/20 border-t-[#ed1c24]" aria-hidden="true" />
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#083f2b]/60">Loading the event archive…</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <section id="events" className="scroll-mt-24 bg-[#f7f7f2] text-[#083f2b]">
+        <div className="mx-auto max-w-[1440px] px-6 py-24 sm:px-10 sm:py-32 lg:px-16">
+          <div className="flex flex-col items-center gap-4 py-16 text-center">
+            <CalendarDays className="text-[#ed1c24]" size={28} strokeWidth={1.5} />
+            <p className="max-w-xl font-serif text-xl leading-snug text-[#083f2b]">The event archive could not be loaded right now.</p>
+            <p className="max-w-md text-sm leading-6 text-[#083f2b]/60">Please try again in a moment. If the problem continues, the archive may be temporarily unavailable.</p>
+            <button
+              type="button"
+              className="mt-2 inline-flex items-center gap-2 rounded-lg border border-[#083f2b]/20 bg-white px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#083f2b] transition hover:text-[#ed1c24] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ed1c24] focus-visible:ring-offset-4"
+              onClick={() => setFetchState({ status: 'loading', events: [] })}
+            >
+              Try again
+            </button>
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   if (selectedEvent) {
     return (
@@ -64,7 +159,9 @@ function EventsSection() {
             <h2 className="max-w-4xl font-serif text-4xl leading-[1.05] tracking-[-0.04em] sm:text-6xl">{selectedEvent.name}</h2>
             <div className="mt-7 flex flex-wrap gap-x-6 gap-y-3 text-sm text-[#083f2b]/70">
               <span className="inline-flex items-center gap-2"><CalendarDays size={16} />{selectedEvent.date}</span>
-              <span className="inline-flex items-center gap-2"><MapPin size={16} />{selectedEvent.location}</span>
+              {selectedEvent.location && (
+                <span className="inline-flex items-center gap-2"><MapPin size={16} />{selectedEvent.location}</span>
+              )}
             </div>
             <div className="mt-12 grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
               <div className="overflow-hidden rounded-2xl bg-[#083f2b]">
@@ -153,7 +250,7 @@ function EventCard({ event, onViewDetails }: EventCardProps) {
       <div className="p-6">
         <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#967600]">{event.date}</p>
         <h4 className="mt-3 font-serif text-2xl leading-tight">{event.name}</h4>
-        <p className="mt-3 flex items-center gap-2 text-xs text-[#083f2b]/60"><MapPin size={14} />{event.location}</p>
+        {event.location && <p className="mt-3 flex items-center gap-2 text-xs text-[#083f2b]/60"><MapPin size={14} />{event.location}</p>}
         <p className="mt-5 text-sm leading-6 text-[#083f2b]/70">{event.shortDescription}</p>
         <button type="button" className="mt-6 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#083f2b] transition hover:text-[#ed1c24] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ed1c24] focus-visible:ring-offset-4" onClick={() => onViewDetails(event)}>View Details <ArrowUpRight size={15} /></button>
       </div>
