@@ -56,6 +56,7 @@ type FetchState = {
 
 function EventsSection() {
   const [fetchState, setFetchState] = useState<FetchState>({ status: 'loading', events: [] });
+  const [retryCount, setRetryCount] = useState(0);
   const [selectedYear, setSelectedYear] = useState<string | null>(null);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(() => getEventIdFromHash(window.location.hash));
 
@@ -92,7 +93,7 @@ function EventsSection() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [retryCount]);
 
   const { status, events } = fetchState;
   const selectedEvent = events.find((event) => event.id === selectedEventId) ?? null;
@@ -132,7 +133,7 @@ function EventsSection() {
             <button
               type="button"
               className="mt-2 inline-flex items-center gap-2 rounded-lg border border-[#083f2b]/20 bg-white px-5 py-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#083f2b] transition hover:text-[#ed1c24] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ed1c24] focus-visible:ring-offset-4"
-              onClick={() => setFetchState({ status: 'loading', events: [] })}
+              onClick={() => setRetryCount((count) => count + 1)}
             >
               Try again
             </button>
