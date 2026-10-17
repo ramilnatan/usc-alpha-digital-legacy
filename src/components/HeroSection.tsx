@@ -33,7 +33,7 @@ function HeroSection() {
   const completedYears = getCompletedYears(new Date());
 
   return (
-    <section className="relative isolate flex min-h-screen flex-col pt-24 sm:pt-28 lg:pt-32">
+    <section className="relative isolate z-30 flex min-h-screen flex-col pt-24 sm:pt-28 lg:pt-32">
       <div className="heritage-glow heritage-glow-left" aria-hidden="true" />
       <div className="heritage-glow heritage-glow-right" aria-hidden="true" />
 
