@@ -1,0 +1,164 @@
+import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown, LayoutDashboard, UsersRound } from 'lucide-react';
+import MemberNavbar from '@/components/MemberNavbar';
+import AdminMemberManagementSection from '@/components/AdminMemberManagementSection';
+
+type DashboardModule = 'home' | 'member-management';
+
+interface AdminDashboardPageProps {
+  onSignOut: () => Promise<void>;
+  onBackToCommunity: () => void;
+}
+
+const FUTURE_MODULE_NAMES = ['USC Alpha Residence', 'Alumni Management', 'Announcements'] as const;
+
+function AdminDashboardPage({ onSignOut, onBackToCommunity }: AdminDashboardPageProps) {
+  const [activeModule, setActiveModule] = useState<DashboardModule>('home');
+  const [isModuleMenuOpen, setIsModuleMenuOpen] = useState(false);
+  const moduleMenuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isModuleMenuOpen) return;
+    const handlePointerDown = (pointerEvent: PointerEvent) => {
+      if (moduleMenuRef.current && !moduleMenuRef.current.contains(pointerEvent.target as Node)) {
+        setIsModuleMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (keyboardEvent: KeyboardEvent) => {
+      if (keyboardEvent.key === 'Escape') setIsModuleMenuOpen(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isModuleMenuOpen]);
+
+  const openMemberManagement = (): void => {
+    setActiveModule('member-management');
+    setIsModuleMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const backToHome = (): void => {
+    setActiveModule('home');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  return (
+    <section className="admin-view-section" aria-labelledby="admin-dashboard-title">
+      <MemberNavbar onSignOut={onSignOut} isAuthorizedAdmin />
+
+      <header className="admin-view-header">
+        <div>
+          <p className="admin-view-kicker">Admin Dashboard &middot; Authorized Only</p>
+          <p id="admin-dashboard-title" className="admin-view-heading">USC Alpha &mdash; Administrative Workspace</p>
+        </div>
+        <div className="admin-view-actions">
+          <button className="admin-view-secondary" type="button" onClick={onBackToCommunity}>
+            &larr; Community
+          </button>
+        </div>
+      </header>
+
+      {activeModule === 'home' ? (
+        <section className="dashboard-section" aria-label="Dashboard home">
+          <div className="directory-card">
+            <p className="directory-kicker">Control Center</p>
+            <h2 className="directory-title">Administrative Modules</h2>
+            <p className="directory-copy">
+              Restricted to authorized administrators (Admin #1 and Admin #2) according to the approved
+              permission matrix. Choose a module to open its dedicated workspace.
+            </p>
+
+            <div className="dashboard-picker-row">
+              <div className="relative" ref={moduleMenuRef}>
+                <button
+                  type="button"
+                  className="dashboard-picker-btn"
+                  aria-expanded={isModuleMenuOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setIsModuleMenuOpen((open) => !open)}
+                >
+                  <LayoutDashboard size={15} strokeWidth={1.8} aria-hidden="true" />
+                  Select Module
+                  <ChevronDown
+                    size={14}
+                    strokeWidth={1.8}
+                    className={isModuleMenuOpen ? 'rotate-180 transition-transform' : 'transition-transform'}
+                    aria-hidden="true"
+                  />
+                </button>
+                {isModuleMenuOpen && (
+                  <div className="legacy-menu" role="menu">
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="dashboard-picker-item"
+                      onClick={openMemberManagement}
+                    >
+                      <UsersRound size={15} strokeWidth={1.8} aria-hidden="true" />
+                      Member Management
+                    </button>
+                    {FUTURE_MODULE_NAMES.map((name) => (
+                      <button
+                        type="button"
+                        key={name}
+                        role="menuitem"
+                        className="member-nav-link-disabled dashboard-picker-item"
+                        aria-disabled="true"
+                        title="Coming soon"
+                      >
+                        {name}
+                        <span className="sr-only"> (coming soon)</span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="dashboard-modules">
+              <button type="button" className="dashboard-module-card" onClick={openMemberManagement}>
+                <span className="dashboard-module-icon">
+                  <UsersRound size={26} strokeWidth={1.5} aria-hidden="true" />
+                </span>
+                <span className="dashboard-module-copy">
+                  <span className="dashboard-module-name">Member Management</span>
+                  <span className="dashboard-module-desc">
+                    Master member list, Encode New Member, Active Status, and record actions.
+                  </span>
+                </span>
+                <ArrowRight className="dashboard-module-arrow" size={18} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="directory-note">
+              Additional administrative modules will appear here as they are approved. Each module keeps
+              its own dedicated view inside this workspace.
+            </p>
+          </div>
+        </section>
+      ) : (
+        <section className="dashboard-section" aria-label="Member Management module">
+          <div className="directory-card">
+            <div className="admin-view-header dashboard-subheader">
+              <div>
+                <p className="directory-kicker">Admin Dashboard</p>
+                <p className="admin-management-title">Member Management</p>
+              </div>
+              <button type="button" className="admin-view-secondary" onClick={backToHome}>
+                &larr; Back to Dashboard
+              </button>
+            </div>
+
+            <AdminMemberManagementSection />
+          </div>
+        </section>
+      )}
+    </section>
+  );
+}
+
+export default AdminDashboardPage;

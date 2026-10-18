@@ -1,45 +1,48 @@
+import { useEffect, useState } from 'react';
 import { Loader2, RefreshCw, ShieldAlert } from 'lucide-react';
-import MemberHeroSection from '@/components/MemberHeroSection';
-import MemberNavbar from '@/components/MemberNavbar';
-import FounderPioneersSection from '@/components/FounderPioneersSection';
-import PrivateGrandSkeptronSection from '@/components/PrivateGrandSkeptronSection';
-import MemberDirectorySection from '@/components/MemberDirectorySection';
-import AdminDashboardSection from '@/components/AdminDashboardSection';
+import CommunityPage from '@/components/CommunityPage';
+import AdminDashboardPage from '@/components/AdminDashboardPage';
+
+type AdminAreaRoute = 'community' | 'dashboard';
+
+function getAdminAreaRouteFromHash(): AdminAreaRoute {
+  return window.location.hash.startsWith('#private/dashboard') ? 'dashboard' : 'community';
+}
 
 
 interface AdminPrivateViewProps {
   onSignOut: () => Promise<void>;
-  onBackToSite: () => void;
   isAuthorizedAdmin: boolean;
 }
 
-function AdminPrivateView({ onSignOut, onBackToSite, isAuthorizedAdmin }: AdminPrivateViewProps) {
+function AdminPrivateView({ onSignOut, isAuthorizedAdmin }: AdminPrivateViewProps) {
+  const [adminRoute, setAdminRoute] = useState<AdminAreaRoute>(getAdminAreaRouteFromHash);
+
+  useEffect(() => {
+    const handleHashChange = () => setAdminRoute(getAdminAreaRouteFromHash());
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  if (adminRoute === 'dashboard') {
+    return (
+      <AdminDashboardPage
+        onSignOut={onSignOut}
+        onBackToCommunity={() => {
+          window.location.hash = '#private';
+        }}
+      />
+    );
+  }
+
   return (
-    <section className="admin-view-section" aria-labelledby="admin-view-title">
-      <MemberNavbar onSignOut={onSignOut} isAuthorizedAdmin={isAuthorizedAdmin} />
-      <header className="admin-view-header">
-        <div>
-          <p className="admin-view-kicker">Private View &middot; Authorized Only</p>
-          <p id="admin-view-title" className="admin-view-heading">USC Alpha &mdash; Admin #1</p>
-        </div>
-        <div className="admin-view-actions">
-          <button className="admin-view-secondary" type="button" onClick={onBackToSite}>
-            Public Site
-          </button>
-        </div>
-      </header>
-
-      <MemberHeroSection />
-
-      <FounderPioneersSection />
-
-      <PrivateGrandSkeptronSection />
-
-      <MemberDirectorySection isAuthorizedAdmin={isAuthorizedAdmin} />
-
-      <AdminDashboardSection isAuthorizedAdmin={isAuthorizedAdmin} />
-
-    </section>
+    <CommunityPage
+      onSignOut={onSignOut}
+      isAuthorizedAdmin={isAuthorizedAdmin}
+      onOpenAdminDashboard={() => {
+        window.location.hash = '#private/dashboard';
+      }}
+    />
   );
 }
 

@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { scrollToLegacySection } from '@/lib/scrollToLegacy';
 import { scrollToMemberDirectory } from '@/lib/scrollToMemberDirectory';
-import { scrollToAdminDashboard } from '@/lib/scrollToAdminDashboard';
 import { scrollToPrivateGrandSkeptron } from '@/lib/scrollToPrivateGrandSkeptron';
 
 interface MemberNavbarProps {
   onSignOut: () => Promise<void>;
   isAuthorizedAdmin: boolean;
+  onOpenAdminDashboard?: () => void;
 }
 
 const communityItems = [
@@ -44,7 +44,7 @@ function PlaceholderLink({ label, mobile = false }: { label: string; mobile?: bo
   );
 }
 
-function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
+function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: MemberNavbarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCommunityOpen, setIsCommunityOpen] = useState(false);
   const communityRef = useRef<HTMLDivElement | null>(null);
@@ -141,8 +141,8 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
           <PlaceholderLink label="Digital Yearbook" />
           <PlaceholderLink label="Certificate" />
           <PlaceholderLink label="My Profile" />
-          {isAuthorizedAdmin && (
-            <button type="button" className="member-nav-admin" onClick={scrollToAdminDashboard}>
+          {isAuthorizedAdmin && onOpenAdminDashboard && (
+            <button type="button" className="member-nav-admin" onClick={onOpenAdminDashboard}>
               <LayoutDashboard size={14} strokeWidth={1.8} /> Admin Dashboard
             </button>
           )}
@@ -214,13 +214,13 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
         <PlaceholderLink label="Certificate" mobile />
         <PlaceholderLink label="My Profile" mobile />
         <div className="member-mobile-actions">
-          {isAuthorizedAdmin && (
+          {isAuthorizedAdmin && onOpenAdminDashboard && (
             <button
               type="button"
               className="member-mobile-admin"
               onClick={() => {
                 setIsMenuOpen(false);
-                scrollToAdminDashboard();
+                onOpenAdminDashboard();
               }}
             >
               <LayoutDashboard size={15} strokeWidth={1.8} /> Admin Dashboard
