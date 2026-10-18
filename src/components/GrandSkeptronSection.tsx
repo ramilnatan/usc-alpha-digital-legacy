@@ -242,7 +242,7 @@ function GrandSkeptronSection() {
                 unite generations of Skeptrons.
               </p>
               <p>
-                Brod Oscar B. Uytaranco, who served as the Paddle Breaker during this historic
+                Brod Oscar B. Uytaranco Jr., who served as the Paddle Breaker during this historic
                 initiation, was entrusted with the original paddle-scepter as a commemorative
                 gift in recognition of his role and the symbolic significance of the
                 paddle-breaking tradition. He kept this treasured artifact as a lasting
