@@ -237,13 +237,13 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   to { opacity: 1; transform: translateY(0); }
 }
 
-.founder-pioneers { background: #f7f7f2; color: #083f2b; padding: 104px 24px 120px; scroll-margin-top: 96px; }
+.founder-pioneers { background: #083f2b; color: #fff; padding: 104px 24px 120px; scroll-margin-top: 96px; }
 .founder-pioneers-inner { margin: 0 auto; max-width: 1280px; }
 .founder-pioneers-heading { max-width: 680px; }
-.founder-pioneers-kicker { align-items: center; color: #967600; display: flex; font-size: 11px; font-weight: 600; gap: 12px; letter-spacing: .18em; margin: 0 0 14px; text-transform: uppercase; }
+.founder-pioneers-kicker { align-items: center; color: #ffd500; display: flex; font-size: 11px; font-weight: 600; gap: 12px; letter-spacing: .18em; margin: 0 0 14px; text-transform: uppercase; }
 .founder-pioneers-kicker span { background: #ffd500; display: inline-block; height: 1px; width: 30px; }
-.founder-pioneers-heading h2 { color: #083f2b; font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 4.6vw, 4.2rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.02; margin: 0; }
-.founder-pioneers-subtitle { color: rgba(8,63,43,.68); font-size: 16px; line-height: 1.7; margin: 20px 0 0; max-width: 540px; }
+.founder-pioneers-heading h2 { color: #fff; font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 4.6vw, 4.2rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.02; margin: 0; }
+.founder-pioneers-subtitle { color: rgba(255,255,255,.78); font-size: 16px; line-height: 1.7; margin: 20px 0 0; max-width: 540px; }
 
 .profile-layout { align-items: center; background: #fff; border: 1px solid rgba(8,63,43,.1); border-radius: 18px; box-shadow: 0 14px 30px rgba(8,63,43,.06); display: grid; gap: 34px; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); margin-top: 58px; padding: 32px; transition: border-color 240ms ease, box-shadow 240ms ease; }
 .profile-layout:hover { border-color: rgba(255,213,0,.85); box-shadow: 0 24px 48px rgba(8,63,43,.13); }
@@ -269,7 +269,7 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .profile-message-pending { color: rgba(8,63,43,.45); font-style: italic; }
 
 .pioneers-profiles-block { margin-top: 96px; }
-.pioneers-profiles-title { color: #083f2b; font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 3.4vw, 2.8rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; margin: 0; }
+.pioneers-profiles-title { color: #fff; font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 3.4vw, 2.8rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; margin: 0; }
 .pioneers-profiles-title::after { background: #ffd500; content: ''; display: block; height: 2px; margin-top: 18px; width: 68px; }
 .pioneers-profiles-list { display: grid; gap: 22px; margin-top: 44px; }
 .pioneers-profiles-list .profile-layout { align-items: center; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); margin-top: 0; }
