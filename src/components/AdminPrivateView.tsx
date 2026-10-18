@@ -1,4 +1,4 @@
-import { Loader2, LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
+import { Loader2, RefreshCw, ShieldAlert } from 'lucide-react';
 import MemberHeroSection from '@/components/MemberHeroSection';
 import MemberNavbar from '@/components/MemberNavbar';
 
@@ -15,14 +15,11 @@ function AdminPrivateView({ onSignOut, onBackToSite, isAuthorizedAdmin }: AdminP
       <header className="admin-view-header">
         <div>
           <p className="admin-view-kicker">Private View &middot; Authorized Only</p>
-          <h1 id="admin-view-title">USC Alpha &mdash; Admin #1</h1>
+          <p id="admin-view-title" className="admin-view-heading">USC Alpha &mdash; Admin #1</p>
         </div>
         <div className="admin-view-actions">
           <button className="admin-view-secondary" type="button" onClick={onBackToSite}>
             Public Site
-          </button>
-          <button className="admin-view-logout" type="button" onClick={() => void onSignOut()}>
-            <LogOut size={15} strokeWidth={1.8} /> Log Out
           </button>
         </div>
       </header>

@@ -168,7 +168,7 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .admin-gate-back { background: none; border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.85); }
 .admin-gate-back:hover, .admin-gate-back:focus-visible { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.6); outline: none; }
 
-.admin-view-section { background: #f7f7f2; color: #083f2b; min-height: 100vh; padding: 34px 24px 60px; padding-top: 128px; }
+.admin-view-section { background: #f7f7f2; color: #083f2b; min-height: 100vh; padding: 128px 24px 60px; }
 .admin-view-header { align-items: center; border-bottom: 1px solid rgba(8,63,43,.12); display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; margin: 0 auto; max-width: 1280px; padding-bottom: 22px; }
 .admin-view-kicker { color: #967600; font-size: 10px; font-weight: 600; letter-spacing: .18em; margin: 0 0 6px; text-transform: uppercase; }
 .admin-view-header h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 3.4vw, 2.7rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; margin: 0; max-width: none; }
@@ -201,7 +201,7 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .member-hero-glow-left { left: -420px; top: 10%; }
 .member-hero-glow-right { bottom: -420px; right: -350px; }
 
-.member-nav-shell { left: 0; position: fixed; right: 0; top: 0; z-index: 40; }
+.member-nav-shell { left: 0; padding: 8px 12px 0; position: fixed; right: 0; top: 0; z-index: 40; }
 .member-brand-text { display: flex; flex-direction: column; }
 .member-brand-tagline { color: rgba(8,63,43,.55); font-size: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
 .member-nav-link { border-radius: 999px; color: var(--heritage-green); font-size: 13px; letter-spacing: .01em; padding: 9px 10px; transition: color 180ms ease, background 180ms ease; white-space: nowrap; }

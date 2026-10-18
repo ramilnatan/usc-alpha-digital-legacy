@@ -19,11 +19,11 @@ function PlaceholderLink({ label, mobile = false }: { label: string; mobile?: bo
     <button
       type="button"
       className={mobile ? 'mobile-nav-link' : 'member-nav-link'}
-      disabled
       aria-disabled="true"
       title="Coming soon"
     >
       {label}
+      <span className="sr-only"> (coming soon)</span>
     </button>
   );
 }
@@ -32,6 +32,16 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCommunityOpen, setIsCommunityOpen] = useState(false);
   const communityRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 1280px)');
+    const handleBreakpointChange = () => {
+      setIsMenuOpen(false);
+      setIsCommunityOpen(false);
+    };
+    mediaQuery.addEventListener('change', handleBreakpointChange);
+    return () => mediaQuery.removeEventListener('change', handleBreakpointChange);
+  }, []);
 
   useEffect(() => {
     if (!isCommunityOpen) return;
@@ -67,7 +77,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
         </a>
 
         <div className="hidden items-center gap-1 xl:flex">
-          <a href="#private" className="member-nav-link member-nav-link-active">Home</a>
+          <a href="#private" className="member-nav-link member-nav-link-active" aria-current="page">Home</a>
           <PlaceholderLink label="Our Legacy" />
           <PlaceholderLink label="Grand Skeptron" />
           <PlaceholderLink label="Events" />
@@ -89,11 +99,11 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
                     key={item}
                     role="menuitem"
                     className="member-nav-link-disabled block w-full rounded-[9px] px-[11px] py-[10px] text-left text-[13px]"
-                    disabled
                     aria-disabled="true"
                     title="Coming soon"
                   >
                     {item}
+                    <span className="sr-only"> (coming soon)</span>
                   </button>
                 ))}
               </div>
@@ -124,7 +134,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
       </nav>
 
       <div className={`mobile-menu xl:hidden member-mobile-menu ${isMenuOpen ? 'member-mobile-menu-open' : ''}`}>
-        <a href="#private" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Home</a>
+        <a href="#private" className="mobile-nav-link" aria-current="page" onClick={() => setIsMenuOpen(false)}>Home</a>
         <PlaceholderLink label="Our Legacy" mobile />
         <PlaceholderLink label="Grand Skeptron" mobile />
         <PlaceholderLink label="Events" mobile />
@@ -143,11 +153,11 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
                 type="button"
                 key={item}
                 className="mobile-nav-link w-full text-left"
-                disabled
                 aria-disabled="true"
                 title="Coming soon"
               >
                 {item}
+                <span className="sr-only"> (coming soon)</span>
               </button>
             ))}
           </div>
