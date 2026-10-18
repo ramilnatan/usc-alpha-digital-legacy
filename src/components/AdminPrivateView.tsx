@@ -4,6 +4,7 @@ import MemberNavbar from '@/components/MemberNavbar';
 import FounderPioneersSection from '@/components/FounderPioneersSection';
 import PrivateGrandSkeptronSection from '@/components/PrivateGrandSkeptronSection';
 import MemberDirectorySection from '@/components/MemberDirectorySection';
+import AdminDashboardSection from '@/components/AdminDashboardSection';
 
 
 interface AdminPrivateViewProps {
@@ -35,6 +36,8 @@ function AdminPrivateView({ onSignOut, onBackToSite, isAuthorizedAdmin }: AdminP
       <PrivateGrandSkeptronSection />
 
       <MemberDirectorySection isAuthorizedAdmin={isAuthorizedAdmin} />
+
+      <AdminDashboardSection isAuthorizedAdmin={isAuthorizedAdmin} />
 
     </section>
   );

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { scrollToLegacySection } from '@/lib/scrollToLegacy';
 import { scrollToMemberDirectory } from '@/lib/scrollToMemberDirectory';
+import { scrollToAdminDashboard } from '@/lib/scrollToAdminDashboard';
 import { scrollToPrivateGrandSkeptron } from '@/lib/scrollToPrivateGrandSkeptron';
 
 interface MemberNavbarProps {
@@ -141,7 +142,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
           <PlaceholderLink label="Certificate" />
           <PlaceholderLink label="My Profile" />
           {isAuthorizedAdmin && (
-            <button type="button" className="member-nav-admin" disabled aria-disabled="true" title="Coming soon">
+            <button type="button" className="member-nav-admin" onClick={scrollToAdminDashboard}>
               <LayoutDashboard size={14} strokeWidth={1.8} /> Admin Dashboard
             </button>
           )}
@@ -214,7 +215,14 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
         <PlaceholderLink label="My Profile" mobile />
         <div className="member-mobile-actions">
           {isAuthorizedAdmin && (
-            <button type="button" className="member-mobile-admin" disabled aria-disabled="true" title="Coming soon">
+            <button
+              type="button"
+              className="member-mobile-admin"
+              onClick={() => {
+                setIsMenuOpen(false);
+                scrollToAdminDashboard();
+              }}
+            >
               <LayoutDashboard size={15} strokeWidth={1.8} /> Admin Dashboard
             </button>
           )}

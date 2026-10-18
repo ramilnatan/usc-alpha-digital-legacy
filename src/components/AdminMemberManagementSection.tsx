@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import { PencilLine, Power, Search, UserPlus } from 'lucide-react';
 import MemberEncodingForm from '@/components/MemberEncodingForm';
-import MemberDetailModal, { type MemberDirectoryProfile } from '@/components/MemberDetailModal';
+import MemberDetailModal from '@/components/MemberDetailModal';
 import type { MemberRecord, MemberActiveStatus } from '@/data/memberRecords';
 import { formatMembershipLabel, getMockMemberTable, memberSortKey, originalChapterLabel } from '@/data/memberRecords';
 
 function AdminMemberManagementSection() {
-  const [records, setRecords] = useState<MemberRecord[]>(getMockMemberTable);
+  const [records] = useState<MemberRecord[]>(getMockMemberTable);
   const [isEncodingFormOpen, setIsEncodingFormOpen] = useState(false);
-  const [editingProfile, setEditingProfile] = useState<MemberDirectoryProfile | null>(null);
+  const [detailRecordId, setDetailRecordId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [pendingStatusChanges, setPendingStatusChanges] = useState<Record<string, MemberActiveStatus>>({});
 
@@ -33,40 +33,19 @@ function AdminMemberManagementSection() {
     setPendingStatusChanges((current) => ({ ...current, [record.memberId]: nextStatus }));
   };
 
-  const editingRecord = useMemo(
-    () => records.find((record) => record.memberId === editingProfile?.memberId) ?? null,
-    [records, editingProfile],
+  const detailRecord = useMemo(
+    () => records.find((record) => record.memberId === detailRecordId) ?? null,
+    [records, detailRecordId],
   );
 
-  const openEditFor = (record: MemberRecord): void => {
-    setEditingProfile({
-      memberId: record.memberId,
-      photoUrl: record.photoUrl,
-      firstName: record.firstName,
-      middleName: record.middleName,
-      lastName: record.lastName,
-      suffix: record.suffix,
-      dateOfBirth: record.dateOfBirth,
-      membershipType: record.membershipType,
-      membershipMonth: record.membershipMonth,
-      membershipYear: record.membershipYear,
-      originalChapter: record.originalChapter,
-      mobileNumber: record.mobileNumber,
-      contactEmail: record.contactEmail,
-      primaryCommunicationChannel: record.primaryCommunicationChannel,
-      currentAddress: record.currentAddress,
-      permanentAddress: record.permanentAddress,
-      isOwnProfile: true,
-    });
-  };
-
-  const closeEdit = (): void => setEditingProfile(null);
+  const openDetailFor = (record: MemberRecord): void => setDetailRecordId(record.memberId);
+  const closeDetail = (): void => setDetailRecordId(null);
 
   return (
     <div className="admin-member-management">
       <div className="admin-management-head">
         <div>
-          <p className="directory-kicker">Admin Dashboard &middot; Member Management</p>
+          <p className="directory-kicker">Member Management</p>
           <h3 className="admin-management-title">Master Member List</h3>
         </div>
         <button
@@ -133,7 +112,7 @@ function AdminMemberManagementSection() {
                   <button
                     type="button"
                     className="admin-name-link"
-                    onClick={() => openEditFor(record)}
+                    onClick={() => openDetailFor(record)}
                   >
                     {[record.firstName, record.middleName, record.lastName, record.suffix]
                       .filter((part): part is string => Boolean(part && part.trim().length > 0))
@@ -154,7 +133,7 @@ function AdminMemberManagementSection() {
                       type="button"
                       className="admin-action-btn"
                       title="View or edit this member record"
-                      onClick={() => openEditFor(record)}
+                      onClick={() => openDetailFor(record)}
                     >
                       <PencilLine size={13} strokeWidth={1.8} aria-hidden="true" />
                       View / Edit
@@ -187,31 +166,45 @@ function AdminMemberManagementSection() {
         </table>
       </div>
 
-      {editingRecord && (
-        <MemberDetailModal
-          profile={{
-            memberId: editingRecord.memberId,
-            photoUrl: editingRecord.photoUrl,
-            firstName: editingRecord.firstName,
-            middleName: editingRecord.middleName,
-            lastName: editingRecord.lastName,
-            suffix: editingRecord.suffix,
-            dateOfBirth: editingRecord.dateOfBirth,
-            membershipType: editingRecord.membershipType,
-            membershipMonth: editingRecord.membershipMonth,
-            membershipYear: editingRecord.membershipYear,
-            originalChapter: editingRecord.originalChapter,
-            mobileNumber: editingRecord.mobileNumber,
-            contactEmail: editingRecord.contactEmail,
-            primaryCommunicationChannel: editingRecord.primaryCommunicationChannel,
-            currentAddress: editingRecord.currentAddress,
-            permanentAddress: editingRecord.permanentAddress,
-            isOwnProfile: true,
-          }}
-          onClose={closeEdit}
+      {detailRecord && (
+        <MemberProfileDialog
+          record={detailRecord}
+          onClose={closeDetail}
         />
       )}
     </div>
+  );
+}
+
+interface MemberProfileDialogProps {
+  record: MemberRecord;
+  onClose: () => void;
+}
+
+function MemberProfileDialog({ record, onClose }: MemberProfileDialogProps) {
+  return (
+    <MemberDetailModal
+      profile={{
+        memberId: record.memberId,
+        photoUrl: record.photoUrl,
+        firstName: record.firstName,
+        middleName: record.middleName,
+        lastName: record.lastName,
+        suffix: record.suffix,
+        dateOfBirth: record.dateOfBirth,
+        membershipType: record.membershipType,
+        membershipMonth: record.membershipMonth,
+        membershipYear: record.membershipYear,
+        originalChapter: record.originalChapter,
+        mobileNumber: record.mobileNumber,
+        contactEmail: record.contactEmail,
+        primaryCommunicationChannel: record.primaryCommunicationChannel,
+        currentAddress: record.currentAddress,
+        permanentAddress: record.permanentAddress,
+        isOwnProfile: true,
+      }}
+      onClose={onClose}
+    />
   );
 }
 

@@ -1,5 +1,6 @@
-import { Search, UserPlus, UsersRound } from 'lucide-react';
-import AdminMemberManagementSection from '@/components/AdminMemberManagementSection';
+import { Search, UsersRound } from 'lucide-react';
+import MemberDetailModal from '@/components/MemberDetailModal';
+import { type MemberDirectoryProfile } from '@/components/MemberDetailModal';
 
 interface MemberDirectorySectionProps {
   isAuthorizedAdmin: boolean;
@@ -91,7 +92,9 @@ function MemberDirectorySection({ isAuthorizedAdmin }: MemberDirectorySectionPro
         </div>
 
         {isAuthorizedAdmin ? (
-          <AdminMemberManagementSection />
+          <p className="directory-note directory-admin-note">
+            Member management tools have moved to the Admin Dashboard.
+          </p>
         ) : (
           <p className="directory-note directory-admin-note">
             Member encoding is restricted to authorized administrators through the Admin Dashboard.
