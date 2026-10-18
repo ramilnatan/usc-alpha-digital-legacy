@@ -1,5 +1,6 @@
 import { ArrowRight, Users } from 'lucide-react';
 import { scrollToLegacySection } from '@/lib/scrollToLegacy';
+import { scrollToMemberDirectory } from '@/lib/scrollToMemberDirectory';
 
 function MemberHeroSection() {
   return (
@@ -23,7 +24,7 @@ function MemberHeroSection() {
           <button type="button" className="member-hero-primary" onClick={scrollToLegacySection}>
             Explore Our Legacy <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
           </button>
-          <button type="button" className="member-hero-secondary">
+          <button type="button" className="member-hero-secondary" onClick={scrollToMemberDirectory}>
             <Users size={16} strokeWidth={2} aria-hidden="true" /> Member Community
           </button>
         </div>

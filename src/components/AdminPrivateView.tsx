@@ -3,6 +3,7 @@ import MemberHeroSection from '@/components/MemberHeroSection';
 import MemberNavbar from '@/components/MemberNavbar';
 import FounderPioneersSection from '@/components/FounderPioneersSection';
 import PrivateGrandSkeptronSection from '@/components/PrivateGrandSkeptronSection';
+import MemberDirectorySection from '@/components/MemberDirectorySection';
 
 interface AdminPrivateViewProps {
   onSignOut: () => Promise<void>;
@@ -32,12 +33,8 @@ function AdminPrivateView({ onSignOut, onBackToSite, isAuthorizedAdmin }: AdminP
 
       <PrivateGrandSkeptronSection />
 
-      <div className="admin-view-body">
-        <p className="admin-view-empty-title">Administrative modules coming soon</p>
-        <p className="admin-view-empty-copy">
-          The Master Member List and other administrative tools will appear here in a future update.
-        </p>
-      </div>
+      <MemberDirectorySection />
+
     </section>
   );
 }
