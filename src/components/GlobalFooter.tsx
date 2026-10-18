@@ -10,7 +10,7 @@ const exploreLinks = [
   { label: 'About USC Alpha', href: '#about' },
 ];
 
-function GlobalFooter() {
+function GlobalFooter({ onLoginClick }: { onLoginClick: () => void }) {
   return (
     <footer
       id="footer"
@@ -117,6 +117,7 @@ function GlobalFooter() {
 
             <a
               href="#login"
+              onClick={(clickEvent) => { clickEvent.preventDefault(); onLoginClick(); }}
               className="group inline-flex items-center gap-2 text-sm text-white/70 transition-colors duration-300 hover:text-[#ffd500] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd500] focus-visible:ring-offset-4 focus-visible:ring-offset-[#171918]"
             >
               <span>Member Login</span>

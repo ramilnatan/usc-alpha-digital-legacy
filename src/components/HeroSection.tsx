@@ -27,7 +27,7 @@ function getCompletedYears(date: Date): number {
   return years;
 }
 
-function HeroSection() {
+function HeroSection({ onLoginClick }: { onLoginClick: () => void }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isLegacyOpen, setIsLegacyOpen] = useState(false);
   const completedYears = getCompletedYears(new Date());
@@ -72,7 +72,7 @@ function HeroSection() {
             {navigationItems.map((item) => (
               <a href={`#${item.toLowerCase().replace(' ', '-')}`} className="nav-link" key={item}>{item}</a>
             ))}
-            <a href="#login" className="login-link">Member Login</a>
+            <a href="#login" onClick={(clickEvent) => { clickEvent.preventDefault(); onLoginClick(); }} className="login-link">Member Login</a>
           </div>
 
           <button
@@ -101,7 +101,7 @@ function HeroSection() {
           {navigationItems.map((item) => (
             <a href={`#${item.toLowerCase().replace(' ', '-')}`} className="mobile-nav-link" key={item} onClick={() => setIsMenuOpen(false)}>{item}</a>
           ))}
-          <a href="#login" className="mobile-login-link" onClick={() => setIsMenuOpen(false)}>Member Login</a>
+          <a href="#login" className="mobile-login-link" onClick={(clickEvent) => { clickEvent.preventDefault(); onLoginClick(); setIsMenuOpen(false); }}>Member Login</a>
         </div>
       </header>
 
@@ -117,7 +117,7 @@ function HeroSection() {
             </div>
             <div className="hero-actions">
               <a href="#legacy" className="primary-action">Explore Our Legacy <span aria-hidden="true">→</span></a>
-              <a href="#login" className="secondary-action">Member Login</a>
+              <a href="#login" className="secondary-action" onClick={(clickEvent) => { clickEvent.preventDefault(); onLoginClick(); }}>Member Login</a>
             </div>
           </div>
         </div>
