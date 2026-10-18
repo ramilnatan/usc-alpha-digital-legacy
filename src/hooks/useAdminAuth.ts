@@ -12,7 +12,25 @@ export type AdminAuthStatus =
 export interface AdminSignInResult {
   ok: boolean;
   authorized: boolean;
+  /** Outcome-specific, user-safe message; null only on full success. */
   error: string | null;
+}
+
+/**
+ * Outcome of one authorization check. Denial and verification failure are
+ * deliberately distinct: only RPC boolean true authorizes, boolean false is a
+ * clean denial, and failures must never be presented as proof of denial.
+ */
+type AuthorizationVerdict =
+  | 'authorized'
+  | 'not-authorized'
+  | 'verification-failed'
+  | 'superseded';
+
+interface InFlightCheck {
+  requestId: number;
+  epoch: number;
+  promise: Promise<AuthorizationVerdict>;
 }
 
 interface AdminAuthState {
@@ -28,6 +46,9 @@ const SESSION_ERROR_MESSAGE =
 
 const NOT_AUTHORIZED_MESSAGE =
   'This account is not authorized for the Private View. If you believe this is a mistake, contact the chapter administrator.';
+
+const SIGNOUT_ERROR_MESSAGE =
+  'Your sign-out could not be completed on the server. Please sign in again to end your session.';
 
 function describeAuthError(message: string): string {
   if (/invalid login credentials/i.test(message)) {
@@ -51,7 +72,7 @@ export function useAdminAuth(): AdminAuthState {
   // restore `authorized` after a newer sign-out.
   const requestIdRef = useRef(0);
   const authEpochRef = useRef(0);
-  const inFlightRef = useRef<Promise<boolean> | null>(null);
+  const inFlightRef = useRef<InFlightCheck | null>(null);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -60,76 +81,82 @@ export function useAdminAuth(): AdminAuthState {
     };
   }, []);
 
-  const runAuthorizationCheck = useCallback(async (): Promise<boolean> => {
-    const myRequestId = ++requestIdRef.current;
-    const epochAtStart = authEpochRef.current;
+  const runAuthorizationCheck = useCallback(async (): Promise<AuthorizationVerdict> => {
+    const requestId = ++requestIdRef.current;
+    const epoch = authEpochRef.current;
+    const isCurrentContext = (): boolean =>
+      isMountedRef.current && requestId === requestIdRef.current && epoch === authEpochRef.current;
+
     setStatus('checking-authorization');
     setErrorMessage(null);
     try {
       const { data, error } = await supabase.rpc('is_current_user_admin_1');
-      const isStale =
-        !isMountedRef.current ||
-        myRequestId !== requestIdRef.current ||
-        authEpochRef.current !== epochAtStart;
-      if (isStale) return false;
+      if (!isCurrentContext()) return 'superseded';
       if (error) {
         setStatus('session-error');
         setErrorMessage(SESSION_ERROR_MESSAGE);
-        return false;
+        return 'verification-failed';
       }
       if (data === true) {
         setStatus('authorized');
         setErrorMessage(null);
-        return true;
+        return 'authorized';
       }
       if (data === false) {
         setStatus('not-authorized');
         setErrorMessage(null);
-        return false;
+        return 'not-authorized';
       }
       setStatus('session-error');
       setErrorMessage(SESSION_ERROR_MESSAGE);
-      return false;
+      return 'verification-failed';
     } catch {
-      if (
-        !isMountedRef.current ||
-        myRequestId !== requestIdRef.current ||
-        authEpochRef.current !== epochAtStart
-      ) {
-        return false;
-      }
+      if (!isCurrentContext()) return 'superseded';
       setStatus('session-error');
       setErrorMessage(SESSION_ERROR_MESSAGE);
-      return false;
+      return 'verification-failed';
     }
   }, []);
 
-  const verifyAuthorization = useCallback((): Promise<boolean> => {
-    // Reuse an in-flight check so the explicit call after sign-in and the
-    // SIGNED_IN event do not issue duplicate RPCs.
-    if (inFlightRef.current) return inFlightRef.current;
-    const check = runAuthorizationCheck().finally(() => {
-      inFlightRef.current = null;
+  const verifyAuthorization = useCallback((): Promise<AuthorizationVerdict> => {
+    const requestId = requestIdRef.current;
+    const epoch = authEpochRef.current;
+    // Reuse an in-flight check only when it belongs to the current request
+    // context; a leftover promise from an earlier sign-in or epoch is ignored.
+    const existing = inFlightRef.current;
+    if (existing && existing.requestId === requestId && existing.epoch === epoch) {
+      return existing.promise;
+    }
+    const promise = runAuthorizationCheck();
+    const registration: InFlightCheck = { requestId, epoch, promise };
+    inFlightRef.current = registration;
+    void promise.finally(() => {
+      // Clear only our own registration; a newer request may have replaced it.
+      if (inFlightRef.current === registration) {
+        inFlightRef.current = null;
+      }
     });
-    inFlightRef.current = check;
-    return check;
+    return promise;
   }, [runAuthorizationCheck]);
 
   useEffect(() => {
     let active = true;
+    const epochAtStart = authEpochRef.current;
 
     supabase.auth
       .getSession()
       .then(({ data }) => {
-        if (!active) return;
+        // A sign-out or newer authentication event supersedes this lookup.
+        if (!active || authEpochRef.current !== epochAtStart) return;
         if (data.session) {
           void verifyAuthorization();
         } else {
           setStatus('signed-out');
+          setErrorMessage(null);
         }
       })
       .catch(() => {
-        if (!active) return;
+        if (!active || authEpochRef.current !== epochAtStart) return;
         setStatus('session-error');
         setErrorMessage(SESSION_ERROR_MESSAGE);
       });
@@ -141,6 +168,7 @@ export function useAdminAuth(): AdminAuthState {
       if (event === 'SIGNED_OUT') {
         authEpochRef.current += 1;
         requestIdRef.current += 1;
+        inFlightRef.current = null;
         setStatus('signed-out');
         setErrorMessage(null);
         return;
@@ -168,29 +196,39 @@ export function useAdminAuth(): AdminAuthState {
       }
       // Authorization step: a successful password sign-in is NOT yet an
       // authorized Admin #1 login — only the RPC verdict decides.
-      const authorized = await verifyAuthorization();
-      if (authorized) {
-        return { ok: true, authorized: true, error: null };
+      const verdict = await verifyAuthorization();
+      switch (verdict) {
+        case 'authorized':
+          return { ok: true, authorized: true, error: null };
+        case 'not-authorized':
+          return { ok: false, authorized: false, error: NOT_AUTHORIZED_MESSAGE };
+        case 'verification-failed':
+          return { ok: false, authorized: false, error: SESSION_ERROR_MESSAGE };
+        case 'superseded':
+          return { ok: false, authorized: false, error: SESSION_ERROR_MESSAGE };
       }
-      // The check already placed the UI in the matching locked state
-      // (denied or verification-error); signIn never unlocks on its own.
-      return { ok: false, authorized: false, error: NOT_AUTHORIZED_MESSAGE };
     },
     [verifyAuthorization],
   );
 
   const signOut = useCallback(async (): Promise<void> => {
-    // Invalidate any in-flight authorization result up front, then sign out.
+    // Invalidate pending authorization results up front so no in-flight
+    // response can re-authorize after sign-out begins.
     authEpochRef.current += 1;
     requestIdRef.current += 1;
+    inFlightRef.current = null;
+    let revoked = false;
     try {
       await supabase.auth.signOut();
+      revoked = true;
+    } catch {
+      revoked = false;
     } finally {
-      // Frontend always returns to the locked state, even if the server
-      // call failed — protected content must never remain rendered.
+      // The frontend always returns to the locked state; the message states
+      // explicitly when the server session was not revoked.
       if (isMountedRef.current) {
         setStatus('signed-out');
-        setErrorMessage(null);
+        setErrorMessage(revoked ? null : SIGNOUT_ERROR_MESSAGE);
       }
     }
   }, []);
