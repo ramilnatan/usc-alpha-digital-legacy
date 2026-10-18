@@ -18,7 +18,7 @@ export type ProfileContent = {
 export const founderProfile: ProfileContent = {
   id: 'founder',
   roleLabel: 'Founder / Organizer',
-  displayName: 'Brod. Engr. Ramil V. Natan',
+  displayName: 'Brod. Engr. Ramil Villegas Natan',
   displayNameIsPlaceholder: false,
   foundingDetail: 'Founding date: September 12, 1990',
   portraitPath: founderPortrait,
