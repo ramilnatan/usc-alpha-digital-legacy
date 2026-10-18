@@ -110,6 +110,7 @@ function FounderPioneersSection() {
     <section
       ref={sectionRef}
       id="founder-pioneers"
+      className="founder-pioneers"
       aria-labelledby="founder-pioneers-title"
     >
       <div className="founder-pioneers-inner">

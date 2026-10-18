@@ -237,7 +237,7 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   to { opacity: 1; transform: translateY(0); }
 }
 
-.founder-pioneers { background: #083f2b; color: #fff; padding: 176px 24px 120px; scroll-margin-top: 96px; }
+.founder-pioneers { background: #083f2b; color: #fff; padding: 72px 24px 120px; scroll-margin-top: 96px; }
 .founder-pioneers-inner { margin: 0 auto; max-width: 1280px; }
 .founder-pioneers-heading { max-width: 680px; }
 .founder-pioneers-kicker { align-items: center; color: #ffd500; display: flex; font-size: 11px; font-weight: 600; gap: 12px; letter-spacing: .18em; margin: 0 0 14px; text-transform: uppercase; }
@@ -280,7 +280,7 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 }
 
 @media (max-width: 640px) {
-  .founder-pioneers { padding: 148px 20px 88px; }
+  .founder-pioneers { padding: 48px 20px 88px; }
   .profile-layout, .profile-layout-founder, .pioneers-profiles-list .profile-layout { align-items: stretch; gap: 22px; grid-template-columns: 1fr; margin-top: 0; padding: 24px 20px; }
   .profile-portrait { max-width: 320px; margin: 0 auto; width: 100%; }
   .pioneers-profiles-block { margin-top: 72px; }
