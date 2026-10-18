@@ -1,4 +1,5 @@
 import { ArrowRight, Users } from 'lucide-react';
+import { scrollToLegacySection } from '@/lib/scrollToLegacy';
 
 function MemberHeroSection() {
   return (
@@ -19,7 +20,7 @@ function MemberHeroSection() {
           forward.
         </p>
         <div className="member-hero-actions">
-          <button type="button" className="member-hero-primary">
+          <button type="button" className="member-hero-primary" onClick={scrollToLegacySection}>
             Explore Our Legacy <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
           </button>
           <button type="button" className="member-hero-secondary">

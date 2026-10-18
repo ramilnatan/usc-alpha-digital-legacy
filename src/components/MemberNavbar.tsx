@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import { scrollToLegacySection } from '@/lib/scrollToLegacy';
 
 interface MemberNavbarProps {
   onSignOut: () => Promise<void>;
@@ -78,7 +79,13 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
 
         <div className="hidden items-center gap-1 xl:flex">
           <a href="#private" className="member-nav-link member-nav-link-active" aria-current="page">Home</a>
-          <PlaceholderLink label="Our Legacy" />
+          <button
+            type="button"
+            className="member-nav-link"
+            onClick={scrollToLegacySection}
+          >
+            Our Legacy
+          </button>
           <PlaceholderLink label="Grand Skeptron" />
           <PlaceholderLink label="Events" />
           <PlaceholderLink label="Gallery" />
@@ -135,7 +142,16 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
 
       <div className={`mobile-menu xl:hidden member-mobile-menu ${isMenuOpen ? 'member-mobile-menu-open' : ''}`}>
         <a href="#private" className="mobile-nav-link" aria-current="page" onClick={() => setIsMenuOpen(false)}>Home</a>
-        <PlaceholderLink label="Our Legacy" mobile />
+        <button
+          type="button"
+          className="mobile-nav-link"
+          onClick={() => {
+            setIsMenuOpen(false);
+            scrollToLegacySection();
+          }}
+        >
+          Our Legacy
+        </button>
         <PlaceholderLink label="Grand Skeptron" mobile />
         <PlaceholderLink label="Events" mobile />
         <PlaceholderLink label="Gallery" mobile />

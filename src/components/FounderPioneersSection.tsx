@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ImageIcon, Quote } from 'lucide-react';
 import { founderProfile, pioneerProfiles, type ProfileContent } from '@/data/founderPioneers';
 
@@ -5,6 +6,18 @@ type ProfileLayoutProps = {
   profile: ProfileContent;
   variant: 'founder' | 'pioneer';
 };
+
+function getRevealStyle(delay: number, isVisible: boolean, reducedMotion: boolean): CSSProperties | undefined {
+  if (!isVisible || reducedMotion) {
+    return undefined;
+  }
+
+  return {
+    animation: 'hero-in 620ms cubic-bezier(.2,.8,.2,1) both',
+    animationDelay: `${delay}ms`,
+    willChange: 'opacity, transform',
+  };
+}
 
 function ProfilePortrait({ profile, large }: { profile: ProfileContent; large: boolean }) {
   return (
@@ -55,10 +68,40 @@ function ProfileLayout({ profile, variant }: ProfileLayoutProps) {
 }
 
 function FounderPioneersSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mediaQuery.matches);
+
+    const section = sectionRef.current;
+    if (!section || mediaQuery.matches || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setIsVisible(true);
+        observer.disconnect();
+      }
+    }, { threshold: 0.1 });
+
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="founder-pioneers" aria-labelledby="founder-pioneers-title">
+    <section
+      ref={sectionRef}
+      id="founder-pioneers"
+      className="founder-pioneers"
+      aria-labelledby="founder-pioneers-title"
+    >
       <div className="founder-pioneers-inner">
-        <header className="founder-pioneers-heading">
+        <header className="founder-pioneers-heading" style={getRevealStyle(0, isVisible, reducedMotion)}>
           <p className="founder-pioneers-kicker">
             <span aria-hidden="true" /> The people who began it all
           </p>
@@ -69,13 +112,22 @@ function FounderPioneersSection() {
           </p>
         </header>
 
-        <ProfileLayout profile={founderProfile} variant="founder" />
+        <div style={getRevealStyle(120, isVisible, reducedMotion)}>
+          <ProfileLayout profile={founderProfile} variant="founder" />
+        </div>
 
         <div className="pioneers-profiles-block">
-          <h3 className="pioneers-profiles-title">Our Four Pioneers</h3>
+          <h3
+            className="pioneers-profiles-title"
+            style={getRevealStyle(160, isVisible, reducedMotion)}
+          >
+            Our Four Pioneers
+          </h3>
           <div className="pioneers-profiles-list">
-            {pioneerProfiles.map((profile) => (
-              <ProfileLayout key={profile.id} profile={profile} variant="pioneer" />
+            {pioneerProfiles.map((profile, index) => (
+              <div key={profile.id} style={getRevealStyle(240 + index * 110, isVisible, reducedMotion)}>
+                <ProfileLayout profile={profile} variant="pioneer" />
+              </div>
             ))}
           </div>
         </div>
