@@ -1,3 +1,7 @@
+import founderPortrait from '@/assets/images/Founder.png';
+import pioneer1Portrait from '@/assets/images/Pioneer_1.jpeg';
+import pioneer4Portrait from '@/assets/images/Pioneer_4.jpeg';
+
 export type ProfileContent = {
   id: string;
   roleLabel: string;
@@ -17,7 +21,7 @@ export const founderProfile: ProfileContent = {
   displayName: 'Engr. Ramil V. Natan',
   displayNameIsPlaceholder: false,
   foundingDetail: 'Founding date: September 12, 1990',
-  portraitPath: null,
+  portraitPath: founderPortrait,
   portraitAlt: 'Portrait of Engr. Ramil V. Natan, Founder and Organizer of USC Alpha',
   messageHeading: "Founder's Message",
   message: null,
@@ -32,7 +36,7 @@ export const pioneerProfiles: ProfileContent[] = [
     displayName: 'Pioneer name to be supplied',
     displayNameIsPlaceholder: true,
     foundingDetail: null,
-    portraitPath: null,
+    portraitPath: pioneer1Portrait,
     portraitAlt: 'Portrait of the first USC Alpha Pioneer (name to be supplied)',
     messageHeading: 'Message',
     message: null,
@@ -71,7 +75,7 @@ export const pioneerProfiles: ProfileContent[] = [
     displayName: 'Pioneer name to be supplied',
     displayNameIsPlaceholder: true,
     foundingDetail: null,
-    portraitPath: null,
+    portraitPath: pioneer4Portrait,
     portraitAlt: 'Portrait of the fourth USC Alpha Pioneer (name to be supplied)',
     messageHeading: 'Message',
     message: null,
