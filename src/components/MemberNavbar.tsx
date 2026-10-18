@@ -1,0 +1,180 @@
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+
+interface MemberNavbarProps {
+  onSignOut: () => Promise<void>;
+  isAuthorizedAdmin: boolean;
+}
+
+const communityItems = [
+  'Member Directory',
+  'USC Alpha Residence',
+  'USC Alpha Alumni',
+  'Announcements',
+  'Member Events',
+] as const;
+
+function PlaceholderLink({ label, mobile = false }: { label: string; mobile?: boolean }) {
+  return (
+    <button
+      type="button"
+      className={mobile ? 'mobile-nav-link' : 'member-nav-link'}
+      disabled
+      aria-disabled="true"
+      title="Coming soon"
+    >
+      {label}
+    </button>
+  );
+}
+
+function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isCommunityOpen, setIsCommunityOpen] = useState(false);
+  const communityRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isCommunityOpen) return;
+    const handlePointerDown = (pointerEvent: PointerEvent) => {
+      if (communityRef.current && !communityRef.current.contains(pointerEvent.target as Node)) {
+        setIsCommunityOpen(false);
+      }
+    };
+    const handleKeyDown = (keyboardEvent: KeyboardEvent) => {
+      if (keyboardEvent.key === 'Escape') setIsCommunityOpen(false);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isCommunityOpen]);
+
+  return (
+    <div className="member-nav-shell">
+      <nav className="nav-glass mx-auto flex max-w-[1600px] items-center justify-between rounded-[22px] px-4 py-3 sm:px-5 lg:px-7" aria-label="Private member navigation">
+        <a href="#private" className="brand-group shrink-0" aria-label="USC Alpha private member home">
+          <img
+            src="/assets/images/USC_ALpha_LOGO.jpeg"
+            alt="USC Alpha official crest"
+            className="h-16 w-16 object-contain sm:h-[68px] sm:w-[68px]"
+          />
+          <span className="member-brand-text">
+            <span className="brand-name">USC ALPHA</span>
+            <span className="member-brand-tagline">A Digital Legacy</span>
+          </span>
+        </a>
+
+        <div className="hidden items-center gap-1 xl:flex">
+          <a href="#private" className="member-nav-link member-nav-link-active">Home</a>
+          <PlaceholderLink label="Our Legacy" />
+          <PlaceholderLink label="Grand Skeptron" />
+          <PlaceholderLink label="Events" />
+          <PlaceholderLink label="Gallery" />
+          <div className="relative" ref={communityRef}>
+            <button
+              type="button"
+              className="member-nav-link inline-flex items-center gap-1"
+              aria-expanded={isCommunityOpen}
+              onClick={() => setIsCommunityOpen((open) => !open)}
+            >
+              Community <ChevronDown size={14} strokeWidth={1.8} className={isCommunityOpen ? 'rotate-180 transition-transform' : 'transition-transform'} />
+            </button>
+            {isCommunityOpen && (
+              <div className="legacy-menu" role="menu">
+                {communityItems.map((item) => (
+                  <button
+                    type="button"
+                    key={item}
+                    role="menuitem"
+                    className="member-nav-link-disabled block w-full rounded-[9px] px-[11px] py-[10px] text-left text-[13px]"
+                    disabled
+                    aria-disabled="true"
+                    title="Coming soon"
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <PlaceholderLink label="Digital Yearbook" />
+          <PlaceholderLink label="Certificate" />
+          <PlaceholderLink label="My Profile" />
+          {isAuthorizedAdmin && (
+            <button type="button" className="member-nav-admin" disabled aria-disabled="true" title="Coming soon">
+              <LayoutDashboard size={14} strokeWidth={1.8} /> Admin Dashboard
+            </button>
+          )}
+          <button type="button" className="member-nav-logout" onClick={() => void onSignOut()}>
+            <LogOut size={14} strokeWidth={1.8} /> Logout
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="mobile-menu-button xl:hidden"
+          aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={isMenuOpen}
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          {isMenuOpen ? <X size={23} /> : <Menu size={23} />}
+        </button>
+      </nav>
+
+      <div className={`mobile-menu xl:hidden member-mobile-menu ${isMenuOpen ? 'member-mobile-menu-open' : ''}`}>
+        <a href="#private" className="mobile-nav-link" onClick={() => setIsMenuOpen(false)}>Home</a>
+        <PlaceholderLink label="Our Legacy" mobile />
+        <PlaceholderLink label="Grand Skeptron" mobile />
+        <PlaceholderLink label="Events" mobile />
+        <PlaceholderLink label="Gallery" mobile />
+        <button
+          type="button"
+          className="mobile-nav-link flex w-full items-center justify-between"
+          onClick={() => setIsCommunityOpen((open) => !open)}
+        >
+          Community <ChevronDown size={16} className={isCommunityOpen ? 'rotate-180 transition-transform' : 'transition-transform'} />
+        </button>
+        {isCommunityOpen && (
+          <div className="mobile-submenu">
+            {communityItems.map((item) => (
+              <button
+                type="button"
+                key={item}
+                className="mobile-nav-link w-full text-left"
+                disabled
+                aria-disabled="true"
+                title="Coming soon"
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+        )}
+        <PlaceholderLink label="Digital Yearbook" mobile />
+        <PlaceholderLink label="Certificate" mobile />
+        <PlaceholderLink label="My Profile" mobile />
+        <div className="member-mobile-actions">
+          {isAuthorizedAdmin && (
+            <button type="button" className="member-mobile-admin" disabled aria-disabled="true" title="Coming soon">
+              <LayoutDashboard size={15} strokeWidth={1.8} /> Admin Dashboard
+            </button>
+          )}
+          <button
+            type="button"
+            className="member-mobile-logout"
+            onClick={() => {
+              setIsMenuOpen(false);
+              void onSignOut();
+            }}
+          >
+            <LogOut size={15} strokeWidth={1.8} /> Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default MemberNavbar;

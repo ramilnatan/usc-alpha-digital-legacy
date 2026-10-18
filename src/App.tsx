@@ -45,7 +45,7 @@ function AdminArea() {
     case 'checking-authorization':
       return <AdminGateScreen kind="loading" onBackToSite={navigateToSite} />;
     case 'authorized':
-      return <AdminPrivateView onSignOut={signOut} onBackToSite={navigateToSite} />;
+      return <AdminPrivateView onSignOut={signOut} onBackToSite={navigateToSite} isAuthorizedAdmin />;
     case 'not-authorized':
       return <AdminGateScreen kind="denied" onBackToSite={navigateToSite} />;
     case 'session-error':

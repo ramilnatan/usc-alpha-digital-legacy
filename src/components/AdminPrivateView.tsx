@@ -1,14 +1,17 @@
 import { Loader2, LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
 import MemberHeroSection from '@/components/MemberHeroSection';
+import MemberNavbar from '@/components/MemberNavbar';
 
 interface AdminPrivateViewProps {
   onSignOut: () => Promise<void>;
   onBackToSite: () => void;
+  isAuthorizedAdmin: boolean;
 }
 
-function AdminPrivateView({ onSignOut, onBackToSite }: AdminPrivateViewProps) {
+function AdminPrivateView({ onSignOut, onBackToSite, isAuthorizedAdmin }: AdminPrivateViewProps) {
   return (
     <section className="admin-view-section" aria-labelledby="admin-view-title">
+      <MemberNavbar onSignOut={onSignOut} isAuthorizedAdmin={isAuthorizedAdmin} />
       <header className="admin-view-header">
         <div>
           <p className="admin-view-kicker">Private View &middot; Authorized Only</p>

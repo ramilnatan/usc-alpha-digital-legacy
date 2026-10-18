@@ -168,7 +168,7 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .admin-gate-back { background: none; border: 1px solid rgba(255,255,255,.3); color: rgba(255,255,255,.85); }
 .admin-gate-back:hover, .admin-gate-back:focus-visible { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.6); outline: none; }
 
-.admin-view-section { background: #f7f7f2; color: #083f2b; min-height: 100vh; padding: 34px 24px 60px; }
+.admin-view-section { background: #f7f7f2; color: #083f2b; min-height: 100vh; padding: 34px 24px 60px; padding-top: 128px; }
 .admin-view-header { align-items: center; border-bottom: 1px solid rgba(8,63,43,.12); display: flex; flex-wrap: wrap; gap: 18px; justify-content: space-between; margin: 0 auto; max-width: 1280px; padding-bottom: 22px; }
 .admin-view-kicker { color: #967600; font-size: 10px; font-weight: 600; letter-spacing: .18em; margin: 0 0 6px; text-transform: uppercase; }
 .admin-view-header h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 3.4vw, 2.7rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.05; margin: 0; max-width: none; }
@@ -200,6 +200,26 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .member-hero-glow::after { border: 1px solid rgba(255,213,0,.07); border-radius: 50%; content: ''; inset: 62px; position: absolute; }
 .member-hero-glow-left { left: -420px; top: 10%; }
 .member-hero-glow-right { bottom: -420px; right: -350px; }
+
+.member-nav-shell { left: 0; position: fixed; right: 0; top: 0; z-index: 40; }
+.member-brand-text { display: flex; flex-direction: column; }
+.member-brand-tagline { color: rgba(8,63,43,.55); font-size: 10px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+.member-nav-link { border-radius: 999px; color: var(--heritage-green); font-size: 13px; letter-spacing: .01em; padding: 9px 10px; transition: color 180ms ease, background 180ms ease; white-space: nowrap; }
+.member-nav-link:hover, .member-nav-link:focus-visible { background: rgba(8,63,43,.06); color: #062f20; outline: none; }
+.member-nav-link-active { color: #967600; }
+.member-nav-link-disabled { color: rgba(8,63,43,.45); }
+.member-nav-admin { align-items: center; background: var(--pantone-yellow); border: 1px solid var(--pantone-yellow); border-radius: 999px; color: var(--heritage-green); cursor: pointer; display: inline-flex; font-size: 13px; font-weight: 600; gap: 7px; margin-left: 8px; padding: 10px 17px; transition: background 180ms ease, box-shadow 180ms ease, transform 180ms ease; white-space: nowrap; }
+.member-nav-admin:hover:not(:disabled), .member-nav-admin:focus-visible { background: #ffe45b; box-shadow: 0 5px 12px rgba(150,118,0,.2); outline: none; transform: translateY(-1px); }
+.member-nav-admin:disabled { cursor: default; opacity: .6; }
+.member-nav-logout { background: none; border: 1px solid rgba(8,63,43,.3); border-radius: 999px; color: rgba(8,63,43,.85); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; margin-left: 4px; padding: 10px 17px; transition: background 180ms ease, border-color 180ms ease, transform 180ms ease; white-space: nowrap; }
+.member-nav-logout:hover, .member-nav-logout:focus-visible { background: rgba(8,63,43,.06); border-color: rgba(8,63,43,.55); outline: none; transform: translateY(-1px); }
+.member-mobile-menu { position: relative; z-index: 1; }
+.member-mobile-menu-open { border-top: 0; margin-top: 0; }
+.member-mobile-actions { align-items: stretch; display: flex; flex-direction: column; gap: 10px; padding-top: 14px; }
+.member-mobile-admin { align-items: center; background: var(--pantone-yellow); border: none; border-radius: 999px; color: var(--heritage-green); cursor: pointer; display: inline-flex; font-size: 13px; font-weight: 600; gap: 8px; justify-content: center; padding: 13px 20px; }
+.member-mobile-admin:disabled { cursor: default; opacity: .6; }
+.member-mobile-logout { align-items: center; background: #083f2b; border: none; border-radius: 999px; color: #fff; cursor: pointer; display: inline-flex; font-size: 13px; font-weight: 600; gap: 8px; justify-content: center; padding: 13px 20px; transition: background 180ms ease; }
+.member-mobile-logout:hover, .member-mobile-logout:focus-visible { background: #0c5238; outline: none; }
 
 @keyframes admin-spin { to { transform: rotate(360deg); } }
 
