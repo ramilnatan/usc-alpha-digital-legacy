@@ -1,16 +1,11 @@
-import { useState } from 'react';
 import { Search, UserPlus, UsersRound } from 'lucide-react';
-import MemberEncodingForm from '@/components/MemberEncodingForm';
-import MemberDetailModal, { type MemberDirectoryProfile } from '@/components/MemberDetailModal';
+import AdminMemberManagementSection from '@/components/AdminMemberManagementSection';
 
 interface MemberDirectorySectionProps {
   isAuthorizedAdmin: boolean;
 }
 
 function MemberDirectorySection({ isAuthorizedAdmin }: MemberDirectorySectionProps) {
-  const [isEncodingFormOpen, setIsEncodingFormOpen] = useState(false);
-  const [selectedProfile, setSelectedProfile] = useState<MemberDirectoryProfile | null>(null);
-
   return (
     <section
       id="member-directory"
@@ -96,17 +91,11 @@ function MemberDirectorySection({ isAuthorizedAdmin }: MemberDirectorySectionPro
         </div>
 
         {isAuthorizedAdmin ? (
-          isEncodingFormOpen && (
-            <MemberEncodingForm onClose={() => setIsEncodingFormOpen(false)} />
-          )
+          <AdminMemberManagementSection />
         ) : (
           <p className="directory-note directory-admin-note">
             Member encoding is restricted to authorized administrators through the Admin Dashboard.
           </p>
-        )}
-
-        {selectedProfile && (
-          <MemberDetailModal profile={selectedProfile} onClose={() => setSelectedProfile(null)} />
         )}
       </div>
     </section>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { scrollToLegacySection } from '@/lib/scrollToLegacy';
+import { scrollToMemberDirectory } from '@/lib/scrollToMemberDirectory';
 import { scrollToPrivateGrandSkeptron } from '@/lib/scrollToPrivateGrandSkeptron';
 
 interface MemberNavbarProps {
@@ -15,6 +16,18 @@ const communityItems = [
   'Announcements',
   'Member Events',
 ] as const;
+
+function CommunityDirectoryLink({ mobile = false }: { mobile?: boolean }) {
+  return (
+    <button
+      type="button"
+      className={mobile ? 'mobile-nav-link' : 'member-nav-link'}
+      onClick={scrollToMemberDirectory}
+    >
+      Member Directory
+    </button>
+  );
+}
 
 function PlaceholderLink({ label, mobile = false }: { label: string; mobile?: boolean }) {
   return (
@@ -107,7 +120,8 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
             </button>
             {isCommunityOpen && (
               <div className="legacy-menu" role="menu">
-                {communityItems.map((item) => (
+                <CommunityDirectoryLink />
+                {communityItems.filter((item) => item !== 'Member Directory').map((item) => (
                   <button
                     type="button"
                     key={item}
@@ -180,7 +194,8 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin }: MemberNavbarProps) {
         </button>
         {isCommunityOpen && (
           <div className="mobile-submenu">
-            {communityItems.map((item) => (
+            <CommunityDirectoryLink mobile />
+            {communityItems.filter((item) => item !== 'Member Directory').map((item) => (
               <button
                 type="button"
                 key={item}
