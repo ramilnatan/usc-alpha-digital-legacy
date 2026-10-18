@@ -1,9 +1,15 @@
 import { useState } from 'react';
 import { Search, UserPlus, UsersRound } from 'lucide-react';
 import MemberEncodingForm from '@/components/MemberEncodingForm';
+import MemberDetailModal, { type MemberDirectoryProfile } from '@/components/MemberDetailModal';
 
-function MemberDirectorySection() {
+interface MemberDirectorySectionProps {
+  isAuthorizedAdmin: boolean;
+}
+
+function MemberDirectorySection({ isAuthorizedAdmin }: MemberDirectorySectionProps) {
   const [isEncodingFormOpen, setIsEncodingFormOpen] = useState(false);
+  const [selectedProfile, setSelectedProfile] = useState<MemberDirectoryProfile | null>(null);
 
   return (
     <section
@@ -51,29 +57,6 @@ function MemberDirectorySection() {
               <option value="WELCOME">WELCOME</option>
             </select>
           </div>
-          <div className="directory-field">
-            <label className="directory-label" htmlFor="directory-filter-status">Active Status</label>
-            <select
-              id="directory-filter-status"
-              className="directory-select"
-              disabled
-              aria-disabled="true"
-              title="Activates when the directory is connected"
-            >
-              <option value="">All statuses</option>
-              <option value="ACTIVE">Active</option>
-              <option value="INACTIVE">Inactive</option>
-            </select>
-          </div>
-          <button
-            type="button"
-            className="directory-encode-btn"
-            aria-expanded={isEncodingFormOpen}
-            onClick={() => setIsEncodingFormOpen((open) => !open)}
-          >
-            <UserPlus size={15} strokeWidth={1.8} aria-hidden="true" />
-            Encode New Member
-          </button>
         </div>
 
         <p className="directory-note directory-toolbar-note">
@@ -93,13 +76,11 @@ function MemberDirectorySection() {
                 <th scope="col">Membership Type</th>
                 <th scope="col">Membership Year</th>
                 <th scope="col">Original Chapter</th>
-                <th scope="col">Active Status</th>
-                <th scope="col">Actions</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td colSpan={7}>
+                <td colSpan={5}>
                   <div className="directory-empty">
                     <UsersRound className="directory-empty-icon" size={28} strokeWidth={1.5} aria-hidden="true" />
                     <p className="directory-empty-title">Member directory is not connected yet.</p>
@@ -114,8 +95,18 @@ function MemberDirectorySection() {
           </table>
         </div>
 
-        {isEncodingFormOpen && (
-          <MemberEncodingForm onClose={() => setIsEncodingFormOpen(false)} />
+        {isAuthorizedAdmin ? (
+          isEncodingFormOpen && (
+            <MemberEncodingForm onClose={() => setIsEncodingFormOpen(false)} />
+          )
+        ) : (
+          <p className="directory-note directory-admin-note">
+            Member encoding is restricted to authorized administrators through the Admin Dashboard.
+          </p>
+        )}
+
+        {selectedProfile && (
+          <MemberDetailModal profile={selectedProfile} onClose={() => setSelectedProfile(null)} />
         )}
       </div>
     </section>
