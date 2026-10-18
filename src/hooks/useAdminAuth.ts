@@ -81,53 +81,56 @@ export function useAdminAuth(): AdminAuthState {
     };
   }, []);
 
-  const runAuthorizationCheck = useCallback(async (): Promise<AuthorizationVerdict> => {
-    const requestId = ++requestIdRef.current;
-    const epoch = authEpochRef.current;
-    const isCurrentContext = (): boolean =>
-      isMountedRef.current && requestId === requestIdRef.current && epoch === authEpochRef.current;
+  const runAuthorizationCheck = useCallback(
+    async (requestId: number, epoch: number): Promise<AuthorizationVerdict> => {
+      const isCurrentContext = (): boolean =>
+        isMountedRef.current && requestId === requestIdRef.current && epoch === authEpochRef.current;
 
-    setStatus('checking-authorization');
-    setErrorMessage(null);
-    try {
-      const { data, error } = await supabase.rpc('is_current_user_admin_1');
-      if (!isCurrentContext()) return 'superseded';
-      if (error) {
+      setStatus('checking-authorization');
+      setErrorMessage(null);
+      try {
+        const { data, error } = await supabase.rpc('is_current_user_admin_1');
+        if (!isCurrentContext()) return 'superseded';
+        if (error) {
+          setStatus('session-error');
+          setErrorMessage(SESSION_ERROR_MESSAGE);
+          return 'verification-failed';
+        }
+        if (data === true) {
+          setStatus('authorized');
+          setErrorMessage(null);
+          return 'authorized';
+        }
+        if (data === false) {
+          setStatus('not-authorized');
+          setErrorMessage(null);
+          return 'not-authorized';
+        }
+        setStatus('session-error');
+        setErrorMessage(SESSION_ERROR_MESSAGE);
+        return 'verification-failed';
+      } catch {
+        if (!isCurrentContext()) return 'superseded';
         setStatus('session-error');
         setErrorMessage(SESSION_ERROR_MESSAGE);
         return 'verification-failed';
       }
-      if (data === true) {
-        setStatus('authorized');
-        setErrorMessage(null);
-        return 'authorized';
-      }
-      if (data === false) {
-        setStatus('not-authorized');
-        setErrorMessage(null);
-        return 'not-authorized';
-      }
-      setStatus('session-error');
-      setErrorMessage(SESSION_ERROR_MESSAGE);
-      return 'verification-failed';
-    } catch {
-      if (!isCurrentContext()) return 'superseded';
-      setStatus('session-error');
-      setErrorMessage(SESSION_ERROR_MESSAGE);
-      return 'verification-failed';
-    }
-  }, []);
+    },
+    [],
+  );
 
   const verifyAuthorization = useCallback((): Promise<AuthorizationVerdict> => {
-    const requestId = requestIdRef.current;
     const epoch = authEpochRef.current;
-    // Reuse an in-flight check only when it belongs to the current request
-    // context; a leftover promise from an earlier sign-in or epoch is ignored.
+    // Reuse an in-flight check only when it belongs to the current epoch; a
+    // leftover promise from an earlier sign-in or epoch is ignored.
     const existing = inFlightRef.current;
-    if (existing && existing.requestId === requestId && existing.epoch === epoch) {
+    if (existing && existing.epoch === epoch) {
       return existing.promise;
     }
-    const promise = runAuthorizationCheck();
+    // Allocate the request ID here so the registration and the stale-result
+    // checks inside the running request all refer to the same identity.
+    const requestId = ++requestIdRef.current;
+    const promise = runAuthorizationCheck(requestId, epoch);
     const registration: InFlightCheck = { requestId, epoch, promise };
     inFlightRef.current = registration;
     void promise.finally(() => {
@@ -219,8 +222,10 @@ export function useAdminAuth(): AdminAuthState {
     inFlightRef.current = null;
     let revoked = false;
     try {
-      await supabase.auth.signOut();
-      revoked = true;
+      // signOut reports failure through its result, not by throwing — inspect
+      // the returned error and only claim success when there is none.
+      const { error } = await supabase.auth.signOut();
+      revoked = !error;
     } catch {
       revoked = false;
     } finally {
@@ -235,9 +240,11 @@ export function useAdminAuth(): AdminAuthState {
 
   const retryAuthorization = useCallback((): void => {
     void (async () => {
+      const epochAtStart = authEpochRef.current;
       try {
         const { data } = await supabase.auth.getSession();
-        if (!isMountedRef.current) return;
+        // A newer authentication event or sign-out supersedes this lookup.
+        if (!isMountedRef.current || authEpochRef.current !== epochAtStart) return;
         if (data.session) {
           void verifyAuthorization();
         } else {
@@ -245,7 +252,7 @@ export function useAdminAuth(): AdminAuthState {
           setErrorMessage(null);
         }
       } catch {
-        if (!isMountedRef.current) return;
+        if (!isMountedRef.current || authEpochRef.current !== epochAtStart) return;
         setStatus('session-error');
         setErrorMessage(SESSION_ERROR_MESSAGE);
       }
