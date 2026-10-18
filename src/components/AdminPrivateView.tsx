@@ -1,4 +1,5 @@
 import { Loader2, LogOut, RefreshCw, ShieldAlert } from 'lucide-react';
+import MemberHeroSection from '@/components/MemberHeroSection';
 
 interface AdminPrivateViewProps {
   onSignOut: () => Promise<void>;
@@ -22,6 +23,8 @@ function AdminPrivateView({ onSignOut, onBackToSite }: AdminPrivateViewProps) {
           </button>
         </div>
       </header>
+
+      <MemberHeroSection />
 
       <div className="admin-view-body">
         <p className="admin-view-empty-title">Administrative modules coming soon</p>
