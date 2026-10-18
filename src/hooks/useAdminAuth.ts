@@ -9,16 +9,25 @@ export type AdminAuthStatus =
   | 'not-authorized'
   | 'session-error';
 
+export interface AdminSignInResult {
+  ok: boolean;
+  authorized: boolean;
+  error: string | null;
+}
+
 interface AdminAuthState {
   status: AdminAuthStatus;
   errorMessage: string | null;
-  signIn: (email: string, password: string) => Promise<{ ok: boolean; error: string | null }>;
+  signIn: (email: string, password: string) => Promise<AdminSignInResult>;
   signOut: () => Promise<void>;
   retryAuthorization: () => void;
 }
 
 const SESSION_ERROR_MESSAGE =
   'We could not verify your authorization right now. For safety, access stays locked. Please try again.';
+
+const NOT_AUTHORIZED_MESSAGE =
+  'This account is not authorized for the Private View. If you believe this is a mistake, contact the chapter administrator.';
 
 function describeAuthError(message: string): string {
   if (/invalid login credentials/i.test(message)) {
@@ -37,6 +46,12 @@ export function useAdminAuth(): AdminAuthState {
   const [status, setStatus] = useState<AdminAuthStatus>('restoring-session');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const isMountedRef = useRef(true);
+  // Only the newest request may apply its result, and only while no sign-out
+  // or newer check happened in the meantime — an older response can never
+  // restore `authorized` after a newer sign-out.
+  const requestIdRef = useRef(0);
+  const authEpochRef = useRef(0);
+  const inFlightRef = useRef<Promise<boolean> | null>(null);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -45,26 +60,60 @@ export function useAdminAuth(): AdminAuthState {
     };
   }, []);
 
-  const verifyAuthorization = useCallback(async () => {
+  const runAuthorizationCheck = useCallback(async (): Promise<boolean> => {
+    const myRequestId = ++requestIdRef.current;
+    const epochAtStart = authEpochRef.current;
     setStatus('checking-authorization');
     setErrorMessage(null);
     try {
       const { data, error } = await supabase.rpc('is_current_user_admin_1');
-      if (!isMountedRef.current) return;
+      const isStale =
+        !isMountedRef.current ||
+        myRequestId !== requestIdRef.current ||
+        authEpochRef.current !== epochAtStart;
+      if (isStale) return false;
       if (error) {
         setStatus('session-error');
         setErrorMessage(SESSION_ERROR_MESSAGE);
-        return;
+        return false;
       }
-      // Fail closed on any unexpected result shape (boolean true is the only pass).
-      setStatus(data === true ? 'authorized' : 'session-error');
-      if (data !== true) setErrorMessage(SESSION_ERROR_MESSAGE);
-    } catch {
-      if (!isMountedRef.current) return;
+      if (data === true) {
+        setStatus('authorized');
+        setErrorMessage(null);
+        return true;
+      }
+      if (data === false) {
+        setStatus('not-authorized');
+        setErrorMessage(null);
+        return false;
+      }
       setStatus('session-error');
       setErrorMessage(SESSION_ERROR_MESSAGE);
+      return false;
+    } catch {
+      if (
+        !isMountedRef.current ||
+        myRequestId !== requestIdRef.current ||
+        authEpochRef.current !== epochAtStart
+      ) {
+        return false;
+      }
+      setStatus('session-error');
+      setErrorMessage(SESSION_ERROR_MESSAGE);
+      return false;
     }
   }, []);
+
+  const verifyAuthorization = useCallback((): Promise<boolean> => {
+    // Reuse an in-flight check so the explicit call after sign-in and the
+    // SIGNED_IN event do not issue duplicate RPCs.
+    if (inFlightRef.current) return inFlightRef.current;
+    const check = runAuthorizationCheck().finally(() => {
+      inFlightRef.current = null;
+    });
+    inFlightRef.current = check;
+    return check;
+  }, [runAuthorizationCheck]);
 
   useEffect(() => {
     let active = true;
@@ -87,14 +136,16 @@ export function useAdminAuth(): AdminAuthState {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
+    } = supabase.auth.onAuthStateChange((event) => {
       if (!active) return;
       if (event === 'SIGNED_OUT') {
+        authEpochRef.current += 1;
+        requestIdRef.current += 1;
         setStatus('signed-out');
         setErrorMessage(null);
         return;
       }
-      if (event === 'SIGNED_IN' && session) {
+      if (event === 'SIGNED_IN') {
         void verifyAuthorization();
       }
     });
@@ -105,28 +156,62 @@ export function useAdminAuth(): AdminAuthState {
     };
   }, [verifyAuthorization]);
 
-  const signIn = useCallback(async (email: string, password: string) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) return { ok: false, error: describeAuthError(error.message) };
-    // onAuthStateChange drives the authorization check; a direct call also
-    // guards against a missed event (e.g. the listener mounted late).
-    await verifyAuthorization();
-    return { ok: true, error: null };
-  }, [verifyAuthorization]);
+  const signIn = useCallback(
+    async (email: string, password: string): Promise<AdminSignInResult> => {
+      // Authentication step: verifies credentials only.
+      const { error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) {
+        return { ok: false, authorized: false, error: describeAuthError(error.message) };
+      }
+      // Authorization step: a successful password sign-in is NOT yet an
+      // authorized Admin #1 login — only the RPC verdict decides.
+      const authorized = await verifyAuthorization();
+      if (authorized) {
+        return { ok: true, authorized: true, error: null };
+      }
+      // The check already placed the UI in the matching locked state
+      // (denied or verification-error); signIn never unlocks on its own.
+      return { ok: false, authorized: false, error: NOT_AUTHORIZED_MESSAGE };
+    },
+    [verifyAuthorization],
+  );
 
-  const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
-    if (!isMountedRef.current) return;
-    setStatus('signed-out');
-    setErrorMessage(null);
+  const signOut = useCallback(async (): Promise<void> => {
+    // Invalidate any in-flight authorization result up front, then sign out.
+    authEpochRef.current += 1;
+    requestIdRef.current += 1;
+    try {
+      await supabase.auth.signOut();
+    } finally {
+      // Frontend always returns to the locked state, even if the server
+      // call failed — protected content must never remain rendered.
+      if (isMountedRef.current) {
+        setStatus('signed-out');
+        setErrorMessage(null);
+      }
+    }
   }, []);
 
-  const retryAuthorization = useCallback(() => {
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!isMountedRef.current) return;
-      if (data.session) void verifyAuthorization();
-      else setStatus('signed-out');
-    });
+  const retryAuthorization = useCallback((): void => {
+    void (async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!isMountedRef.current) return;
+        if (data.session) {
+          void verifyAuthorization();
+        } else {
+          setStatus('signed-out');
+          setErrorMessage(null);
+        }
+      } catch {
+        if (!isMountedRef.current) return;
+        setStatus('session-error');
+        setErrorMessage(SESSION_ERROR_MESSAGE);
+      }
+    })();
   }, [verifyAuthorization]);
 
   return { status, errorMessage, signIn, signOut, retryAuthorization };

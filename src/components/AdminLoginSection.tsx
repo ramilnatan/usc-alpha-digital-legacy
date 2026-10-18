@@ -16,11 +16,27 @@ function AdminLoginSection({ onSignIn, onBackToSite, initialError }: AdminLoginS
   const handleSubmit = async (submitEvent: FormEvent<HTMLFormElement>) => {
     submitEvent.preventDefault();
     if (isSubmitting) return;
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
+      setError('Please enter both your email and password.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
     setError(null);
     setIsSubmitting(true);
-    const result = await onSignIn(email.trim(), password);
-    setIsSubmitting(false);
-    if (!result.ok) setError(result.error ?? 'Sign-in failed. Please try again.');
+    try {
+      const result = await onSignIn(trimmedEmail, password);
+      if (!result.ok) setError(result.error ?? 'Sign-in failed. Please try again.');
+    } catch {
+      setError('Sign-in failed. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -40,11 +56,12 @@ function AdminLoginSection({ onSignIn, onBackToSite, initialError }: AdminLoginS
             className="admin-login-input"
             type="email"
             autoComplete="email"
-            required
             value={email}
             onChange={(changeEvent) => setEmail(changeEvent.target.value)}
             disabled={isSubmitting}
             placeholder="name@example.com"
+            aria-invalid={error !== null}
+            aria-describedby={error ? 'admin-login-error' : undefined}
           />
 
           <label className="admin-login-label" htmlFor="admin-login-password">Password</label>
@@ -53,15 +70,16 @@ function AdminLoginSection({ onSignIn, onBackToSite, initialError }: AdminLoginS
             className="admin-login-input"
             type="password"
             autoComplete="current-password"
-            required
             value={password}
             onChange={(changeEvent) => setPassword(changeEvent.target.value)}
             disabled={isSubmitting}
             placeholder="Enter your password"
+            aria-invalid={error !== null}
+            aria-describedby={error ? 'admin-login-error' : undefined}
           />
 
           {error && (
-            <p className="admin-login-error" role="alert">
+            <p className="admin-login-error" id="admin-login-error" role="alert">
               <ShieldAlert size={15} strokeWidth={1.8} /> {error}
             </p>
           )}
