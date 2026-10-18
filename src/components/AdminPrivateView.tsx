@@ -1,6 +1,7 @@
 import { Loader2, RefreshCw, ShieldAlert } from 'lucide-react';
 import MemberHeroSection from '@/components/MemberHeroSection';
 import MemberNavbar from '@/components/MemberNavbar';
+import FounderPioneersSection from '@/components/FounderPioneersSection';
 
 interface AdminPrivateViewProps {
   onSignOut: () => Promise<void>;
@@ -25,6 +26,8 @@ function AdminPrivateView({ onSignOut, onBackToSite, isAuthorizedAdmin }: AdminP
       </header>
 
       <MemberHeroSection />
+
+      <FounderPioneersSection />
 
       <div className="admin-view-body">
         <p className="admin-view-empty-title">Administrative modules coming soon</p>
