@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import MemberNavbar from '@/components/MemberNavbar';
 import MemberHeroSection from '@/components/MemberHeroSection';
 import FounderPioneersSection from '@/components/FounderPioneersSection';
@@ -18,34 +18,45 @@ interface CommunityPageProps {
  */
 function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin }: CommunityPageProps) {
   const [isPreviewing, setIsPreviewing] = useState(false);
-  const showAdminToggle = isAuthorizedAdmin && !isPreviewing;
 
   return (
     <section className="admin-view-section" aria-labelledby="admin-view-title">
       <MemberNavbar onSignOut={onSignOut} isAuthorizedAdmin={isAuthorizedAdmin && !isPreviewing} />
 
-      <header className="admin-view-header">
-        <div>
-          <p className="admin-view-kicker">Private View &middot; Authorized Only</p>
-          <p id="admin-view-title" className="admin-view-heading">USC Alpha &mdash; Community</p>
-        </div>
-        <div className="admin-view-actions">
-          {isAuthorizedAdmin && (
+      {isAuthorizedAdmin && !isPreviewing && (
+        <header className="admin-view-header">
+          <div>
+            <p className="admin-view-kicker">Private View &middot; Authorized Only</p>
+            <p id="admin-view-title" className="admin-view-heading">USC Alpha &mdash; Community</p>
+          </div>
+          <div className="admin-view-actions">
             <button
               type="button"
-              className={showAdminToggle ? 'admin-view-secondary' : 'admin-view-secondary admin-preview-active'}
-              onClick={() => setIsPreviewing((previewing) => !previewing)}
+              className="admin-view-secondary"
+              onClick={() => setIsPreviewing(true)}
               title="UI preview only — your role and permissions are unchanged"
             >
-              {isPreviewing ? <EyeOff size={14} strokeWidth={1.8} aria-hidden="true" /> : <Eye size={14} strokeWidth={1.8} aria-hidden="true" />}
-              {isPreviewing ? 'Exit Member Preview' : 'Preview as Member'}
+              <Eye size={14} strokeWidth={1.8} aria-hidden="true" />
+              Preview as Member
             </button>
-          )}
-          <button className="admin-view-secondary" type="button" onClick={onOpenAdminDashboard}>
-            Admin Dashboard
-          </button>
-        </div>
-      </header>
+            <button className="admin-view-secondary" type="button" onClick={onOpenAdminDashboard}>
+              Admin Dashboard
+            </button>
+          </div>
+        </header>
+      )}
+
+      {isPreviewing && (
+        <button
+          type="button"
+          className="member-preview-exit"
+          onClick={() => setIsPreviewing(false)}
+          title="Exit preview and return to your administrator view"
+        >
+          <EyeOff size={14} strokeWidth={1.8} aria-hidden="true" />
+          Exit Member Preview
+        </button>
+      )}
 
       <MemberHeroSection />
 
@@ -57,6 +68,7 @@ function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin }: C
 
       {isAuthorizedAdmin && !isPreviewing && (
         <p className="directory-note community-admin-note">
+          <ShieldCheck size={14} strokeWidth={1.8} aria-hidden="true" />
           You are viewing the Community page with administrative tools available. Use the toggle above
           to preview the exact ordinary member experience — administrative panels are never part of
           this page.

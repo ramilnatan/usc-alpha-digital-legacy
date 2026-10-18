@@ -533,3 +533,9 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .dashboard-picker-item { align-items: center; color: #083f2b; display: flex; font-size: 13px; gap: 9px; padding: 11px 14px; width: 100%; }
 .admin-preview-active { border-color: #967600; color: #967600; }
 .community-admin-note { border-top: 1px dashed rgba(8,63,43,.2); margin-top: 26px; padding-top: 16px; }
+
+/* ---------- Member preview exit control ---------- */
+
+.member-preview-exit { align-items: center; background: rgba(8,63,43,.08); border: 1px solid rgba(8,63,43,.25); border-radius: 999px; color: #083f2b; cursor: pointer; display: inline-flex; font-size: 13px; font-weight: 600; gap: 8px; margin: 14px 0 6px; padding: 10px 20px; transition: background 180ms ease; }
+.member-preview-exit:hover, .member-preview-exit:focus-visible { background: rgba(8,63,43,.16); outline: none; }
+.community-admin-note { align-items: center; display: flex; gap: 8px; }

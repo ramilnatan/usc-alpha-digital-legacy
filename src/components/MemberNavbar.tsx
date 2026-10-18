@@ -18,12 +18,12 @@ const communityItems = [
   'Member Events',
 ] as const;
 
-function CommunityDirectoryLink({ mobile = false }: { mobile?: boolean }) {
+function CommunityDirectoryLink({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate: () => void }) {
   return (
     <button
       type="button"
       className={mobile ? 'mobile-nav-link' : 'member-nav-link'}
-      onClick={scrollToMemberDirectory}
+      onClick={onNavigate}
     >
       Member Directory
     </button>
@@ -121,7 +121,12 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
             </button>
             {isCommunityOpen && (
               <div className="legacy-menu" role="menu">
-                <CommunityDirectoryLink />
+                <CommunityDirectoryLink
+                  onNavigate={() => {
+                    setIsCommunityOpen(false);
+                    scrollToMemberDirectory();
+                  }}
+                />
                 {communityItems.filter((item) => item !== 'Member Directory').map((item) => (
                   <button
                     type="button"
@@ -195,7 +200,14 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
         </button>
         {isCommunityOpen && (
           <div className="mobile-submenu">
-            <CommunityDirectoryLink mobile />
+            <CommunityDirectoryLink
+              mobile
+              onNavigate={() => {
+                setIsMenuOpen(false);
+                setIsCommunityOpen(false);
+                scrollToMemberDirectory();
+              }}
+            />
             {communityItems.filter((item) => item !== 'Member Directory').map((item) => (
               <button
                 type="button"
