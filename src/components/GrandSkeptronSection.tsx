@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ArrowUpRight, CalendarDays, FileText, UserRound, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { approvedGrandSkeptronList } from '@/data/grandSkeptronDirectory';
 
 type DirectoryRecord = {
   id: string;
@@ -143,10 +144,34 @@ function GrandSkeptronSection() {
 
     if (fetchState.records.length === 0) {
       return (
-        <div className="flex flex-col items-center gap-3 py-12 text-center">
-          <UserRound className="text-[#ffd500]" size={26} strokeWidth={1.5} />
-          <p className="max-w-xl font-serif text-xl leading-snug text-white">No Residence Grand Skeptron records are published yet.</p>
-          <p className="max-w-xl text-sm leading-6 text-white/60">Records will appear here once approved in the official membership registry.</p>
+        <div>
+          <div className="mb-4 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/45">
+            <FileText size={13} className="text-[#ffd500]" />
+            Historical reference list (pending registry verification)
+          </div>
+          {approvedGrandSkeptronList.map((record) => (
+            <button
+              type="button"
+              key={record.id}
+              className="group flex w-full items-center justify-between gap-4 border-b border-white/10 px-3 py-3 text-left text-white transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ffd500] sm:px-5"
+              onClick={() => handleDirectoryClick(record)}
+              aria-haspopup="dialog"
+            >
+              <span className="flex min-w-0 items-baseline gap-3 sm:gap-5">
+                <span className="w-12 shrink-0 font-semibold tabular-nums text-[#ffd500]">
+                  {record.year}
+                </span>
+                <span className="text-sm leading-6 sm:text-base">
+                  {record.fullName}
+                </span>
+              </span>
+              <ArrowUpRight
+                size={17}
+                className="shrink-0 text-[#ed1c24] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+                aria-hidden="true"
+              />
+            </button>
+          ))}
         </div>
       );
     }
