@@ -70,7 +70,11 @@ function ProfileLayout({ profile, variant }: ProfileLayoutProps) {
             {profile.messageHeading}
           </p>
           {profile.message ? (
-            <p className="profile-message-text">{profile.message}</p>
+            profile.message.split('\n\n').map((paragraph, index) => (
+              <p key={index} className="profile-message-text">
+                {paragraph}
+              </p>
+            ))
           ) : (
             <p className="profile-message-text profile-message-pending">{profile.messagePlaceholder}</p>
           )}
