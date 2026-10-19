@@ -3,6 +3,7 @@ import { PencilLine, Power, Search, UserPlus } from 'lucide-react';
 import MemberEncodingForm, {
   applyOutcomeToSession,
   type EncodingSession,
+  type RegisteredSubmission,
   type SubmissionOutcome,
 } from '@/components/MemberEncodingForm';
 import MemberDetailModal from '@/components/MemberDetailModal';
@@ -15,18 +16,23 @@ function AdminMemberManagementSection() {
   // A submission whose fate is unknown keeps its session (draft + submission key) across close/reopen.
   const [retainedSession, setRetainedSession] = useState<EncodingSession | null>(null);
   // The in-flight create_master_member request, registered by the form at submit
-  // time. Its settled outcome survives the panel closing and unmounting.
-  const submissionRef = useRef<Promise<SubmissionOutcome> | null>(null);
+  // time with the exact submission key it was sent with. Its settled outcome
+  // survives the panel closing and unmounting.
+  const submissionRef = useRef<RegisteredSubmission | null>(null);
 
-  const handleRegisterSubmission = (promise: Promise<SubmissionOutcome>): void => {
-    submissionRef.current = promise;
-    void promise.then((outcome) => {
+  const handleRegisterSubmission = (request: RegisteredSubmission): void => {
+    submissionRef.current = request;
+    void request.outcome.then((outcome) => {
       // The response arrived after panel closure (or before a reopen consumed
       // it): fold it into the retained session so it is never dropped with the
-      // unmounted form. Only a session still awaiting this exact request is
-      // touched; a settled outcome is never applied twice to a live form.
+      // unmounted form. The request-identity guard applies it only when the
+      // retained session still holds this exact submission key and is still
+      // awaiting this request, so an older promise can never update a newer
+      // encoding session or overwrite a more recent result.
       setRetainedSession((current) =>
-        current && current.submission === 'submitting'
+        current &&
+        current.submission === 'submitting' &&
+        current.submissionKey === request.submissionKey
           ? applyOutcomeToSession(current, outcome)
           : current,
       );

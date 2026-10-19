@@ -43,7 +43,16 @@ const MONTH_OPTIONS = [
 ] as const;
 
 const SUFFIX_OPTIONS = ['Jr.', 'Sr.', 'II', 'III', 'IV'] as const;
-const COMMUNICATION_CHANNELS = ['MOBILE', 'EMAIL'] as const;
+/** Values allowed by the verified master_members communication-channel constraint. */
+const COMMUNICATION_CHANNELS = ['WHATSAPP', 'EMAIL', 'SMS', 'PHONE_CALL', 'OTHER'] as const;
+
+const COMMUNICATION_CHANNEL_LABELS: Record<(typeof COMMUNICATION_CHANNELS)[number], string> = {
+  WHATSAPP: 'WhatsApp',
+  EMAIL: 'Email',
+  SMS: 'SMS',
+  PHONE_CALL: 'Phone Call',
+  OTHER: 'Other',
+};
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOBILE_PATTERN = /^\+?[0-9][0-9\s-]{5,18}$/;
@@ -97,7 +106,7 @@ function createEmptyDraft(): MemberDraft {
     permanentCountry: '',
     mobileNumber: '',
     contactEmail: '',
-    primaryCommunicationChannel: 'MOBILE',
+    primaryCommunicationChannel: 'WHATSAPP',
   };
 }
 
@@ -264,9 +273,9 @@ interface MemberEncodingFormProps {
   /** Confirmed success or safe reconciliation: release the session and start fresh. */
   onReleaseSession: () => void;
   /** Registers the in-flight request so its settled outcome survives a panel close. */
-  onRegisterSubmission: (promise: Promise<SubmissionOutcome>) => void;
+  onRegisterSubmission: (request: RegisteredSubmission) => void;
   /** The request still in flight from this or a previous mount, if any. */
-  reattachableSubmission: Promise<SubmissionOutcome> | null;
+  reattachableSubmission: RegisteredSubmission | null;
 }
 
 export type EncodingSession = {
@@ -276,6 +285,12 @@ export type EncodingSession = {
   rpcErrorMessage: string | null;
   createdMemberId: string | null;
   networkOutcomeUnconfirmed: boolean;
+};
+
+/** One in-flight request, identified by the exact submission key it was sent with. */
+export type RegisteredSubmission = {
+  submissionKey: string;
+  outcome: Promise<SubmissionOutcome>;
 };
 
 function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onReleaseSession, onRegisterSubmission, reattachableSubmission }: MemberEncodingFormProps) {
@@ -290,7 +305,7 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
   // Unlike submission state, visible to a second submit event in the same tick.
   const inFlightRef = useRef(false);
   // Consumed once per mount: only a mount that OPENS mid-flight reattaches to
-  // the registered promise; the mount that started the request uses its own await.
+  // the registered request; the mount that started the request uses its own await.
   const reattachOnMountRef = useRef(retainedSession?.submission === 'submitting');
 
   useEffect(() => {
@@ -307,9 +322,13 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
     if (!reattachOnMountRef.current || !reattachableSubmission) {
       return;
     }
+    // Reattach only if the registered request is the one this session is awaiting.
+    if (reattachableSubmission.submissionKey !== submissionKey) {
+      return;
+    }
     reattachOnMountRef.current = false;
     let active = true;
-    void reattachableSubmission.then((outcome) => {
+    void reattachableSubmission.outcome.then((outcome) => {
       if (active && isMountedRef.current) {
         applyOutcomeToState(outcome);
       }
@@ -438,7 +457,10 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
           return { status: 'transport_error' } as SubmissionOutcome;
         },
       );
-    onRegisterSubmission(Promise.resolve(submissionPromise));
+    onRegisterSubmission({
+      submissionKey,
+      outcome: Promise.resolve(submissionPromise),
+    });
     try {
       const outcome = await submissionPromise;
       // A response arriving after panel closure lands here as an unmounted
@@ -668,7 +690,9 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
           <div className="encoding-grid">
             {renderTextField('mobileNumber', 'Mobile Number', { type: 'tel', maxLength: 20 })}
             {renderTextField('contactEmail', 'Contact Email', { type: 'email', maxLength: 120 })}
-            {renderSelectField('primaryCommunicationChannel', 'Primary Communication Channel', COMMUNICATION_CHANNELS)}
+            {renderSelectField('primaryCommunicationChannel', 'Primary Communication Channel', COMMUNICATION_CHANNELS, {
+              valueLabels: COMMUNICATION_CHANNEL_LABELS,
+            })}
           </div>
         </fieldset>
 
