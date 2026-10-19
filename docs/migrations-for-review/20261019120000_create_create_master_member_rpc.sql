@@ -18,8 +18,13 @@
 --
 -- Review flags (verify against the verified catalog before applying):
 --   a. Address column names: this migration uses current_address_line1,
---      current_address_line2, current_city_municipality,
---      permanent_address_line1, ... permanent_city_municipality.
+--      current_address_line2, current_city_municipality, current_province,
+--      permanent_address_line1, ... permanent_city_municipality,
+--      permanent_province. UNVERIFIED: the project contains no live schema
+--      dump, so current_province vs current_province_state (and the
+--      permanent_ pair) could not be confirmed from available evidence.
+--      Verify against the actual catalog before applying; do not apply if
+--      the catalog shows the *_province_state naming.
 --   b. audit column names: actor_master_member_id, action,
 --      target_master_member_id, details.
 --   c. member_id type: declared text to mirror the table column.
@@ -99,6 +104,13 @@ BEGIN
   LIMIT 1;
   IF v_actor_master_member_id IS NULL THEN
     RAISE EXCEPTION USING ERRCODE = '42501';
+  END IF;
+
+  -- Reject NULL submission keys before any write: a NULL key would bypass the
+  -- partial unique index (NULLs are unconstrained) and break idempotency.
+  IF p_submission_key IS NULL THEN
+    RAISE EXCEPTION 'p_submission_key is required and cannot be NULL'
+      USING ERRCODE = '23514';
   END IF;
 
   -- Same submission committed earlier (first response lost): return the
@@ -203,5 +215,7 @@ END;
 $$;
 
 -- 4. Controlled execution: anonymous callers cannot reach the function.
-REVOKE ALL ON FUNCTION public.create_master_member(uuid, text, text, text, text, integer, integer, text, text, date, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.create_master_member(uuid, text, text, text, text, integer, integer, text, text, date, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text) TO authenticated;
+--    The type tuple below must match the declared signature exactly (order
+--    included): uuid, text x3, integer x2, text, text x2, date, text x17.
+REVOKE ALL ON FUNCTION public.create_master_member(uuid, text, text, text, integer, integer, text, text, text, date, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.create_master_member(uuid, text, text, text, integer, integer, text, text, text, date, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text, text) TO authenticated;
