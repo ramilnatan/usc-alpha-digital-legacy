@@ -185,6 +185,76 @@ function toRpcArguments(draft: MemberDraft, submissionKey: string): Record<strin
   };
 }
 
+/** Classified result of one create_master_member request; the wrapping promise never rejects. */
+export type SubmissionOutcome =
+  | { status: 'rpc_not_found' }
+  | { status: 'db_rejected' }
+  | { status: 'created'; memberId: string | null }
+  | { status: 'transport_error' };
+
+type RpcErrorShape = { code: string; message: string };
+
+function classifyRpcOutcome(data: unknown, error: RpcErrorShape | null): SubmissionOutcome {
+  if (error) {
+    // PGRST202: the RPC does not exist in the approved project yet.
+    if (error.code === 'PGRST202') {
+      return { status: 'rpc_not_found' };
+    }
+    console.error('create_master_member rejected by the database', {
+      code: error.code,
+      message: error.message,
+    });
+    return { status: 'db_rejected' };
+  }
+  const createdRow = Array.isArray(data) ? data[0] : data;
+  const rawMemberId =
+    createdRow && typeof createdRow === 'object' && 'member_id' in createdRow
+      ? (createdRow as { member_id: unknown }).member_id
+      : undefined;
+  const generatedMemberId =
+    typeof rawMemberId === 'string' && rawMemberId.trim().length > 0
+      ? rawMemberId.trim()
+      : typeof rawMemberId === 'number' && Number.isFinite(rawMemberId)
+        ? String(rawMemberId)
+        : null;
+  return { status: 'created', memberId: generatedMemberId };
+}
+
+/**
+ * Pure outcome mapping shared by the mounted form and the parent: the same
+ * result produces the same session whether it arrives while the panel is open
+ * or after the panel has been closed and its session retained.
+ */
+export function applyOutcomeToSession(
+  session: EncodingSession,
+  outcome: SubmissionOutcome,
+): EncodingSession {
+  switch (outcome.status) {
+    case 'rpc_not_found':
+      return { ...session, submission: 'error', rpcErrorMessage: RPC_NOT_FOUND_MESSAGE };
+    case 'db_rejected':
+      return { ...session, submission: 'error', rpcErrorMessage: DB_REJECTED_MESSAGE };
+    case 'created':
+      if (outcome.memberId === null) {
+        return { ...session, submission: 'reconciliation' };
+      }
+      return {
+        ...session,
+        submission: 'success',
+        createdMemberId: outcome.memberId,
+        submissionKey: newSubmissionKey(),
+        draft: createEmptyDraft(),
+      };
+    case 'transport_error':
+      return {
+        ...session,
+        submission: 'error',
+        rpcErrorMessage: NETWORK_UNCONFIRMED_MESSAGE,
+        networkOutcomeUnconfirmed: true,
+      };
+  }
+}
+
 interface MemberEncodingFormProps {
   onClose: () => void;
   /** A submission whose fate is unknown keeps its session open. Null = fresh encoding. */
@@ -193,6 +263,10 @@ interface MemberEncodingFormProps {
   onRetainSession: (session: EncodingSession) => void;
   /** Confirmed success or safe reconciliation: release the session and start fresh. */
   onReleaseSession: () => void;
+  /** Registers the in-flight request so its settled outcome survives a panel close. */
+  onRegisterSubmission: (promise: Promise<SubmissionOutcome>) => void;
+  /** The request still in flight from this or a previous mount, if any. */
+  reattachableSubmission: Promise<SubmissionOutcome> | null;
 }
 
 export type EncodingSession = {
@@ -204,7 +278,7 @@ export type EncodingSession = {
   networkOutcomeUnconfirmed: boolean;
 };
 
-function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onReleaseSession }: MemberEncodingFormProps) {
+function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onReleaseSession, onRegisterSubmission, reattachableSubmission }: MemberEncodingFormProps) {
   const [draft, setDraft] = useState<MemberDraft>(retainedSession ? retainedSession.draft : createEmptyDraft);
   const [touched, setTouched] = useState<Partial<Record<keyof MemberDraft, boolean>>>({});
   const [submission, setSubmission] = useState<SubmissionState>(retainedSession ? retainedSession.submission : 'idle');
@@ -215,6 +289,9 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
   const isMountedRef = useRef(true);
   // Unlike submission state, visible to a second submit event in the same tick.
   const inFlightRef = useRef(false);
+  // Consumed once per mount: only a mount that OPENS mid-flight reattaches to
+  // the registered promise; the mount that started the request uses its own await.
+  const reattachOnMountRef = useRef(retainedSession?.submission === 'submitting');
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -222,6 +299,25 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
       isMountedRef.current = false;
     };
   }, []);
+
+  // A panel reopened while the previous mount's request is still in flight
+  // reattaches to the registered promise: the settled outcome reaches this
+  // mount instead of leaving the session stuck on "submitting".
+  useEffect(() => {
+    if (!reattachOnMountRef.current || !reattachableSubmission) {
+      return;
+    }
+    reattachOnMountRef.current = false;
+    let active = true;
+    void reattachableSubmission.then((outcome) => {
+      if (active && isMountedRef.current) {
+        applyOutcomeToState(outcome);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [reattachableSubmission]);
 
   const errors = useMemo(() => validateDraft(draft), [draft]);
   const visibleErrors = useMemo(() => {
@@ -281,8 +377,10 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
   };
 
   const handleCancel = (): void => {
+    // Ambiguous-outcome lock: the encoding cannot be reset while the previous
+    // submission's fate is unknown, and editing cannot clear the lock either.
     if (previousOutcomeUnresolved) {
-      onReleaseSession();
+      return;
     }
     setDraft(createEmptyDraft());
     setTouched({});
@@ -291,6 +389,22 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
     setCreatedMemberId(null);
     setNetworkOutcomeUnconfirmed(false);
     setSubmissionKey(newSubmissionKey());
+  };
+
+  const applyOutcomeToState = (outcome: SubmissionOutcome): void => {
+    const next = applyOutcomeToSession(
+      { submissionKey, draft, submission, rpcErrorMessage, createdMemberId, networkOutcomeUnconfirmed },
+      outcome,
+    );
+    setDraft(next.draft);
+    setSubmission(next.submission);
+    setRpcErrorMessage(next.rpcErrorMessage);
+    setCreatedMemberId(next.createdMemberId);
+    setNetworkOutcomeUnconfirmed(next.networkOutcomeUnconfirmed);
+    setSubmissionKey(next.submissionKey);
+    if (next.submission === 'success') {
+      setTouched({});
+    }
   };
 
   const handleSubmit = async (formEvent: FormEvent<HTMLFormElement>): Promise<void> => {
@@ -312,50 +426,28 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
     inFlightRef.current = true;
     setSubmission('submitting');
     setRpcErrorMessage(null);
+    // Registered with the parent before the await: if the panel closes while
+    // the request is in flight, the settled outcome is folded into the
+    // retained session by the parent instead of being dropped with this mount.
+    const submissionPromise = supabase
+      .rpc('create_master_member', toRpcArguments(draft, submissionKey))
+      .then(
+        ({ data, error }) => classifyRpcOutcome(data, error),
+        (cause: unknown) => {
+          console.error('create_master_member request could not be delivered', cause);
+          return { status: 'transport_error' } as SubmissionOutcome;
+        },
+      );
+    onRegisterSubmission(Promise.resolve(submissionPromise));
     try {
-      const { data, error } = await supabase.rpc('create_master_member', toRpcArguments(draft, submissionKey));
-      if (!isMountedRef.current) return;
-      if (error) {
-        // PGRST202: the RPC does not exist in the approved project yet.
-        if (error.code === 'PGRST202') {
-          setRpcErrorMessage(RPC_NOT_FOUND_MESSAGE);
-        } else {
-          console.error('create_master_member rejected by the database', {
-            code: error.code,
-            message: error.message,
-          });
-          setRpcErrorMessage(DB_REJECTED_MESSAGE);
-        }
-        setSubmission('error');
+      const outcome = await submissionPromise;
+      // A response arriving after panel closure lands here as an unmounted
+      // no-op: the parent's registered handler already updated the retained
+      // session, so reopening shows the settled result.
+      if (!isMountedRef.current) {
         return;
       }
-      const createdRow = Array.isArray(data) ? data[0] : data;
-      const rawMemberId =
-        createdRow && typeof createdRow === 'object' && 'member_id' in createdRow
-          ? (createdRow as { member_id: unknown }).member_id
-          : undefined;
-      const generatedMemberId =
-        typeof rawMemberId === 'string' && rawMemberId.trim().length > 0
-          ? rawMemberId.trim()
-          : typeof rawMemberId === 'number' && Number.isFinite(rawMemberId)
-            ? String(rawMemberId)
-            : null;
-      if (generatedMemberId === null) {
-        console.error('create_master_member returned no usable member_id', data);
-        setSubmission('reconciliation');
-        return;
-      }
-      setCreatedMemberId(generatedMemberId);
-      setSubmission('success');
-      setSubmissionKey(newSubmissionKey());
-      setDraft(createEmptyDraft());
-      setTouched({});
-    } catch (cause) {
-      if (!isMountedRef.current) return;
-      console.error('create_master_member request could not be delivered', cause);
-      setRpcErrorMessage(NETWORK_UNCONFIRMED_MESSAGE);
-      setNetworkOutcomeUnconfirmed(true);
-      setSubmission('error');
+      applyOutcomeToState(outcome);
     } finally {
       inFlightRef.current = false;
     }
@@ -613,7 +705,14 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
               )
               : 'Encode New Member'}
           </button>
-          <button type="button" className="encoding-cancel" onClick={handleCancel}>
+          <button
+            type="button"
+            className="encoding-cancel"
+            onClick={handleCancel}
+            disabled={previousOutcomeUnresolved}
+            aria-disabled={previousOutcomeUnresolved || undefined}
+            title={previousOutcomeUnresolved ? 'Locked while the creation outcome is uncertain' : undefined}
+          >
             Cancel
           </button>
           <p className="directory-note encoding-submit-note">

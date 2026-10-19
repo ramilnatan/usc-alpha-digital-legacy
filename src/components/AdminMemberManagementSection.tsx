@@ -1,6 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { PencilLine, Power, Search, UserPlus } from 'lucide-react';
-import MemberEncodingForm, { type EncodingSession } from '@/components/MemberEncodingForm';
+import MemberEncodingForm, {
+  applyOutcomeToSession,
+  type EncodingSession,
+  type SubmissionOutcome,
+} from '@/components/MemberEncodingForm';
 import MemberDetailModal from '@/components/MemberDetailModal';
 import type { MemberRecord, MemberActiveStatus } from '@/data/memberRecords';
 import { formatMembershipLabel, getMockMemberTable, memberSortKey, originalChapterLabel } from '@/data/memberRecords';
@@ -10,6 +14,29 @@ function AdminMemberManagementSection() {
   const [isEncodingFormOpen, setIsEncodingFormOpen] = useState(false);
   // A submission whose fate is unknown keeps its session (draft + submission key) across close/reopen.
   const [retainedSession, setRetainedSession] = useState<EncodingSession | null>(null);
+  // The in-flight create_master_member request, registered by the form at submit
+  // time. Its settled outcome survives the panel closing and unmounting.
+  const submissionRef = useRef<Promise<SubmissionOutcome> | null>(null);
+
+  const handleRegisterSubmission = (promise: Promise<SubmissionOutcome>): void => {
+    submissionRef.current = promise;
+    void promise.then((outcome) => {
+      // The response arrived after panel closure (or before a reopen consumed
+      // it): fold it into the retained session so it is never dropped with the
+      // unmounted form. Only a session still awaiting this exact request is
+      // touched; a settled outcome is never applied twice to a live form.
+      setRetainedSession((current) =>
+        current && current.submission === 'submitting'
+          ? applyOutcomeToSession(current, outcome)
+          : current,
+      );
+    });
+  };
+
+  const handleReleaseSession = (): void => {
+    submissionRef.current = null;
+    setRetainedSession(null);
+  };
   const [detailRecordId, setDetailRecordId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [pendingStatusChanges, setPendingStatusChanges] = useState<Record<string, MemberActiveStatus>>({});
@@ -70,7 +97,9 @@ function AdminMemberManagementSection() {
         <MemberEncodingForm
           retainedSession={retainedSession}
           onRetainSession={setRetainedSession}
-          onReleaseSession={() => setRetainedSession(null)}
+          onReleaseSession={handleReleaseSession}
+          onRegisterSubmission={handleRegisterSubmission}
+          reattachableSubmission={submissionRef.current}
           onClose={() => setIsEncodingFormOpen(false)}
         />
       )}
