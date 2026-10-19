@@ -17,14 +17,11 @@
 --   4. Controlled execution grants
 --
 -- Review flags (verify against the verified catalog before applying):
---   a. Address column names: this migration uses current_address_line1,
---      current_address_line2, current_city_municipality, current_province,
---      permanent_address_line1, ... permanent_city_municipality,
---      permanent_province. UNVERIFIED: the project contains no live schema
---      dump, so current_province vs current_province_state (and the
---      permanent_ pair) could not be confirmed from available evidence.
---      Verify against the actual catalog before applying; do not apply if
---      the catalog shows the *_province_state naming.
+--   a. Address column names: VERIFIED. The INSERT uses current_province_state
+--      and permanent_province_state, matching the verified existing columns
+--      (not *_province). RPC argument names remain p_current_province and
+--      p_permanent_province, matching toRpcArguments() in
+--      src/components/MemberEncodingForm.tsx.
 --   b. audit column names: actor_master_member_id, action,
 --      target_master_member_id, details.
 --   c. member_id type: declared text to mirror the table column.
@@ -140,14 +137,14 @@ BEGIN
       current_address_line2,
       current_locality,
       current_city_municipality,
-      current_province,
+      current_province_state,
       current_postal_code,
       current_country,
       permanent_address_line1,
       permanent_address_line2,
       permanent_locality,
       permanent_city_municipality,
-      permanent_province,
+      permanent_province_state,
       permanent_postal_code,
       permanent_country,
       mobile_number,
