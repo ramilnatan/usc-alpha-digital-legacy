@@ -49,7 +49,7 @@ export const pioneerProfiles: ProfileContent[] = [
     roleLabel: 'Pioneer 02',
     displayName: 'Brod. Engr. Clark Ramirez Algallar',
     displayNameIsPlaceholder: false,
-    foundingDetail: null,
+    foundingDetail: '1st Grand Skeptron — USC Alpha, Batch 1990',
     portraitPath: pioneer2Portrait,
     portraitAlt: 'Portrait of Brod. Engr. Clark R. Algallar, First Grand Skeptron of USC  Alpha, Batch 1990',
     messageHeading: 'A Message to the Next Generation of USC Alpha',
