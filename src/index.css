@@ -465,6 +465,7 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .encoding-result { font-weight: 700; }
 .encoding-banner-success { background: rgba(8,63,43,.08); border-color: rgba(8,63,43,.4); color: #083f2b; }
 .encoding-banner-error { background: rgba(237,28,36,.07); border-color: rgba(237,28,36,.4); color: #b3131a; }
+.encoding-banner-warn { background: rgba(150,118,0,.1); border-color: rgba(150,118,0,.55); color: #6b5300; }
 .encoding-cancel { background: none; border: 1px solid rgba(8,63,43,.3); border-radius: 999px; color: #083f2b; cursor: pointer; font-size: 12px; font-weight: 600; padding: 13px 24px; transition: border-color 180ms ease, color 180ms ease; }
 .encoding-cancel:hover, .encoding-cancel:focus-visible { border-color: #ed1c24; color: #ed1c24; outline: none; }
 .encoding-submit-note { flex-basis: 100%; }

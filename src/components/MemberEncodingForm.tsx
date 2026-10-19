@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
-import { CheckCircle2, Loader2, ShieldX, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, ShieldX, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 export type MembershipType = 'SURVIVE' | 'WELCOME';
@@ -35,7 +35,7 @@ export type MemberDraft = {
 
 type MemberDraftErrors = Partial<Record<keyof MemberDraft, string>>;
 
-type SubmissionState = 'idle' | 'submitting' | 'success' | 'error';
+type SubmissionState = 'idle' | 'submitting' | 'success' | 'reconciliation' | 'error';
 
 const MONTH_OPTIONS = [
   'January', 'February', 'March', 'April', 'May', 'June',
@@ -52,6 +52,15 @@ const RPC_NOT_FOUND_MESSAGE =
   'The database operation create_master_member is not available in the approved Supabase project yet. ' +
   'Nothing was saved and no member was created. The form stays at this boundary until the database ' +
   'function is approved and created.';
+
+const DB_REJECTED_MESSAGE =
+  'The database could not create the member. Please review the entries and try again. ' +
+  'If the problem continues, contact the chapter administrator.';
+
+const NETWORK_UNCONFIRMED_MESSAGE =
+  'The creation request could not be delivered, so the database result could not be confirmed. ' +
+  'Before trying again, check the master member list to verify whether the member was already created ' +
+  '— a retry when the member exists could create a duplicate.';
 
 function createEmptyDraft(): MemberDraft {
   return {
@@ -178,6 +187,8 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
   const [rpcErrorMessage, setRpcErrorMessage] = useState<string | null>(null);
   const [createdMemberId, setCreatedMemberId] = useState<string | null>(null);
   const isMountedRef = useRef(true);
+  // Unlike submission state, visible to a second submit event in the same tick.
+  const inFlightRef = useRef(false);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -239,10 +250,11 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
         return all;
       }, {}),
     );
-    if (!isDraftValid || submission === 'submitting') return;
+    if (!isDraftValid || inFlightRef.current || submission === 'reconciliation') return;
 
-    // The database generates the UUID, the Member ID, and the timestamps:
-    // the browser supplies content fields only, never identifiers.
+    // Set before the await: a second submit event in the same tick cannot
+    // start another RPC before React re-renders.
+    inFlightRef.current = true;
     setSubmission('submitting');
     setRpcErrorMessage(null);
     try {
@@ -253,40 +265,42 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
         if (error.code === 'PGRST202') {
           setRpcErrorMessage(RPC_NOT_FOUND_MESSAGE);
         } else {
-          setRpcErrorMessage(
-            `The database rejected the creation: ${error.message} Nothing was saved unless the ` +
-              'database reports a successful creation.',
-          );
+          console.error('create_master_member rejected by the database', {
+            code: error.code,
+            message: error.message,
+          });
+          setRpcErrorMessage(DB_REJECTED_MESSAGE);
         }
         setSubmission('error');
         return;
       }
       const createdRow = Array.isArray(data) ? data[0] : data;
-      const generatedMemberId =
+      const rawMemberId =
         createdRow && typeof createdRow === 'object' && 'member_id' in createdRow
-          ? String((createdRow as { member_id: unknown }).member_id)
-          : null;
-      if (!generatedMemberId) {
-        setRpcErrorMessage(
-          'The database confirmed the creation but did not return the generated Member ID. ' +
-            'The created member exists; the Member ID can be read from the master member list.',
-        );
-        setSubmission('success');
-        setDraft(createEmptyDraft());
-        setTouched({});
+          ? (createdRow as { member_id: unknown }).member_id
+          : undefined;
+      const generatedMemberId =
+        typeof rawMemberId === 'string' && rawMemberId.trim().length > 0
+          ? rawMemberId.trim()
+          : typeof rawMemberId === 'number' && Number.isFinite(rawMemberId)
+            ? String(rawMemberId)
+            : null;
+      if (generatedMemberId === null) {
+        console.error('create_master_member returned no usable member_id', data);
+        setSubmission('reconciliation');
         return;
       }
       setCreatedMemberId(generatedMemberId);
       setSubmission('success');
       setDraft(createEmptyDraft());
       setTouched({});
-    } catch {
+    } catch (cause) {
       if (!isMountedRef.current) return;
-      setRpcErrorMessage(
-        'The creation request could not be delivered to the approved Supabase project. ' +
-          'Nothing was saved and no member was created. Please try again.',
-      );
+      console.error('create_master_member request could not be delivered', cause);
+      setRpcErrorMessage(NETWORK_UNCONFIRMED_MESSAGE);
       setSubmission('error');
+    } finally {
+      inFlightRef.current = false;
     }
   };
 
@@ -370,6 +384,18 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
             Member created by the database. Generated Member ID:{' '}
             <strong className="encoding-result">{createdMemberId ?? 'returned by the database'}</strong>.
             Registration-claim generation remains a separate, approved operation.
+          </span>
+        </div>
+      );
+    }
+    if (submission === 'reconciliation') {
+      return (
+        <div className="encoding-banner encoding-banner-warn" role="alert">
+          <AlertTriangle size={15} aria-hidden="true" />
+          <span>
+            The database confirmed the creation, but the generated Member ID was missing or unreadable in
+            the response. The entries were preserved and no ID was guessed. Read the Member ID from the
+            master member list before further changes — resubmitting now could create a duplicate member.
           </span>
         </div>
       );
@@ -500,13 +526,15 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
         <div className="encoding-actions">
           <button
             type="submit"
-            className={`encoding-submit ${submission !== 'submitting' && isDraftValid ? 'encoding-submit-ready' : ''}`}
-            disabled={submission === 'submitting' || !isDraftValid}
+            className={`encoding-submit ${submission !== 'submitting' && submission !== 'reconciliation' && isDraftValid ? 'encoding-submit-ready' : ''}`}
+            disabled={submission === 'submitting' || submission === 'reconciliation' || !isDraftValid}
             aria-busy={submission === 'submitting'}
             title={
               submission === 'submitting'
                 ? 'Creation in progress'
-                : isDraftValid
+                : submission === 'reconciliation'
+                  ? 'Creation confirmed — verify the Member ID before further changes'
+                  : isDraftValid
                   ? 'Create the Master Member through the approved database operation'
                   : 'Complete the required fields to enable submission'
             }
@@ -525,12 +553,14 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
           </button>
           <p className="directory-note encoding-submit-note">
             {submission === 'submitting'
-              ? 'The database is verifying Admin #1 authorization and creating the member. This panel is locked against duplicate submissions until the database responds.'
+              ? 'The database is verifying Admin #1 authorization and creating the member. Submission is locked until the database responds; database-side idempotency is not implemented yet, so verify creation before retrying an uncertain outcome.'
               : submission === 'success'
                 ? 'Creation confirmed by the database. The form has been cleared for the next member. No registration claim was generated.'
-                : isDraftValid
-                  ? 'Ready — the database will independently verify Admin #1 authorization before creating anything.'
-                  : 'Submission stays disabled until every required field passes validation.'}
+                : submission === 'reconciliation'
+                  ? 'Creation confirmed by the database. The entries were preserved; read the generated Member ID from the master member list before further changes.'
+                  : isDraftValid
+                    ? 'Ready — the database will independently verify Admin #1 authorization before creating anything.'
+                    : 'Submission stays disabled until every required field passes validation.'}
           </p>
         </div>
       </form>
