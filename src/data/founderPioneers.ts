@@ -21,7 +21,7 @@ export const founderProfile: ProfileContent = {
   roleLabel: 'Founder / Organizer',
   displayName: 'Brod. Engr. Ramil Villegas Natan',
   displayNameIsPlaceholder: false,
-  foundingDetail: 'Founding date: September 12, 1990',
+  foundingDetail: 'Founded USC Alpha: September 12, 1990',
   portraitPath: founderPortrait,
   portraitAlt: 'Portrait of Engr. Ramil V. Natan, Founder and Organizer of USC Alpha',
   messageHeading: "Founder's Message",
