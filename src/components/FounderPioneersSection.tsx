@@ -71,7 +71,9 @@ function ProfileLayout({ profile, variant }: ProfileLayoutProps) {
           </p>
           {profile.message ? (
             profile.message.split('\n\n').map((paragraph, index) => (
-              <p key={index} className="profile-message-text">
+              <p key={index} className="profile-message-text"
+                style={{ whiteSpace: 'pre-line' }}
+               >
                 {paragraph}
               </p>
             ))
