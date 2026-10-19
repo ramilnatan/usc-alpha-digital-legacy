@@ -320,6 +320,17 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .pioneer-portrait span { font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
 .pioneer-card > p { color: #083f2b; font-family: 'Playfair Display', serif; font-size: 18px; margin: 16px 4px 0; }
 
+.pioneer-message-card { background: #fff; border: 1px solid rgba(8,63,43,.1); border-radius: 18px; box-shadow: 0 14px 30px rgba(8,63,43,.06); grid-column: 1 / -1; margin-top: 20px; max-width: 860px; padding: 38px 40px 34px; width: 100%; }
+.pioneer-message-mark { align-items: center; background: rgba(8,63,43,.07); border-radius: 12px; color: #083f2b; display: flex; height: 48px; justify-content: center; margin-bottom: 20px; width: 48px; }
+.pioneer-message-label { color: rgba(8,63,43,.55); font-size: 11px; letter-spacing: .16em; margin: 0; text-transform: uppercase; }
+.pioneer-message-card h3 { color: #083f2b; font-family: 'Playfair Display', serif; font-size: clamp(1.6rem, 2.6vw, 2.1rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.15; margin: 8px 0 0; }
+.pioneer-message-body { border-top: 1px solid rgba(8,63,43,.1); margin-top: 20px; padding-top: 22px; }
+.pioneer-message-body p { color: rgba(8,63,43,.8); font-size: 15px; line-height: 1.75; margin: 0 0 16px; }
+.pioneer-message-body p:last-child { margin-bottom: 0; }
+.pioneer-message-signature { border-top: 2px solid #083f2b; display: inline-block; margin-top: 24px; padding-top: 16px; }
+.pioneer-message-signature p { color: rgba(8,63,43,.65); font-size: 13px; line-height: 1.6; margin: 0; }
+.pioneer-message-signature .pioneer-message-signature-name { color: #083f2b; font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+
 @media (max-width: 900px) {
   .pioneer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pioneers-heading { align-items: flex-start; flex-direction: column; gap: 22px; }
@@ -333,6 +344,7 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   .pioneer-grid { gap: 14px; }
   .pioneer-card { padding: 8px 8px 14px; }
   .pioneer-card > p { font-size: 16px; margin-top: 12px; }
+  .pioneer-message-card { padding: 26px 20px 24px; }
 }
 
 .skeptron-section { background: #083f2b; color: #fff; overflow: hidden; padding: 120px 24px 132px; position: relative; }
