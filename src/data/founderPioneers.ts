@@ -25,8 +25,7 @@ export const founderProfile: ProfileContent = {
   portraitPath: founderPortrait,
   portraitAlt: 'Portrait of Engr. Ramil V. Natan, Founder and Organizer of USC Alpha',
   messageHeading: "Founder's Message",
-  message: 
-message: [
+  message: [
   'To my beloved brothers and sisters of USC Alpha and the generations of Skeptrons who will carry our legacy forward,',
 
   'When USC Alpha began its journey on September 12, 1990, we were laying the foundation of something greater than a chapter. We were beginning a brotherhood and sisterhood built on shared purpose, loyalty, responsibility, and the belief that together we could create something that would outlive our own generation. What we established was not meant to be remembered only as a date in history, but as a living commitment that every generation must protect and strengthen.',
