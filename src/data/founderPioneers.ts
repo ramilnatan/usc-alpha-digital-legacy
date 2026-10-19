@@ -1,5 +1,6 @@
 import founderPortrait from '@/assets/images/Founder.png';
 import pioneer1Portrait from '@/assets/images/Pioneer_1.jpeg';
+import pioneer2Portrait from '@/assets/images/Pioneer_2.jpeg';
 import pioneer4Portrait from '@/assets/images/Pioneer_4.jpeg';
 
 export type ProfileContent = {
@@ -49,12 +50,12 @@ export const pioneerProfiles: ProfileContent[] = [
     displayName: 'Brod. Engr. Clark Algallar',
     displayNameIsPlaceholder: false,
     foundingDetail: null,
-    portraitPath: null,
-    portraitAlt: 'Portrait of the second USC Alpha Pioneer (name to be supplied)',
-    messageHeading: 'Message',
+    portraitPath: pioneer2Portrait,
+    portraitAlt: 'Portrait of Brod. Engr. Clark R. Algallar, First Grand Skeptron of USC  Alpha, Batch 1990',
+    messageHeading: 'A Message to the Next Generation of USC Alpha',
     message: null,
     messagePlaceholder:
-      "This Pioneer's message will appear here once it has been supplied and approved.",
+      "Brod Clark's approved message will appear here.",
   },
   {
     id: 'pioneer-03',
