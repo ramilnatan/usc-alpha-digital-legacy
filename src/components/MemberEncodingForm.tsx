@@ -14,13 +14,19 @@ export type MemberDraft = {
   membershipMonth: string;
   originalChapter: string;
   currentStreet: string;
+  currentLine2: string;
+  currentLocality: string;
   currentCity: string;
   currentProvince: string;
   currentPostalCode: string;
+  currentCountry: string;
   permanentStreet: string;
+  permanentLine2: string;
+  permanentLocality: string;
   permanentCity: string;
   permanentProvince: string;
   permanentPostalCode: string;
+  permanentCountry: string;
   mobileNumber: string;
   contactEmail: string;
   primaryCommunicationChannel: string;
@@ -51,13 +57,19 @@ function createEmptyDraft(): MemberDraft {
     membershipMonth: '',
     originalChapter: '',
     currentStreet: '',
+    currentLine2: '',
+    currentLocality: '',
     currentCity: '',
     currentProvince: '',
     currentPostalCode: '',
+    currentCountry: '',
     permanentStreet: '',
+    permanentLine2: '',
+    permanentLocality: '',
     permanentCity: '',
     permanentProvince: '',
     permanentPostalCode: '',
+    permanentCountry: '',
     mobileNumber: '',
     contactEmail: '',
     primaryCommunicationChannel: 'MOBILE',
@@ -303,20 +315,26 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
         <fieldset className="encoding-group">
           <legend className="encoding-group-title">Current Address</legend>
           <div className="encoding-grid">
-            {renderTextField('currentStreet', 'Street / Barangay', { maxLength: 160 })}
+            {renderTextField('currentStreet', 'Address Line 1 (Street / Barangay)', { maxLength: 160 })}
+            {renderTextField('currentLine2', 'Address Line 2', { maxLength: 160 })}
+            {renderTextField('currentLocality', 'Locality / Barangay', { maxLength: 80 })}
             {renderTextField('currentCity', 'City / Municipality', { maxLength: 80 })}
-            {renderTextField('currentProvince', 'Province', { maxLength: 80 })}
+            {renderTextField('currentProvince', 'Province / State', { maxLength: 80 })}
             {renderTextField('currentPostalCode', 'Postal Code', { maxLength: 10 })}
+            {renderTextField('currentCountry', 'Country', { maxLength: 60 })}
           </div>
         </fieldset>
 
         <fieldset className="encoding-group">
           <legend className="encoding-group-title">Permanent Address</legend>
           <div className="encoding-grid">
-            {renderTextField('permanentStreet', 'Street / Barangay', { maxLength: 160 })}
+            {renderTextField('permanentStreet', 'Address Line 1 (Street / Barangay)', { maxLength: 160 })}
+            {renderTextField('permanentLine2', 'Address Line 2', { maxLength: 160 })}
+            {renderTextField('permanentLocality', 'Locality / Barangay', { maxLength: 80 })}
             {renderTextField('permanentCity', 'City / Municipality', { maxLength: 80 })}
-            {renderTextField('permanentProvince', 'Province', { maxLength: 80 })}
+            {renderTextField('permanentProvince', 'Province / State', { maxLength: 80 })}
             {renderTextField('permanentPostalCode', 'Postal Code', { maxLength: 10 })}
+            {renderTextField('permanentCountry', 'Country', { maxLength: 60 })}
           </div>
         </fieldset>
 
