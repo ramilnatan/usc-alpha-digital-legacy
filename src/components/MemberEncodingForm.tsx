@@ -65,6 +65,11 @@ const NETWORK_UNCONFIRMED_MESSAGE =
 const OUTCOME_UNKNOWN_FALLBACK_MESSAGE =
   'The creation did not complete on this screen, and the database result is not known here.';
 
+/** Stable key for one encoding submission: stable across retries, rotated on success and panel close. */
+function newSubmissionKey(): string {
+  return crypto.randomUUID();
+}
+
 function createEmptyDraft(): MemberDraft {
   return {
     firstName: '',
@@ -147,9 +152,10 @@ function nullIfBlank(value: string): string | null {
 }
 
 /** One confirmed master_members field to one create_master_member argument. */
-function toRpcArguments(draft: MemberDraft): Record<string, unknown> {
+function toRpcArguments(draft: MemberDraft, submissionKey: string): Record<string, unknown> {
   const chapter = draft.membershipType === 'WELCOME' ? nullIfBlank(draft.originalChapter) : null;
   return {
+    p_submission_key: submissionKey,
     p_first_name: nullIfBlank(draft.firstName),
     p_middle_name: nullIfBlank(draft.middleName),
     p_last_name: nullIfBlank(draft.lastName),
@@ -190,6 +196,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
   const [rpcErrorMessage, setRpcErrorMessage] = useState<string | null>(null);
   const [createdMemberId, setCreatedMemberId] = useState<string | null>(null);
   const [networkOutcomeUnconfirmed, setNetworkOutcomeUnconfirmed] = useState(false);
+  const [submissionKey, setSubmissionKey] = useState(newSubmissionKey);
   const isMountedRef = useRef(true);
   // Unlike submission state, visible to a second submit event in the same tick.
   const inFlightRef = useRef(false);
@@ -244,6 +251,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
     setRpcErrorMessage(null);
     setCreatedMemberId(null);
     setNetworkOutcomeUnconfirmed(false);
+    setSubmissionKey(newSubmissionKey());
     onClose();
   };
 
@@ -267,7 +275,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
     setSubmission('submitting');
     setRpcErrorMessage(null);
     try {
-      const { data, error } = await supabase.rpc('create_master_member', toRpcArguments(draft));
+      const { data, error } = await supabase.rpc('create_master_member', toRpcArguments(draft, submissionKey));
       if (!isMountedRef.current) return;
       if (error) {
         // PGRST202: the RPC does not exist in the approved project yet.
@@ -301,6 +309,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
       }
       setCreatedMemberId(generatedMemberId);
       setSubmission('success');
+      setSubmissionKey(newSubmissionKey());
       setDraft(createEmptyDraft());
       setTouched({});
     } catch (cause) {
@@ -571,9 +580,9 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
           </button>
           <p className="directory-note encoding-submit-note">
             {submission === 'submitting'
-              ? 'The database is verifying Admin #1 authorization and creating the member. Submission is locked until the database responds; database-side idempotency is not implemented yet, so verify creation before retrying an uncertain outcome.'
+              ? 'The database is verifying Admin #1 authorization and creating the member. Submission is locked until the database responds; verify creation before retrying an uncertain outcome.'
               : networkOutcomeUnconfirmed
-              ? 'Submission stays locked while the result is uncertain. Check the master member list first; database-side idempotency and a verified recovery workflow are not implemented yet.'
+              ? 'Submission stays locked while the result is uncertain. Check the master member list first; closing and reopening the panel starts a fresh encoding with a fresh submission key.'
               : submission === 'success'
                 ? 'Creation confirmed by the database. The form has been cleared for the next member. No registration claim was generated.'
                 : submission === 'reconciliation'
