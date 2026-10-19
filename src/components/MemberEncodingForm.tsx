@@ -1,5 +1,6 @@
-import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Info, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { CheckCircle2, Loader2, ShieldX, X } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
 
 export type MembershipType = 'SURVIVE' | 'WELCOME';
 
@@ -34,6 +35,8 @@ export type MemberDraft = {
 
 type MemberDraftErrors = Partial<Record<keyof MemberDraft, string>>;
 
+type SubmissionState = 'idle' | 'submitting' | 'success' | 'error';
+
 const MONTH_OPTIONS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -44,6 +47,11 @@ const COMMUNICATION_CHANNELS = ['MOBILE', 'EMAIL'] as const;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MOBILE_PATTERN = /^\+?[0-9][0-9\s-]{5,18}$/;
+
+const RPC_NOT_FOUND_MESSAGE =
+  'The database operation create_master_member is not available in the approved Supabase project yet. ' +
+  'Nothing was saved and no member was created. The form stays at this boundary until the database ' +
+  'function is approved and created.';
 
 function createEmptyDraft(): MemberDraft {
   return {
@@ -120,6 +128,45 @@ function validateDraft(draft: MemberDraft): MemberDraftErrors {
   return errors;
 }
 
+/** Optional draft values travel as SQL NULL, never as empty strings. */
+function nullIfBlank(value: string): string | null {
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+/** One confirmed master_members field to one create_master_member argument. */
+function toRpcArguments(draft: MemberDraft): Record<string, unknown> {
+  const chapter = draft.membershipType === 'WELCOME' ? nullIfBlank(draft.originalChapter) : null;
+  return {
+    p_first_name: nullIfBlank(draft.firstName),
+    p_middle_name: nullIfBlank(draft.middleName),
+    p_last_name: nullIfBlank(draft.lastName),
+    p_suffix: nullIfBlank(draft.suffix),
+    p_date_of_birth: nullIfBlank(draft.dateOfBirth),
+    p_membership_type: draft.membershipType,
+    p_membership_year: Number(draft.membershipYear),
+    p_membership_month: Number(draft.membershipMonth),
+    p_original_chapter: chapter,
+    p_current_line1: nullIfBlank(draft.currentStreet),
+    p_current_line2: nullIfBlank(draft.currentLine2),
+    p_current_locality: nullIfBlank(draft.currentLocality),
+    p_current_city: nullIfBlank(draft.currentCity),
+    p_current_province: nullIfBlank(draft.currentProvince),
+    p_current_postal_code: nullIfBlank(draft.currentPostalCode),
+    p_current_country: nullIfBlank(draft.currentCountry),
+    p_permanent_line1: nullIfBlank(draft.permanentStreet),
+    p_permanent_line2: nullIfBlank(draft.permanentLine2),
+    p_permanent_locality: nullIfBlank(draft.permanentLocality),
+    p_permanent_city: nullIfBlank(draft.permanentCity),
+    p_permanent_province: nullIfBlank(draft.permanentProvince),
+    p_permanent_postal_code: nullIfBlank(draft.permanentPostalCode),
+    p_permanent_country: nullIfBlank(draft.permanentCountry),
+    p_mobile_number: nullIfBlank(draft.mobileNumber),
+    p_contact_email: nullIfBlank(draft.contactEmail),
+    p_primary_channel: draft.primaryCommunicationChannel,
+  };
+}
+
 interface MemberEncodingFormProps {
   onClose: () => void;
 }
@@ -127,6 +174,17 @@ interface MemberEncodingFormProps {
 function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
   const [draft, setDraft] = useState<MemberDraft>(createEmptyDraft);
   const [touched, setTouched] = useState<Partial<Record<keyof MemberDraft, boolean>>>({});
+  const [submission, setSubmission] = useState<SubmissionState>('idle');
+  const [rpcErrorMessage, setRpcErrorMessage] = useState<string | null>(null);
+  const [createdMemberId, setCreatedMemberId] = useState<string | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const errors = useMemo(() => validateDraft(draft), [draft]);
   const visibleErrors = useMemo(() => {
@@ -136,8 +194,17 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
     });
     return shown;
   }, [errors, touched]);
+  const isDraftValid = Object.keys(errors).length === 0;
 
   const updateField = (field: keyof MemberDraft, value: string): void => {
+    if (submission === 'success') {
+      setSubmission('idle');
+      setCreatedMemberId(null);
+    }
+    if (submission === 'error') {
+      setSubmission('idle');
+      setRpcErrorMessage(null);
+    }
     setDraft((current) => {
       if (field === 'membershipType') {
         const membershipType = value as MembershipType;
@@ -158,10 +225,13 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
   const handleCancel = (): void => {
     setDraft(createEmptyDraft());
     setTouched({});
+    setSubmission('idle');
+    setRpcErrorMessage(null);
+    setCreatedMemberId(null);
     onClose();
   };
 
-  const handleSubmit = (formEvent: FormEvent<HTMLFormElement>): void => {
+  const handleSubmit = async (formEvent: FormEvent<HTMLFormElement>): Promise<void> => {
     formEvent.preventDefault();
     setTouched(
       Object.keys(draft).reduce<Partial<Record<keyof MemberDraft, boolean>>>((all, field) => {
@@ -169,13 +239,62 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
         return all;
       }, {}),
     );
+    if (!isDraftValid || submission === 'submitting') return;
+
+    // The database generates the UUID, the Member ID, and the timestamps:
+    // the browser supplies content fields only, never identifiers.
+    setSubmission('submitting');
+    setRpcErrorMessage(null);
+    try {
+      const { data, error } = await supabase.rpc('create_master_member', toRpcArguments(draft));
+      if (!isMountedRef.current) return;
+      if (error) {
+        // PGRST202: the RPC does not exist in the approved project yet.
+        if (error.code === 'PGRST202') {
+          setRpcErrorMessage(RPC_NOT_FOUND_MESSAGE);
+        } else {
+          setRpcErrorMessage(
+            `The database rejected the creation: ${error.message} Nothing was saved unless the ` +
+              'database reports a successful creation.',
+          );
+        }
+        setSubmission('error');
+        return;
+      }
+      const createdRow = Array.isArray(data) ? data[0] : data;
+      const generatedMemberId =
+        createdRow && typeof createdRow === 'object' && 'member_id' in createdRow
+          ? String((createdRow as { member_id: unknown }).member_id)
+          : null;
+      if (!generatedMemberId) {
+        setRpcErrorMessage(
+          'The database confirmed the creation but did not return the generated Member ID. ' +
+            'The created member exists; the Member ID can be read from the master member list.',
+        );
+        setSubmission('success');
+        setDraft(createEmptyDraft());
+        setTouched({});
+        return;
+      }
+      setCreatedMemberId(generatedMemberId);
+      setSubmission('success');
+      setDraft(createEmptyDraft());
+      setTouched({});
+    } catch {
+      if (!isMountedRef.current) return;
+      setRpcErrorMessage(
+        'The creation request could not be delivered to the approved Supabase project. ' +
+          'Nothing was saved and no member was created. Please try again.',
+      );
+      setSubmission('error');
+    }
   };
 
   const renderTextField = (
     field: keyof MemberDraft,
     label: string,
     options: { required?: boolean; type?: string; maxLength?: number; autoComplete?: string } = {},
-  ): React.ReactNode => (
+  ): ReactNode => (
     <div className="directory-field">
       <label className="directory-label" htmlFor={`encoding-${field}`}>
         {label}
@@ -189,6 +308,8 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
         maxLength={options.maxLength}
         autoComplete={options.autoComplete ?? 'off'}
         required={options.required}
+        disabled={submission === 'submitting'}
+        aria-busy={submission === 'submitting'}
         onChange={(changeEvent: ChangeEvent<HTMLInputElement>) => updateField(field, changeEvent.target.value)}
         onBlur={() => markTouched(field)}
         aria-invalid={Boolean(visibleErrors[field])}
@@ -207,7 +328,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
     label: string,
     values: readonly string[],
     options: { required?: boolean; includeBlank?: boolean; valueLabels?: Record<string, string> } = {},
-  ): React.ReactNode => (
+  ): ReactNode => (
     <div className="directory-field">
       <label className="directory-label" htmlFor={`encoding-${field}`}>
         {label}
@@ -218,6 +339,8 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
         className="directory-select"
         value={draft[field]}
         required={options.required}
+        disabled={submission === 'submitting'}
+        aria-busy={submission === 'submitting'}
         onChange={(changeEvent: ChangeEvent<HTMLSelectElement>) => updateField(field, changeEvent.target.value)}
         onBlur={() => markTouched(field)}
         aria-invalid={Boolean(visibleErrors[field])}
@@ -238,6 +361,39 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
     </div>
   );
 
+  const renderStatusBanner = (): ReactNode => {
+    if (submission === 'success') {
+      return (
+        <div className="encoding-banner encoding-banner-success" role="status">
+          <CheckCircle2 size={15} aria-hidden="true" />
+          <span>
+            Member created by the database. Generated Member ID:{' '}
+            <strong className="encoding-result">{createdMemberId ?? 'returned by the database'}</strong>.
+            Registration-claim generation remains a separate, approved operation.
+          </span>
+        </div>
+      );
+    }
+    if (submission === 'error') {
+      return (
+        <div className="encoding-banner encoding-banner-error" role="alert">
+          <ShieldX size={15} aria-hidden="true" />
+          <span>{rpcErrorMessage ?? 'The creation failed. Nothing was saved.'}</span>
+        </div>
+      );
+    }
+    return (
+      <div className="encoding-banner" role="status">
+        <span>
+          Connected &mdash; submission calls the approved database operation{' '}
+          <strong className="encoding-result">create_master_member</strong>. The database independently
+          verifies Admin #1 authorization, enforces the membership constraints, generates the UUID, the
+          Member ID, and the timestamps, and writes the audit record.
+        </span>
+      </div>
+    );
+  };
+
   return (
     <div className="encoding-panel">
       <button type="button" className="encoding-close" aria-label="Close the member encoding form" onClick={handleCancel}>
@@ -247,13 +403,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
       <p className="directory-kicker">Member encoding</p>
       <h3 className="encoding-title">Encode New Member</h3>
 
-      <div className="encoding-banner" role="status">
-        <Info size={15} aria-hidden="true" />
-        <span>
-          Not connected &mdash; this form validates locally only. Nothing is sent to the database, and no
-          member is created.
-        </span>
-      </div>
+      {renderStatusBanner()}
 
       <form onSubmit={handleSubmit} noValidate>
         <fieldset className="encoding-group">
@@ -264,7 +414,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
               id="encoding-member-id"
               className="directory-input directory-input-readonly"
               type="text"
-              value="Generated after secure integration"
+              value="Generated by the database upon creation"
               readOnly
               disabled
             />
@@ -348,16 +498,39 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
         </fieldset>
 
         <div className="encoding-actions">
-          <button type="submit" className="encoding-submit" disabled aria-disabled="true"
-            title="Secure database integration is pending">
-            Encode New Member
+          <button
+            type="submit"
+            className={`encoding-submit ${submission !== 'submitting' && isDraftValid ? 'encoding-submit-ready' : ''}`}
+            disabled={submission === 'submitting' || !isDraftValid}
+            aria-busy={submission === 'submitting'}
+            title={
+              submission === 'submitting'
+                ? 'Creation in progress'
+                : isDraftValid
+                  ? 'Create the Master Member through the approved database operation'
+                  : 'Complete the required fields to enable submission'
+            }
+          >
+            {submission === 'submitting'
+              ? (
+                <>
+                  <Loader2 size={13} strokeWidth={2} className="encoding-busy-icon" aria-hidden="true" />
+                  Creating&hellip;
+                </>
+              )
+              : 'Encode New Member'}
           </button>
           <button type="button" className="encoding-cancel" onClick={handleCancel}>
             Cancel
           </button>
           <p className="directory-note encoding-submit-note">
-            Submission is disabled because secure database integration has not been approved yet. No data
-            leaves this screen.
+            {submission === 'submitting'
+              ? 'The database is verifying Admin #1 authorization and creating the member. This panel is locked against duplicate submissions until the database responds.'
+              : submission === 'success'
+                ? 'Creation confirmed by the database. The form has been cleared for the next member. No registration claim was generated.'
+                : isDraftValid
+                  ? 'Ready — the database will independently verify Admin #1 authorization before creating anything.'
+                  : 'Submission stays disabled until every required field passes validation.'}
           </p>
         </div>
       </form>

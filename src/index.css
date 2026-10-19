@@ -457,6 +457,14 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .encoding-grid { display: grid; gap: 14px 16px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-top: 14px; }
 .encoding-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .encoding-submit { background: #083f2b; border: 1px solid #083f2b; border-radius: 999px; color: #fff; cursor: not-allowed; font-size: 12px; font-weight: 600; opacity: .5; padding: 13px 24px; }
+.encoding-submit-ready { cursor: pointer; opacity: 1; transition: background 180ms ease, opacity 180ms ease; }
+.encoding-submit-ready:hover, .encoding-submit-ready:focus-visible { background: #0c5a3e; outline: none; }
+.encoding-submit-ready:disabled { cursor: wait; opacity: .75; }
+.encoding-busy-icon { animation: encoding-spin 900ms linear infinite; }
+@keyframes encoding-spin { to { transform: rotate(360deg); } }
+.encoding-result { font-weight: 700; }
+.encoding-banner-success { background: rgba(8,63,43,.08); border-color: rgba(8,63,43,.4); color: #083f2b; }
+.encoding-banner-error { background: rgba(237,28,36,.07); border-color: rgba(237,28,36,.4); color: #b3131a; }
 .encoding-cancel { background: none; border: 1px solid rgba(8,63,43,.3); border-radius: 999px; color: #083f2b; cursor: pointer; font-size: 12px; font-weight: 600; padding: 13px 24px; transition: border-color 180ms ease, color 180ms ease; }
 .encoding-cancel:hover, .encoding-cancel:focus-visible { border-color: #ed1c24; color: #ed1c24; outline: none; }
 .encoding-submit-note { flex-basis: 100%; }
