@@ -187,16 +187,31 @@ function toRpcArguments(draft: MemberDraft, submissionKey: string): Record<strin
 
 interface MemberEncodingFormProps {
   onClose: () => void;
+  /** A submission whose fate is unknown keeps its session open. Null = fresh encoding. */
+  retainedSession: EncodingSession | null;
+  /** Outcome-aware close: retains the session while the previous submission's fate is unknown. */
+  onRetainSession: (session: EncodingSession) => void;
+  /** Confirmed success or safe reconciliation: release the session and start fresh. */
+  onReleaseSession: () => void;
 }
 
-function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
-  const [draft, setDraft] = useState<MemberDraft>(createEmptyDraft);
+export type EncodingSession = {
+  submissionKey: string;
+  draft: MemberDraft;
+  submission: SubmissionState;
+  rpcErrorMessage: string | null;
+  createdMemberId: string | null;
+  networkOutcomeUnconfirmed: boolean;
+};
+
+function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onReleaseSession }: MemberEncodingFormProps) {
+  const [draft, setDraft] = useState<MemberDraft>(retainedSession ? retainedSession.draft : createEmptyDraft);
   const [touched, setTouched] = useState<Partial<Record<keyof MemberDraft, boolean>>>({});
-  const [submission, setSubmission] = useState<SubmissionState>('idle');
-  const [rpcErrorMessage, setRpcErrorMessage] = useState<string | null>(null);
-  const [createdMemberId, setCreatedMemberId] = useState<string | null>(null);
-  const [networkOutcomeUnconfirmed, setNetworkOutcomeUnconfirmed] = useState(false);
-  const [submissionKey, setSubmissionKey] = useState(newSubmissionKey);
+  const [submission, setSubmission] = useState<SubmissionState>(retainedSession ? retainedSession.submission : 'idle');
+  const [rpcErrorMessage, setRpcErrorMessage] = useState<string | null>(retainedSession ? retainedSession.rpcErrorMessage : null);
+  const [createdMemberId, setCreatedMemberId] = useState<string | null>(retainedSession ? retainedSession.createdMemberId : null);
+  const [networkOutcomeUnconfirmed, setNetworkOutcomeUnconfirmed] = useState(retainedSession ? retainedSession.networkOutcomeUnconfirmed : false);
+  const [submissionKey, setSubmissionKey] = useState(retainedSession ? retainedSession.submissionKey : newSubmissionKey);
   const isMountedRef = useRef(true);
   // Unlike submission state, visible to a second submit event in the same tick.
   const inFlightRef = useRef(false);
@@ -244,7 +259,31 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
     setTouched((current) => ({ ...current, [field]: true }));
   };
 
+  /** A submission whose fate is unknown keeps its submission key: it may already be committed. */
+  const previousOutcomeUnresolved =
+    networkOutcomeUnconfirmed || submission === 'submitting' || submission === 'reconciliation';
+
+  /** Outcome-aware close: retains session + key while the previous submission's fate is unknown. */
+  const handleClose = (): void => {
+    if (previousOutcomeUnresolved) {
+      onRetainSession({
+        submissionKey,
+        draft,
+        submission,
+        rpcErrorMessage,
+        createdMemberId,
+        networkOutcomeUnconfirmed,
+      });
+    } else {
+      onReleaseSession();
+    }
+    onClose();
+  };
+
   const handleCancel = (): void => {
+    if (previousOutcomeUnresolved) {
+      onReleaseSession();
+    }
     setDraft(createEmptyDraft());
     setTouched({});
     setSubmission('idle');
@@ -252,7 +291,6 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
     setCreatedMemberId(null);
     setNetworkOutcomeUnconfirmed(false);
     setSubmissionKey(newSubmissionKey());
-    onClose();
   };
 
   const handleSubmit = async (formEvent: FormEvent<HTMLFormElement>): Promise<void> => {
@@ -441,7 +479,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
 
   return (
     <div className="encoding-panel">
-      <button type="button" className="encoding-close" aria-label="Close the member encoding form" onClick={handleCancel}>
+      <button type="button" className="encoding-close" aria-label="Close the member encoding form" onClick={handleClose}>
         <X size={18} />
       </button>
 
@@ -582,7 +620,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
             {submission === 'submitting'
               ? 'The database is verifying Admin #1 authorization and creating the member. Submission is locked until the database responds; verify creation before retrying an uncertain outcome.'
               : networkOutcomeUnconfirmed
-              ? 'Submission stays locked while the result is uncertain. Check the master member list first; closing and reopening the panel starts a fresh encoding with a fresh submission key.'
+              ? 'Submission stays locked while the result is uncertain. Check the master member list first; closing the panel now keeps this encoding session and its submission key, so reopening it continues the same encoding.'
               : submission === 'success'
                 ? 'Creation confirmed by the database. The form has been cleared for the next member. No registration claim was generated.'
                 : submission === 'reconciliation'

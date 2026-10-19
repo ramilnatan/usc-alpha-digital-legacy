@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { PencilLine, Power, Search, UserPlus } from 'lucide-react';
-import MemberEncodingForm from '@/components/MemberEncodingForm';
+import MemberEncodingForm, { type EncodingSession } from '@/components/MemberEncodingForm';
 import MemberDetailModal from '@/components/MemberDetailModal';
 import type { MemberRecord, MemberActiveStatus } from '@/data/memberRecords';
 import { formatMembershipLabel, getMockMemberTable, memberSortKey, originalChapterLabel } from '@/data/memberRecords';
@@ -8,6 +8,8 @@ import { formatMembershipLabel, getMockMemberTable, memberSortKey, originalChapt
 function AdminMemberManagementSection() {
   const [records] = useState<MemberRecord[]>(getMockMemberTable);
   const [isEncodingFormOpen, setIsEncodingFormOpen] = useState(false);
+  // A submission whose fate is unknown keeps its session (draft + submission key) across close/reopen.
+  const [retainedSession, setRetainedSession] = useState<EncodingSession | null>(null);
   const [detailRecordId, setDetailRecordId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [pendingStatusChanges, setPendingStatusChanges] = useState<Record<string, MemberActiveStatus>>({});
@@ -65,7 +67,12 @@ function AdminMemberManagementSection() {
       </p>
 
       {isEncodingFormOpen && (
-        <MemberEncodingForm onClose={() => setIsEncodingFormOpen(false)} />
+        <MemberEncodingForm
+          retainedSession={retainedSession}
+          onRetainSession={setRetainedSession}
+          onReleaseSession={() => setRetainedSession(null)}
+          onClose={() => setIsEncodingFormOpen(false)}
+        />
       )}
 
       <div className="admin-management-toolbar">

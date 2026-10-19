@@ -26,6 +26,8 @@
 --   d. The database generates id (gen_random_uuid()), member_id (existing
 --      Member ID generator/default-trigger), and timestamps; no
 --      client-supplied Member ID is accepted anywhere.
+--   e. member_auth_accounts lookup column: auth_user_id (verified against
+--      the verified schema evidence).
 -- ============================================================================
 
 -- 1. submission_key: stable client-generated key for one encoding submission.
@@ -93,7 +95,7 @@ BEGIN
 
   SELECT account.master_member_id INTO v_actor_master_member_id
   FROM public.member_auth_accounts AS account
-  WHERE account.user_id = auth.uid()
+  WHERE account.auth_user_id = auth.uid()
   LIMIT 1;
   IF v_actor_master_member_id IS NULL THEN
     RAISE EXCEPTION USING ERRCODE = '42501';
