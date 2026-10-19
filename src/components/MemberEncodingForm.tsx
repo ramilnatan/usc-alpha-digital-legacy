@@ -243,13 +243,8 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
     setSubmission('idle');
     setRpcErrorMessage(null);
     setCreatedMemberId(null);
-    onClose();
-  };
-
-  const dismissNetworkWarning = (): void => {
     setNetworkOutcomeUnconfirmed(false);
-    setRpcErrorMessage(null);
-    setSubmission('idle');
+    onClose();
   };
 
   const handleSubmit = async (formEvent: FormEvent<HTMLFormElement>): Promise<void> => {
@@ -260,14 +255,17 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
         return all;
       }, {}),
     );
-    if (!isDraftValid || inFlightRef.current || submission === 'reconciliation') return;
+    // Enter-key submits bypass a disabled button: the handler also blocks
+    // retrying while the outcome is uncertain.
+    if (!isDraftValid || inFlightRef.current || submission === 'reconciliation' || networkOutcomeUnconfirmed) {
+      return;
+    }
 
     // Set before the await: a second submit event in the same tick cannot
     // start another RPC before React re-renders.
     inFlightRef.current = true;
     setSubmission('submitting');
     setRpcErrorMessage(null);
-    setNetworkOutcomeUnconfirmed(false);
     try {
       const { data, error } = await supabase.rpc('create_master_member', toRpcArguments(draft));
       if (!isMountedRef.current) return;
@@ -416,19 +414,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
       return (
         <div className="encoding-banner encoding-banner-error" role="alert">
           <ShieldX size={15} aria-hidden="true" />
-          <span className="encoding-banner-message">
-            {rpcErrorMessage ?? OUTCOME_UNKNOWN_FALLBACK_MESSAGE}
-          </span>
-          {networkOutcomeUnconfirmed && (
-            <button
-              type="button"
-              className="encoding-warn-dismiss"
-              onClick={dismissNetworkWarning}
-              title="Dismiss this notice — verification is still advised before any retry"
-            >
-              Acknowledge
-            </button>
-          )}
+          <span>{rpcErrorMessage ?? OUTCOME_UNKNOWN_FALLBACK_MESSAGE}</span>
         </div>
       );
     }
@@ -550,14 +536,22 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
         <div className="encoding-actions">
           <button
             type="submit"
-            className={`encoding-submit ${submission !== 'submitting' && submission !== 'reconciliation' && isDraftValid ? 'encoding-submit-ready' : ''}`}
-            disabled={submission === 'submitting' || submission === 'reconciliation' || !isDraftValid}
+            className={`encoding-submit ${submission !== 'submitting' && submission !== 'reconciliation' && !networkOutcomeUnconfirmed && isDraftValid ? 'encoding-submit-ready' : ''}`}
+            disabled={
+              submission === 'submitting' ||
+              submission === 'reconciliation' ||
+              networkOutcomeUnconfirmed ||
+              !isDraftValid
+            }
             aria-busy={submission === 'submitting'}
+            aria-disabled={networkOutcomeUnconfirmed || undefined}
             title={
               submission === 'submitting'
                 ? 'Creation in progress'
                 : submission === 'reconciliation'
                   ? 'Creation confirmed — verify the Member ID before further changes'
+                  : networkOutcomeUnconfirmed
+                  ? 'Creation result uncertain — verify the master member list first'
                   : isDraftValid
                   ? 'Create the Master Member through the approved database operation'
                   : 'Complete the required fields to enable submission'
@@ -578,6 +572,8 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
           <p className="directory-note encoding-submit-note">
             {submission === 'submitting'
               ? 'The database is verifying Admin #1 authorization and creating the member. Submission is locked until the database responds; database-side idempotency is not implemented yet, so verify creation before retrying an uncertain outcome.'
+              : networkOutcomeUnconfirmed
+              ? 'Submission stays locked while the result is uncertain. Check the master member list first; database-side idempotency and a verified recovery workflow are not implemented yet.'
               : submission === 'success'
                 ? 'Creation confirmed by the database. The form has been cleared for the next member. No registration claim was generated.'
                 : submission === 'reconciliation'
