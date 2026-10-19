@@ -71,7 +71,7 @@ export const pioneerProfiles: ProfileContent[] = [
 
   'Long live Alpha Kappa Rho!',
 
-  'Brod Engr. Clark R. Algallar\n1st Grand Skeptron\nUSC Alpha, Batch 1990',
+  'Brod. Engr. Clark R. Algallar\n1st Grand Skeptron\nUSC Alpha, Batch 1990',
 ].join('\n\n'),
 
     messagePlaceholder:
@@ -104,7 +104,7 @@ export const pioneerProfiles: ProfileContent[] = [
       'Today, I look at the landscape of Akrho Cebu and see a brotherhood facing complex challenges that require serious, disciplined organization. We did not weather the early storms of our founding years just to see our unity fracture in the face of modern hurdles. Panahon na sa mga current generation to step up, realign the ranks, and remember the strict core principles of the Skeptron order. True leadership means confronting these internal and external challenges head-on.. not with division or reckless pride, but with the impenetrable solidarity that defined our early days.',
       'Awhagon ta mo to look back at our roots, honor the heavy legacy we forged in the halls of USC Alpha, and move forward as one cohesive force. The bloodline of Akrho is strong, but it demands your absolute commitment to keep the fire burning the right way.',
       'Long live Alpha Kappa Rho, and may we continue to conquer all challenges as one solid Cebu mother chapter.',
-      '— Neil Banzon Meting, First Master Initiator & Founding Member, Alpha Kappa Rho – USC Chapter (1990)',
+      'Brod. Engr. Neil Banzon Meting, First Master Initiator & Founding Member, Alpha Kappa Rho – USC Chapter (1990)',
     ].join('\n\n'),
     messagePlaceholder:
       "This Pioneer's message will appear here once it has been supplied and approved.",
