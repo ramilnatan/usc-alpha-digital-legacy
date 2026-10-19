@@ -147,8 +147,21 @@ function validateDraft(draft: MemberDraft): MemberDraftErrors {
     errors.mobileNumber = 'Mobile number must be 6 to 19 digits, optionally starting with "+".';
   }
 
+  if (
+    (draft.primaryCommunicationChannel === 'WHATSAPP' ||
+      draft.primaryCommunicationChannel === 'SMS' ||
+      draft.primaryCommunicationChannel === 'PHONE_CALL') &&
+    draft.mobileNumber.trim().length === 0
+  ) {
+    errors.mobileNumber = 'Mobile number is required for WhatsApp, SMS, or Phone Call contact.';
+  }
+
   if (draft.contactEmail.trim().length > 0 && !EMAIL_PATTERN.test(draft.contactEmail.trim())) {
     errors.contactEmail = 'Contact email must be a valid email address.';
+  }
+
+  if (draft.primaryCommunicationChannel === 'EMAIL' && draft.contactEmail.trim().length === 0) {
+    errors.contactEmail = 'Contact email is required for Email contact.';
   }
 
   return errors;
@@ -316,8 +329,10 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
   }, []);
 
   // A panel reopened while the previous mount's request is still in flight
-  // reattaches to the registered promise: the settled outcome reaches this
-  // mount instead of leaving the session stuck on "submitting".
+  // reattaches to the registered request: the settled outcome reaches this
+  // mount instead of leaving the session stuck on "submitting". An
+  // already-settled promise still fires .then on the next microtask after
+  // mount, so a settled outcome is applied on reopen as well.
   useEffect(() => {
     if (!reattachOnMountRef.current || !reattachableSubmission) {
       return;
@@ -336,7 +351,10 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
     return () => {
       active = false;
     };
-  }, [reattachableSubmission]);
+    // applyOutcomeToState is recreated each render but reads only state that is
+    // current at settlement time; submissionKey guards against a key change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reattachableSubmission, submissionKey]);
 
   const errors = useMemo(() => validateDraft(draft), [draft]);
   const visibleErrors = useMemo(() => {
@@ -445,6 +463,17 @@ function MemberEncodingForm({ onClose, retainedSession, onRetainSession, onRelea
     inFlightRef.current = true;
     setSubmission('submitting');
     setRpcErrorMessage(null);
+    // Retained at the parent the moment submission starts: even if the panel
+    // closes before React re-renders, the parent already holds this request's
+    // key, draft, and "submitting" status, so parent and child cannot disagree.
+    onRetainSession({
+      submissionKey,
+      draft,
+      submission: 'submitting',
+      rpcErrorMessage: null,
+      createdMemberId,
+      networkOutcomeUnconfirmed,
+    });
     // Registered with the parent before the await: if the panel closes while
     // the request is in flight, the settled outcome is folded into the
     // retained session by the parent instead of being dropped with this mount.
