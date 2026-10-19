@@ -47,7 +47,7 @@ export const pioneerProfiles: ProfileContent[] = [
   {
     id: 'pioneer-02',
     roleLabel: 'Pioneer 02',
-    displayName: 'Brod. Engr. Clark Algallar',
+    displayName: 'Brod. Engr. Clark Ramirez Algallar',
     displayNameIsPlaceholder: false,
     foundingDetail: null,
     portraitPath: pioneer2Portrait,
