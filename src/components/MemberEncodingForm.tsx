@@ -62,6 +62,9 @@ const NETWORK_UNCONFIRMED_MESSAGE =
   'Before trying again, check the master member list to verify whether the member was already created ' +
   '— a retry when the member exists could create a duplicate.';
 
+const OUTCOME_UNKNOWN_FALLBACK_MESSAGE =
+  'The creation did not complete on this screen, and the database result is not known here.';
+
 function createEmptyDraft(): MemberDraft {
   return {
     firstName: '',
@@ -186,6 +189,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
   const [submission, setSubmission] = useState<SubmissionState>('idle');
   const [rpcErrorMessage, setRpcErrorMessage] = useState<string | null>(null);
   const [createdMemberId, setCreatedMemberId] = useState<string | null>(null);
+  const [networkOutcomeUnconfirmed, setNetworkOutcomeUnconfirmed] = useState(false);
   const isMountedRef = useRef(true);
   // Unlike submission state, visible to a second submit event in the same tick.
   const inFlightRef = useRef(false);
@@ -212,7 +216,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
       setSubmission('idle');
       setCreatedMemberId(null);
     }
-    if (submission === 'error') {
+    if (submission === 'error' && !networkOutcomeUnconfirmed) {
       setSubmission('idle');
       setRpcErrorMessage(null);
     }
@@ -242,6 +246,12 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
     onClose();
   };
 
+  const dismissNetworkWarning = (): void => {
+    setNetworkOutcomeUnconfirmed(false);
+    setRpcErrorMessage(null);
+    setSubmission('idle');
+  };
+
   const handleSubmit = async (formEvent: FormEvent<HTMLFormElement>): Promise<void> => {
     formEvent.preventDefault();
     setTouched(
@@ -257,6 +267,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
     inFlightRef.current = true;
     setSubmission('submitting');
     setRpcErrorMessage(null);
+    setNetworkOutcomeUnconfirmed(false);
     try {
       const { data, error } = await supabase.rpc('create_master_member', toRpcArguments(draft));
       if (!isMountedRef.current) return;
@@ -298,6 +309,7 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
       if (!isMountedRef.current) return;
       console.error('create_master_member request could not be delivered', cause);
       setRpcErrorMessage(NETWORK_UNCONFIRMED_MESSAGE);
+      setNetworkOutcomeUnconfirmed(true);
       setSubmission('error');
     } finally {
       inFlightRef.current = false;
@@ -404,7 +416,19 @@ function MemberEncodingForm({ onClose }: MemberEncodingFormProps) {
       return (
         <div className="encoding-banner encoding-banner-error" role="alert">
           <ShieldX size={15} aria-hidden="true" />
-          <span>{rpcErrorMessage ?? 'The creation failed. Nothing was saved.'}</span>
+          <span className="encoding-banner-message">
+            {rpcErrorMessage ?? OUTCOME_UNKNOWN_FALLBACK_MESSAGE}
+          </span>
+          {networkOutcomeUnconfirmed && (
+            <button
+              type="button"
+              className="encoding-warn-dismiss"
+              onClick={dismissNetworkWarning}
+              title="Dismiss this notice — verification is still advised before any retry"
+            >
+              Acknowledge
+            </button>
+          )}
         </div>
       );
     }
