@@ -69,7 +69,42 @@ export const pioneerProfiles: ProfileContent[] = [
     portraitPath: pioneer1Portrait,
     portraitAlt: 'Portrait of the first USC Alpha Pioneer (name to be supplied)',
     messageHeading: 'Message',
-    message: null,
+    message: [
+  'My beloved Brod. Ewa,',
+
+  'Whenever I remember the beginnings of USC Alpha, I cannot help but remember you—and your makulit ways. Hahahaha! Of all the memories I carry from those early days, one of the most unforgettable is how you kept pestering me about opening an AKRHO chapter at the University of San Carlos.',
+
+  'I still remember that time when I was wearing my AKRHO T-shirt with the cartoon character Fido Dido, which was popular back then. You saw me wearing our fraternity shirt, approached me, and asked whether USC already had an AKRHO chapter. You even told me that you wanted to join if there was one. I answered you honestly: there was none yet. I was the only one at USC wearing that shirt and carrying that dream.',
+
+  'But you did not stop there, Brod. Ewa! Hahahaha! Whenever we saw each other, you would bring it up again. We were batchmates in our third year of college and schoolmates in one subject, so I could hardly escape your friendly teasing. You kept encouraging me to open a chapter at USC. You were so persistent that your question became a familiar part of our encounters.',
+
+  'Looking back now, I can smile at how that simple conversation became part of a much bigger story. Eventually, I returned home to Tacloban and spoke with our Mother Chapter. From there, the dream moved forward, and USC Alpha was born on September 12, 1990.',
+
+  'Brod. Ewa, sometimes I wonder: what would have happened if you had not been so makulit? Perhaps that little dream would have taken a different path. Your repeated questions and friendly encouragement became part of the story I will always remember when I think about how USC Alpha began.',
+
+  'But your story did not end with the founding of USC Alpha. With my blessing, you also helped organize other chapters, including Mabaling Chapter in Cebu and Hinunangan Chapter in Southern Leyte, together with our beloved Brod. John Dy Pelin. As I look back on that journey, I am proud that the legacy we began at USC continued to reach other places and bring more brothers and sisters into our fraternity.',
+
+  'Today, I see the whole Province of Southern Leyte as part of the living lineage of USC Alpha—a branch of the family tree whose roots trace back to the chapter we established. What began as a dream at the University of San Carlos grew beyond our original campus, carried forward by brothers who helped the fraternity reach new communities. And you, Brod. Ewa, became part of that continuing story. Your role was not only in the memories of our beginnings, but also in helping that legacy grow.',
+
+  'You may not have realized how deeply your persistence, friendship, and later contributions would become connected to our chapter’s history. What began with an AKRHO shirt, a question about whether USC had a chapter, and your repeated encouragement became part of a legacy that reached beyond the university and continued through generations.',
+
+  'Today, as I look back on our beginnings, I remember you not only as Pioneer 1, but as my batchmate, my schoolmate, my fellow Skeptron, and the brother whose makulit spirit remains part of my personal story of USC Alpha. Your place in our history is not merely a name recorded on a page. You are part of the memories, conversations, and experiences that shaped our journey from the very beginning.',
+
+  'And, Brod. Ewa, there is something I miss that I cannot easily put into words. Before you passed away, we still had our conversations. We could chat, exchange thoughts, and stay connected as brothers and friends. Back then, I never imagined that one day those conversations would come to an end—not because we had run out of things to say, but because you would no longer be here to answer me.',
+
+  'Now, when I think of you, I remember those chats with a different kind of feeling. I wish I could still send you a message and receive a reply. I wish I could hear from you again, even if it were just another one of your familiar, makulit remarks. It is painful to realize that I can no longer talk with you as I once did. There are moments when I would give anything to have just one more conversation with you, one more chance to laugh about the old days, or one more opportunity to tell you how much your friendship meant to me.',
+
+  'But although our conversations have ended in this life, the memories we shared have not disappeared. I can still tell our story. I can still remember your persistence, honor your contributions, and smile when I think about the brother who kept asking me to open a chapter at USC. In this way, I can continue speaking about you, even though I can no longer speak with you.',
+
+  'To our USC Alpha brothers and sisters, let us remember Brod. Ewa with affection and gratitude. Let us remember the person behind the name, the humor behind the memories, and the role he played in the growth of our fraternity. Our legacy is not made only of dates, chapters, and milestones; it is also made of friendships, sacrifices, and the people whose lives became part of our shared history.',
+
+  'Rest peacefully, my beloved Brod. Ewa. Thank you for being part of my journey, for your friendship, for your makulit ways, and for helping carry the legacy of our fraternity beyond its beginnings. I will always remember you with a smile, even when that smile comes with tears.',
+
+  'Brod. Ewa, you may have left us, but you will never be erased from our story. I can no longer chat with you, but I can still speak of you. I can no longer hear your replies, but I can still carry our memories. And whenever I tell the story of how USC Alpha began and how its legacy grew, a part of that story will always be yours.',
+
+  'With brotherly love, gratitude, and remembrance,\n\nEngr. Ramil Villegas Natan\nFounder / Organizer\nUSC Alpha — September 12, 1990',
+].join('\n\n'),
+
     messagePlaceholder:
       "This Pioneer's message will appear here once it has been supplied and approved.",
   },
@@ -80,7 +115,7 @@ export const pioneerProfiles: ProfileContent[] = [
     displayNameIsPlaceholder: false,
     foundingDetail: '1st Grand Skeptron — USC Alpha, Batch 1990',
     portraitPath: pioneer2Portrait,
-    portraitAlt: 'Portrait of Brod. Engr. Clark R. Algallar, First Grand Skeptron of USC  Alpha, Batch 1990',
+    portraitAlt: 'Portrait of Brod. Engr. Clark R. Algallar, First Grand Skeptron of USC  Alpha, Founding Member 1990',
     messageHeading: 'A Message to the Next Generation of USC Alpha',
     
     message: [
@@ -100,7 +135,7 @@ export const pioneerProfiles: ProfileContent[] = [
 
   'Long live Alpha Kappa Rho!',
 
-  'Brod. Engr. Clark R. Algallar\n1st Grand Skeptron\nUSC Alpha, Batch 1990',
+  'Brod. Engr. Clark R. Algallar\n1st Grand Skeptron\nUSC Alpha, Founding Member 1990',
 ].join('\n\n'),
 
     messagePlaceholder:
@@ -133,7 +168,7 @@ export const pioneerProfiles: ProfileContent[] = [
       'Today, I look at the landscape of Akrho Cebu and see a brotherhood facing complex challenges that require serious, disciplined organization. We did not weather the early storms of our founding years just to see our unity fracture in the face of modern hurdles. Panahon na sa mga current generation to step up, realign the ranks, and remember the strict core principles of the Skeptron order. True leadership means confronting these internal and external challenges head-on.. not with division or reckless pride, but with the impenetrable solidarity that defined our early days.',
       'Awhagon ta mo to look back at our roots, honor the heavy legacy we forged in the halls of USC Alpha, and move forward as one cohesive force. The bloodline of Akrho is strong, but it demands your absolute commitment to keep the fire burning the right way.',
       'Long live Alpha Kappa Rho, and may we continue to conquer all challenges as one solid Cebu mother chapter.',
-      'Brod. Engr. Neil Banzon Meting\nFirst Master Initiator\nUSC Alpha, Batch 1990',
+      'Brod. Engr. Neil Banzon Meting\nFirst Master Initiator\nUSC Alpha, Founding Member 1990',
     ].join('\n\n'),
     messagePlaceholder:
       "This Pioneer's message will appear here once it has been supplied and approved.",
