@@ -1,4 +1,35 @@
+
 import { Archive, FileText, ImageIcon } from 'lucide-react';
+import pioneer1Portrait from '@/assets/images/Pioneer_1.jpeg';
+import pioneer2Portrait from '@/assets/images/Pioneer_2.jpeg';
+import pioneer4Portrait from '@/assets/images/Pioneer_4.jpeg';
+
+const pioneers = [
+  {
+    number: 1,
+    name: 'Brod. Edward "Ewa" Mosot',
+    portrait: pioneer1Portrait,
+    alt: 'Portrait of Brod. Edward "Ewa" Mosot, Pioneer 1 of USC Alpha',
+  },
+  {
+    number: 2,
+    name: 'Brod. Engr. Clark Ramirez Algallar',
+    portrait: pioneer2Portrait,
+    alt: 'Portrait of Brod. Engr. Clark Ramirez Algallar, Pioneer 2 of USC Alpha',
+  },
+  {
+    number: 3,
+    name: 'Brod. Dondon Oberes',
+    portrait: null,
+    alt: 'Portrait of Brod. Dondon Oberes, Pioneer 3 of USC Alpha',
+  },
+  {
+    number: 4,
+    name: 'Brod. Engr. Neil Banzon Meting',
+    portrait: pioneer4Portrait,
+    alt: 'Portrait of Brod. Engr. Neil Banzon Meting, Pioneer 4 of USC Alpha',
+  },
+];
 
 function OurLegacySection() {
   return (
@@ -7,26 +38,47 @@ function OurLegacySection() {
         <div className="legacy-intro">
           <p className="legacy-kicker">The archive begins here</p>
           <h2>Our Legacy</h2>
-          <p>Preserving the records, stories, and people that carry USC Alpha forward.</p>
+          <p>
+            Preserving the records, stories, and people that carry USC Alpha
+            forward.
+          </p>
         </div>
 
         <div className="history-grid">
           <article id="history" className="document-card scroll-mt-24">
-            <div className="document-mark"><FileText size={25} strokeWidth={1.5} /></div>
+            <div className="document-mark">
+              <FileText size={25} strokeWidth={1.5} />
+            </div>
             <div className="document-content">
               <p className="document-label">Historical Archive</p>
               <h3>USC Alpha History</h3>
-              <p>The complete USC Alpha historical document will be presented here.</p>
-              <span className="document-status"><Archive size={14} /> Document presentation holder</span>
+              <p>
+                The complete USC Alpha historical document will be presented
+                here.
+              </p>
+              <span className="document-status">
+                <Archive size={14} /> Document presentation holder
+              </span>
             </div>
           </article>
-          <article id="akrho-history" className="document-card document-card-blue scroll-mt-24">
-            <div className="document-mark"><FileText size={25} strokeWidth={1.5} /></div>
+
+          <article
+            id="akrho-history"
+            className="document-card document-card-blue scroll-mt-24"
+          >
+            <div className="document-mark">
+              <FileText size={25} strokeWidth={1.5} />
+            </div>
             <div className="document-content">
               <p className="document-label">Historical Archive</p>
               <h3>AKRHO Cebu History</h3>
-              <p>The complete AKRHO Cebu historical document will be presented here.</p>
-              <span className="document-status"><Archive size={14} /> Document presentation holder</span>
+              <p>
+                The complete AKRHO Cebu historical document will be presented
+                here.
+              </p>
+              <span className="document-status">
+                <Archive size={14} /> Document presentation holder
+              </span>
             </div>
           </article>
         </div>
@@ -37,16 +89,30 @@ function OurLegacySection() {
               <p className="legacy-kicker">The first four</p>
               <h2>Pioneers</h2>
             </div>
-            <p>This area presents the four original USC Alpha Pioneers. Authentic names and portraits will be added when the approved materials are available.</p>
+            <p>
+              Honoring the four original USC Alpha Pioneers whose names and
+              contributions remain part of our chapter's living legacy.
+            </p>
           </div>
+
           <div className="pioneer-grid">
-            {[1, 2, 3, 4].map((number) => (
-              <article className="pioneer-card" key={number}>
+            {pioneers.map((pioneer) => (
+              <article className="pioneer-card" key={pioneer.number}>
                 <div className="pioneer-portrait">
-                  <ImageIcon size={28} strokeWidth={1.4} />
-                  <span>Portrait holder</span>
+                  {pioneer.portrait ? (
+                    <img
+                      src={pioneer.portrait}
+                      alt={pioneer.alt}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <>
+                      <ImageIcon size={28} strokeWidth={1.4} />
+                      <span>Portrait to be added</span>
+                    </>
+                  )}
                 </div>
-                <p>Pioneer {String(number).padStart(2, '0')}</p>
+                <p>{pioneer.name}</p>
               </article>
             ))}
           </div>
