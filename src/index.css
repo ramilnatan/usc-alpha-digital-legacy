@@ -104,6 +104,14 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .legacy-years-number { color: #ffd500; font-family: 'Playfair Display', serif; font-size: clamp(3.2rem, 5vw, 4.7rem); line-height: .8; }
 .legacy-years-copy { border-left: 1px solid rgba(255,213,0,.48); color: rgba(255,255,255,.7); font-size: 11px; letter-spacing: .1em; line-height: 1.7; padding-left: 18px; text-transform: uppercase; }
 
+.pioneers-kicker {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #967600;
+  margin-bottom: 0.5rem;
+}
+
 .heritage-glow { border: 1px solid rgba(255,255,255,.06); border-radius: 50%; height: 700px; pointer-events: none; position: absolute; width: 700px; z-index: -1; }
 .heritage-glow::after { border: 1px solid rgba(255,213,0,.07); border-radius: 50%; content: ''; inset: 70px; position: absolute; }
 .heritage-glow-left { left: -465px; top: 32%; }
