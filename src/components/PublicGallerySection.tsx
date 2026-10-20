@@ -9,7 +9,7 @@ const galleryImages = [
     title: 'The Fido Dido AKRHO Founder’s Shirt',
     label: 'Personal heritage',
     description:
-      '**The Fido Dido AKRHO Founder’s Shirt — Where the Story Began**
+      `**The Fido Dido AKRHO Founder’s Shirt — Where the Story Began**
 
 Worn by Brod. John Dy Pelin, this AKRHO shirt belonged to Founder / Organizer Engr. Ramil Villegas Natan. It recalls the friendships and conversations that became part of USC Alpha’s founding story.
 
