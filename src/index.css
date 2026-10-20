@@ -105,11 +105,11 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .legacy-years-copy { border-left: 1px solid rgba(255,213,0,.48); color: rgba(255,255,255,.7); font-size: 11px; letter-spacing: .1em; line-height: 1.7; padding-left: 18px; text-transform: uppercase; }
 
 .pioneers-kicker {
-  font-size: 0.95rem;
+  font-size: 1.25rem;
   font-weight: 800;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.18em;
   color: #967600;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .heritage-glow { border: 1px solid rgba(255,255,255,.06); border-radius: 50%; height: 700px; pointer-events: none; position: absolute; width: 700px; z-index: -1; }
