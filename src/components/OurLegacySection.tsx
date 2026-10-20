@@ -1,7 +1,7 @@
 
 import { Archive, FileText, ImageIcon } from 'lucide-react';
 import pioneer1Portrait from '@/assets/images/Pioneer_1.jpeg';
-import pioneer2Portrait from '@/assets/images/Pioneer_2.jpeg';
+import pioneer2Portrait from '@/assets/images/Pioneer_2A.jpeg';
 import pioneer4Portrait from '@/assets/images/Pioneer_4.jpeg';
 
 const pioneers = [
