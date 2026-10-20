@@ -90,10 +90,8 @@ export const pioneerProfiles: ProfileContent[] = [
 
   'Today, as I look back on our beginnings, I remember you not only as Pioneer 1, but as my batchmate, my schoolmate, my fellow Skeptron, and the brother whose makulit spirit remains part of my personal story of USC Alpha. Your place in our history is not merely a name recorded on a page. You are part of the memories, conversations, and experiences that shaped our journey from the very beginning.',
 
-  'And, Brod. Ewa, there is something I miss that I cannot easily put into words. Before you passed away, we still had our conversations. We could chat, exchange thoughts, and stay connected as brothers and friends. Back then, I never imagined that one day those conversations would come to an end—not because we had run out of things to say, but because you would no longer be here to answer me.',
-
-  'Now, when I think of you, I remember those chats with a different kind of feeling. I wish I could still send you a message and receive a reply. I wish I could hear from you again, even if it were just another one of your familiar, makulit remarks. It is painful to realize that I can no longer talk with you as I once did. There are moments when I would give anything to have just one more conversation with you, one more chance to laugh about the old days, or one more opportunity to tell you how much your friendship meant to me.',
-
+ 'And, Brod. Ewa, before you passed away, we still had our conversations. We could chat, exchange thoughts, and stay connected as brothers and friends. Back then, I never imagined that one day those conversations would come to an end—not because we had run out of things to say, but because you crossed the final bridge.',
+  
   'But although our conversations have ended in this life, the memories we shared have not disappeared. I can still tell our story. I can still remember your persistence, honor your contributions, and smile when I think about the brother who kept asking me to open a chapter at USC. In this way, I can continue speaking about you, even though I can no longer speak with you.',
 
   'To our USC Alpha brothers and sisters, let us remember Brod. Ewa with affection and gratitude. Let us remember the person behind the name, the humor behind the memories, and the role he played in the growth of our fraternity. Our legacy is not made only of dates, chapters, and milestones; it is also made of friendships, sacrifices, and the people whose lives became part of our shared history.',
