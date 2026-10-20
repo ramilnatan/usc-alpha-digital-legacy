@@ -217,9 +217,8 @@ function PrivateGrandSkeptronSection() {
         />
 
         <header className="relative mx-auto max-w-3xl text-center">
-          <p className="mb-5 inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#ffd500]">
-            <span className="h-2 w-2 bg-[#ed1c24]" aria-hidden="true" />
-            Grand Skeptron
+          <p className="mb-5 inline-flex items-center gap-3 text-sm sm:text-base font-bold uppercase tracking-[0.22em] text-[#ffd500]">
+             <span className="h-2 w-2 bg-[#ed1c24]" aria-hidden="true" /> Grand Skeptron
           </p>
           <h2 className="font-serif text-4xl leading-[1.05] tracking-[-0.04em] sm:text-6xl lg:text-7xl">
             Leadership Through Generations
