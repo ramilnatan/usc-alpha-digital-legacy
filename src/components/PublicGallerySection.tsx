@@ -20,7 +20,7 @@ const galleryImages = [
       'A ceremonial paddle-scepter made by Sampaguita Chapter and preserved as part of USC Alpha’s history and heritage.',
   },
   {
-    src: '/assets/images/original_logo.jpeg',
+    src: '/assets/images/original_logo.jpg',
     alt: 'First and original logo of USC Alpha',
     title: 'The Original USC Alpha Logo',
     label: 'Founding identity',
