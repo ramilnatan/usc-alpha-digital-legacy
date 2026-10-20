@@ -57,7 +57,7 @@ function ProfileLayout({ profile, variant }: ProfileLayoutProps) {
       <ProfilePortrait profile={profile} large={variant === 'founder'} />
 
       <div className="profile-body">
-        <p className="profile-role font-black uppercase tracking-widest" style={{ color: '#FEDF00' }}>{profile.roleLabel}</p>
+        <p className="profile-role">{profile.roleLabel}</p>
         <h3 id={`${profile.id}-name`} className="profile-name">
           {profile.displayName}
           {profile.displayNameIsPlaceholder && <span className="profile-name-note"> (name to be supplied)</span>}
