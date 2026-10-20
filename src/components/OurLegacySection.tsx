@@ -86,7 +86,7 @@ function OurLegacySection() {
         <div id="pioneers" className="pioneers-block scroll-mt-24">
           <div className="pioneers-heading">
             <div>
-              <p className="legacy-kicker">The first four</p>
+              <p className="legacy-kicker pioneers-kicker">THE FIRST FOUR</p>
               <h2>Pioneers</h2>
             </div>
             <p>
