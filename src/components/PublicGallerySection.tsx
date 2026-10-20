@@ -17,7 +17,7 @@ More than a shirt, it represents one of the moments that helped set history in m
 
 A simple shirt. A meaningful conversation. A brotherhood waiting to be born.
 
-Today, this shirt stands as a reminder that a legacy can begin with something small: a shared identity, a friendship, and a conversation that inspires generations to come.',
+Today, this shirt stands as a reminder that a legacy can begin with something small: a shared identity, a friendship, and a conversation that inspires generations to come.`,
    
   },
   {
