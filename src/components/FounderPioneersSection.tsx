@@ -122,7 +122,7 @@ function FounderPioneersSection() {
       <div className="founder-pioneers-inner">
         <RevealTarget delay={0} isVisible={isVisible} reducedMotion={reducedMotion}>
           <header className="founder-pioneers-heading">
-            <p className="founder-pioneers-kicker text-base md:text-lg font-black tracking-widest uppercase" style={{ color: '#FEDF00' }}>
+            <p className="founder-pioneers-kicker text-lg md:text-xl font-black tracking-widest uppercase" style={{ color: '#FEDF00' }}>
   <span aria-hidden="true" /> The people who began it all
             </p>
             <h2 id="founder-pioneers-title">Founder / Organizer &amp; Pioneers</h2>
