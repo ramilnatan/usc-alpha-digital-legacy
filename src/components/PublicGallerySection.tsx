@@ -4,7 +4,7 @@ import { Image, X } from 'lucide-react';
 
 const galleryImages = [
   {
-    src: '/assets/images/arkrhoshirt.jpeg',
+    src: '/assets/images/akrhoshirt.jpeg',
     alt: 'Brod. John Dy Pelin wearing the AKRHO Fido Dido shirt belonging to Founder Engr. Ramil Villegas Natan',
     title: 'The Fido Dido AKRHO Founder’s Shirt',
     label: 'Personal heritage',
