@@ -172,9 +172,11 @@ function PublicGallerySection() {
                 {activeImage.title}
               </p>
 
-              <p className="mt-2 text-sm leading-6 text-white/75">
-                {activeImage.description}
-              </p>
+              <div className="mt-3 space-y-4 text-sm leading-7 text-white/75">
+                 {activeImage.description.split('\n\n').map((paragraph, index) => (
+                 <p key={index}>{paragraph}</p>
+                 ))}
+              </div>
             </div>
           </div>
         </div>
