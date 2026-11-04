@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import { scrollToEvents } from '@/lib/scrollToEvents';
 import { scrollToLegacySection } from '@/lib/scrollToLegacy';
 import { scrollToMemberDirectory } from '@/lib/scrollToMemberDirectory';
 import { scrollToPrivateGrandSkeptron } from '@/lib/scrollToPrivateGrandSkeptron';
@@ -15,7 +16,6 @@ const communityItems = [
   'USC Alpha Residence',
   'USC Alpha Alumni',
   'Announcements',
-  'Member Events',
 ] as const;
 
 function CommunityDirectoryLink({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate: () => void }) {
@@ -108,7 +108,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
           >
             Grand Skeptron
           </button>
-          <PlaceholderLink label="Events" />
+          <button type="button" className="member-nav-link" onClick={scrollToEvents}>Events</button>
           <PlaceholderLink label="Gallery" />
           <div className="relative" ref={communityRef}>
             <button
@@ -189,7 +189,16 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
         >
           Grand Skeptron
         </button>
-        <PlaceholderLink label="Events" mobile />
+        <button
+          type="button"
+          className="mobile-nav-link"
+          onClick={() => {
+            setIsMenuOpen(false);
+            scrollToEvents();
+          }}
+        >
+          Events
+        </button>
         <PlaceholderLink label="Gallery" mobile />
         <button
           type="button"

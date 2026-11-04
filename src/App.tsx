@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import AboutSection from '@/components/AboutSection';
 import AdminLoginSection from '@/components/AdminLoginSection';
 import AdminPrivateView, { AdminGateScreen } from '@/components/AdminPrivateView';
-import EventsSection from '@/components/EventsSection';
 import GlobalFooter from '@/components/GlobalFooter';
 import HeroSection from '@/components/HeroSection';
 import MilestonesSection from '@/components/MilestonesSection';
@@ -25,7 +24,6 @@ function PublicLandingPage({ onNavigateToLogin }: { onNavigateToLogin: () => voi
       <HeroSection onLoginClick={onNavigateToLogin} />
       <OurLegacySection />
       <GrandSkeptronSection />
-      <EventsSection />
       <PublicGallerySection />
       <MilestonesSection />
       <AboutSection />

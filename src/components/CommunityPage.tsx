@@ -4,6 +4,7 @@ import MemberNavbar from '@/components/MemberNavbar';
 import MemberHeroSection from '@/components/MemberHeroSection';
 import FounderPioneersSection from '@/components/FounderPioneersSection';
 import PrivateGrandSkeptronSection from '@/components/PrivateGrandSkeptronSection';
+import EventsSection from '@/components/EventsSection';
 import MemberDirectorySection from '@/components/MemberDirectorySection';
 
 interface CommunityPageProps {
@@ -63,6 +64,8 @@ function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin }: C
       <FounderPioneersSection />
 
       <PrivateGrandSkeptronSection />
+
+      <EventsSection />
 
       <MemberDirectorySection />
 
