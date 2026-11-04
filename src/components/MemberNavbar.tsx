@@ -167,7 +167,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
         </button>
       </nav>
 
-      <div className={`mobile-menu xl:hidden member-mobile-menu ${isMenuOpen ? 'member-mobile-menu-open' : ''}`}>
+      <div className={`mobile-menu xl:hidden member-mobile-menu ${isMenuOpen ? 'member-mobile-menu-open mobile-menu-open' : ''}`}>
         <a href="#private" className="mobile-nav-link" aria-current="page" onClick={() => setIsMenuOpen(false)}>Home</a>
         <button
           type="button"

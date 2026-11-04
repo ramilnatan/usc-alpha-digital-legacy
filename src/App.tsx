@@ -8,6 +8,7 @@ import MilestonesSection from '@/components/MilestonesSection';
 import PublicGallerySection from '@/components/PublicGallerySection';
 import GrandSkeptronSection from '@/components/GrandSkeptronSection';
 import OurLegacySection from '@/components/OurLegacySection';
+import PublicEventsSection from '@/components/PublicEventsSection';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 
 export type AppRoute = 'public' | 'login' | 'private';
@@ -24,6 +25,7 @@ function PublicLandingPage({ onNavigateToLogin }: { onNavigateToLogin: () => voi
       <HeroSection onLoginClick={onNavigateToLogin} />
       <OurLegacySection />
       <GrandSkeptronSection />
+      <PublicEventsSection />
       <PublicGallerySection />
       <MilestonesSection />
       <AboutSection />

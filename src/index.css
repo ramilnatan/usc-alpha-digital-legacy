@@ -515,6 +515,29 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   .member-detail-value { text-align: left; }
 }
 
+/* ---------- Public events archive ---------- */
+
+.public-events-section { background: #083f2b; color: #fff; padding: 96px 24px 112px; }
+.public-events-inner { margin: 0 auto; max-width: 1280px; }
+.public-events-heading { max-width: 620px; }
+.public-events-kicker { color: #ffd500; font-size: 11px; font-weight: 600; letter-spacing: .2em; margin: 0 0 14px; text-transform: uppercase; }
+.public-events-heading h2 { font-family: 'Playfair Display', serif; font-size: clamp(2.6rem, 5vw, 4.5rem); font-weight: 600; letter-spacing: -.045em; line-height: 1; margin: 0; }
+.public-events-heading > p:last-child { color: rgba(255,255,255,.7); font-size: 16px; line-height: 1.7; margin: 22px 0 0; max-width: 520px; }
+.public-events-empty { align-items: center; border: 1px dashed rgba(255,255,255,.28); border-radius: 18px; display: flex; flex-direction: column; margin: 54px auto 0; max-width: 760px; padding: 48px 28px; text-align: center; }
+.public-events-empty-icon { align-items: center; border: 1px solid rgba(255,213,0,.65); border-radius: 999px; color: #ffd500; display: flex; height: 48px; justify-content: center; width: 48px; }
+.public-events-empty h3 { font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 600; line-height: 1.1; margin: 20px 0 0; }
+.public-events-empty p { color: rgba(255,255,255,.65); font-size: 14px; line-height: 1.7; margin: 15px 0 0; max-width: 540px; }
+.public-events-pending { align-items: center; color: rgba(255,255,255,.48); display: inline-flex; font-size: 11px; gap: 7px; letter-spacing: .06em; margin-top: 22px; }
+.public-events-grid { display: grid; gap: 18px; grid-template-columns: repeat(3, 1fr); margin-top: 48px; }
+.public-event-card { border: 1px solid rgba(255,255,255,.16); border-radius: 16px; padding: 22px; }
+.public-event-card svg { color: #ffd500; }
+.public-event-card h3 { font-family: 'Playfair Display', serif; font-size: 22px; margin: 18px 0 0; }
+
+@media (max-width: 640px) {
+  .public-events-section { padding: 76px 20px 88px; }
+  .public-events-empty { margin-top: 38px; padding: 36px 20px; }
+}
+
 /* ---------- Private member events ---------- */
 
 .events-section { background: #f7f7f2; color: #083f2b; padding: 82px 20px 96px; scroll-margin-top: 96px; }
