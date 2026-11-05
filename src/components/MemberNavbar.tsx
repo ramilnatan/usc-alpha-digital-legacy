@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { scrollToEvents } from '@/lib/scrollToEvents';
+import { scrollToAlumni } from '@/lib/scrollToAlumni';
 import { scrollToGallery } from '@/lib/scrollToGallery';
+import { scrollToResidence } from '@/lib/scrollToResidence';
 import { scrollToLegacySection } from '@/lib/scrollToLegacy';
 import { scrollToMemberDirectory } from '@/lib/scrollToMemberDirectory';
 import { scrollToPrivateGrandSkeptron } from '@/lib/scrollToPrivateGrandSkeptron';
@@ -11,13 +13,6 @@ interface MemberNavbarProps {
   isAuthorizedAdmin: boolean;
   onOpenAdminDashboard?: () => void;
 }
-
-const communityItems = [
-  'Member Directory',
-  'USC Alpha Residence',
-  'USC Alpha Alumni',
-  'Announcements',
-] as const;
 
 function CommunityDirectoryLink({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate: () => void }) {
   return (
@@ -128,19 +123,38 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
                     scrollToMemberDirectory();
                   }}
                 />
-                {communityItems.filter((item) => item !== 'Member Directory').map((item) => (
-                  <button
-                    type="button"
-                    key={item}
-                    role="menuitem"
-                    className="member-nav-link-disabled block w-full rounded-[9px] px-[11px] py-[10px] text-left text-[13px]"
-                    aria-disabled="true"
-                    title="Coming soon"
-                  >
-                    {item}
-                    <span className="sr-only"> (coming soon)</span>
-                  </button>
-                ))}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="member-nav-link block w-full rounded-[9px] px-[11px] py-[10px] text-left text-[13px]"
+                  onClick={() => {
+                    setIsCommunityOpen(false);
+                    scrollToResidence();
+                  }}
+                >
+                  USC Alpha Residence
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="member-nav-link block w-full rounded-[9px] px-[11px] py-[10px] text-left text-[13px]"
+                  onClick={() => {
+                    setIsCommunityOpen(false);
+                    scrollToAlumni();
+                  }}
+                >
+                  USC Alpha Alumni
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="member-nav-link-disabled block w-full rounded-[9px] px-[11px] py-[10px] text-left text-[13px]"
+                  aria-disabled="true"
+                  title="Coming soon"
+                >
+                  Announcements
+                  <span className="sr-only"> (coming soon)</span>
+                </button>
               </div>
             )}
           </div>
@@ -227,18 +241,37 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
                 scrollToMemberDirectory();
               }}
             />
-            {communityItems.filter((item) => item !== 'Member Directory').map((item) => (
-              <button
-                type="button"
-                key={item}
-                className="mobile-nav-link w-full text-left"
-                aria-disabled="true"
-                title="Coming soon"
-              >
-                {item}
-                <span className="sr-only"> (coming soon)</span>
-              </button>
-            ))}
+            <button
+              type="button"
+              className="mobile-nav-link w-full text-left"
+              onClick={() => {
+                setIsMenuOpen(false);
+                setIsCommunityOpen(false);
+                scrollToResidence();
+              }}
+            >
+              USC Alpha Residence
+            </button>
+            <button
+              type="button"
+              className="mobile-nav-link w-full text-left"
+              onClick={() => {
+                setIsMenuOpen(false);
+                setIsCommunityOpen(false);
+                scrollToAlumni();
+              }}
+            >
+              USC Alpha Alumni
+            </button>
+            <button
+              type="button"
+              className="mobile-nav-link w-full text-left"
+              aria-disabled="true"
+              title="Coming soon"
+            >
+              Announcements
+              <span className="sr-only"> (coming soon)</span>
+            </button>
           </div>
         )}
         <PlaceholderLink label="Digital Yearbook" mobile />

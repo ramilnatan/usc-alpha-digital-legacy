@@ -538,6 +538,72 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   .public-events-empty { margin-top: 38px; padding: 36px 20px; }
 }
 
+/* ---------- Private organizational archives ---------- */
+
+.organization-section { color: #083f2b; padding: 86px 20px 96px; scroll-margin-top: 96px; }
+.organization-inner { margin: 0 auto; max-width: 1280px; }
+.residence-section { background: #f7f7f2; }
+.alumni-section { background: #fff; border-top: 1px solid rgba(8,63,43,.1); }
+.organization-heading { max-width: 700px; }
+.organization-kicker, .organization-section-label { color: #967600; font-size: 11px; font-weight: 700; letter-spacing: .19em; margin: 0 0 14px; text-transform: uppercase; }
+.organization-heading h2 { color: #083f2b; font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 5vw, 4.5rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.04; margin: 0; }
+.organization-heading > p:last-child { color: rgba(8,63,43,.67); font-size: 16px; line-height: 1.7; margin: 20px 0 0; max-width: 590px; }
+.organization-intro-row { align-items: flex-end; border-top: 1px solid rgba(8,63,43,.14); display: flex; gap: 24px; justify-content: space-between; margin-top: 58px; padding-top: 28px; }
+.organization-intro-row .organization-section-label { margin-bottom: 9px; }
+.organization-subheading { color: #083f2b; font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 3.2vw, 2.7rem); font-weight: 600; letter-spacing: -.035em; line-height: 1.1; margin: 0; }
+.organization-link { align-items: center; background: none; border: 1px solid rgba(8,63,43,.28); border-radius: 999px; color: #083f2b; cursor: pointer; display: inline-flex; flex: 0 0 auto; font-size: 12px; font-weight: 600; gap: 8px; padding: 10px 15px; transition: background 180ms ease, border-color 180ms ease, transform 180ms ease; }
+.organization-link:hover, .organization-link:focus-visible { background: rgba(8,63,43,.06); border-color: #083f2b; outline: none; transform: translateY(-1px); }
+.organization-year-list { display: flex; flex-direction: column; gap: 34px; margin-top: 36px; }
+.organization-year-group { display: grid; gap: 25px; grid-template-columns: 118px minmax(0, 1fr); }
+.organization-year-marker { border-right: 1px solid rgba(8,63,43,.18); padding: 4px 25px 0 0; text-align: right; }
+.organization-year-marker span { color: #083f2b; font-family: 'Playfair Display', serif; font-size: 25px; font-weight: 600; }
+.organization-record-grid { display: grid; gap: 13px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.organization-record-card { align-items: flex-start; background: #fff; border: 1px solid rgba(8,63,43,.1); border-left: 3px solid #ffd500; border-radius: 13px; box-shadow: 0 9px 22px rgba(8,63,43,.05); display: flex; gap: 13px; padding: 17px; }
+.alumni-section .organization-record-card { border-left-color: #ed1c24; }
+.organization-record-icon { align-items: center; background: rgba(8,63,43,.06); border-radius: 9px; color: #967600; display: flex; flex: 0 0 auto; height: 34px; justify-content: center; width: 34px; }
+.organization-record-position { color: #967600; font-size: 10px; font-weight: 700; letter-spacing: .14em; margin: 0 0 7px; text-transform: uppercase; }
+.organization-record-card h4 { color: #083f2b; font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 600; line-height: 1.15; margin: 0; }
+.organization-record-meta { color: rgba(8,63,43,.55); font-size: 11px; line-height: 1.5; margin: 8px 0 0; }
+.organization-empty { align-items: center; border: 1px dashed rgba(8,63,43,.24); border-radius: 17px; color: #967600; display: flex; flex-direction: column; margin-top: 35px; padding: 46px 24px; text-align: center; }
+.organization-empty h3, .organization-empty h4 { color: #083f2b; font-family: 'Playfair Display', serif; font-size: 25px; font-weight: 600; line-height: 1.15; margin: 18px 0 0; }
+.organization-empty p { color: rgba(8,63,43,.62); font-size: 13px; line-height: 1.7; margin: 11px 0 0; max-width: 550px; }
+.organization-note { align-items: center; color: rgba(8,63,43,.5); display: flex; font-size: 11px; gap: 8px; line-height: 1.55; margin-top: 28px; }
+.organization-note svg { color: #967600; flex: 0 0 auto; }
+.trustees-section { background: #083f2b; border-radius: 20px; color: #fff; margin-top: 78px; overflow: hidden; padding: 38px; }
+.trustees-heading { align-items: flex-start; display: flex; gap: 24px; justify-content: space-between; }
+.trustees-heading .organization-section-label { color: #ffd500; }
+.trustees-heading .organization-subheading { color: #fff; }
+.trustees-heading > div:first-child > p:last-child { color: rgba(255,255,255,.68); font-size: 14px; line-height: 1.6; margin: 12px 0 0; }
+.trustees-heading-mark { align-items: center; border: 1px solid rgba(255,213,0,.6); border-radius: 999px; color: #ffd500; display: flex; flex: 0 0 auto; height: 52px; justify-content: center; width: 52px; }
+.trustees-feature-grid { display: grid; gap: 16px; grid-template-columns: minmax(220px, .85fr) minmax(0, 1.15fr); margin-top: 34px; }
+.trustee-chairman-card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,213,0,.45); border-radius: 15px; padding: 25px; }
+.trustee-chairman-card > svg { color: #ffd500; }
+.trustee-chairman-card p { color: #ffd500; font-size: 10px; font-weight: 700; letter-spacing: .16em; margin: 20px 0 8px; text-transform: uppercase; }
+.trustee-chairman-card h4 { color: #fff; font-family: 'Playfair Display', serif; font-size: 27px; font-weight: 600; line-height: 1.1; margin: 0; }
+.trustee-chairman-card span { color: rgba(255,255,255,.58); display: block; font-size: 11px; margin-top: 12px; }
+.trustee-members-card { border: 1px solid rgba(255,255,255,.16); border-radius: 15px; padding: 20px 23px; }
+.trustee-members-title { align-items: center; color: #ffd500; display: flex; font-size: 11px; font-weight: 700; gap: 8px; letter-spacing: .15em; text-transform: uppercase; }
+.trustee-member-row { align-items: center; border-top: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.85); display: flex; font-size: 14px; justify-content: space-between; margin-top: 14px; padding-top: 14px; }
+.trustee-member-row small { color: rgba(255,255,255,.5); font-size: 11px; }
+.trustees-archive { align-items: center; border-top: 1px solid rgba(255,255,255,.14); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; padding-top: 20px; }
+.trustees-archive .organization-section-label { flex-basis: 100%; color: rgba(255,255,255,.5); margin-bottom: 3px; }
+.trustees-archive > span { border: 1px solid rgba(255,213,0,.45); border-radius: 999px; color: #ffd500; font-size: 11px; padding: 6px 11px; }
+.trustees-empty { border-color: rgba(255,255,255,.23); margin-top: 30px; }
+.trustees-empty h4 { color: #fff; }
+.trustees-empty p { color: rgba(255,255,255,.64); }
+
+@media (max-width: 760px) {
+  .organization-section { padding: 64px 20px 76px; }
+  .organization-intro-row { align-items: flex-start; flex-direction: column; margin-top: 44px; }
+  .organization-year-group { gap: 14px; grid-template-columns: 72px minmax(0, 1fr); }
+  .organization-year-marker { padding-right: 14px; }
+  .organization-year-marker span { font-size: 20px; }
+  .organization-record-grid { grid-template-columns: 1fr; }
+  .organization-note { align-items: flex-start; }
+  .trustees-section { border-radius: 16px; margin-top: 56px; padding: 25px 18px; }
+  .trustees-feature-grid { grid-template-columns: 1fr; }
+}
+
 /* ---------- Private member gallery ---------- */
 
 .member-gallery-section { background: #f7f7f2; color: #083f2b; padding: 84px 20px 96px; scroll-margin-top: 96px; }
