@@ -19,7 +19,7 @@ const pioneers = [
   },
   {
     number: 3,
-    name: 'Brod. Dondon Oberes',
+    name: 'Brod. Don Oberes',
     portrait: null,
     alt: 'Portrait of Brod. Dondon Oberes, Pioneer 3 of USC Alpha',
   },
