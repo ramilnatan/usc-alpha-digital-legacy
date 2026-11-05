@@ -142,7 +142,7 @@ export const pioneerProfiles: ProfileContent[] = [
   {
     id: 'pioneer-03',
     roleLabel: 'Pioneer 03',
-    displayName: 'Brod. Dondon Oberes',
+    displayName: 'Brod. Don Oberes',
     displayNameIsPlaceholder: false,
     foundingDetail: null,
     portraitPath: null,
