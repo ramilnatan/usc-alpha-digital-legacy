@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
 import { scrollToEvents } from '@/lib/scrollToEvents';
+import { scrollToGallery } from '@/lib/scrollToGallery';
 import { scrollToLegacySection } from '@/lib/scrollToLegacy';
 import { scrollToMemberDirectory } from '@/lib/scrollToMemberDirectory';
 import { scrollToPrivateGrandSkeptron } from '@/lib/scrollToPrivateGrandSkeptron';
@@ -109,7 +110,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
             Grand Skeptron
           </button>
           <button type="button" className="member-nav-link" onClick={scrollToEvents}>Events</button>
-          <PlaceholderLink label="Gallery" />
+          <button type="button" className="member-nav-link" onClick={scrollToGallery}>Gallery</button>
           <div className="relative" ref={communityRef}>
             <button
               type="button"
@@ -199,7 +200,16 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
         >
           Events
         </button>
-        <PlaceholderLink label="Gallery" mobile />
+        <button
+          type="button"
+          className="mobile-nav-link"
+          onClick={() => {
+            setIsMenuOpen(false);
+            scrollToGallery();
+          }}
+        >
+          Gallery
+        </button>
         <button
           type="button"
           className="mobile-nav-link flex w-full items-center justify-between"

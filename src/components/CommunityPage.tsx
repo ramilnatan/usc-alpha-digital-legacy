@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import MemberNavbar from '@/components/MemberNavbar';
 import MemberHeroSection from '@/components/MemberHeroSection';
+import MemberGallerySection from '@/components/MemberGallerySection';
 import FounderPioneersSection from '@/components/FounderPioneersSection';
 import PrivateGrandSkeptronSection from '@/components/PrivateGrandSkeptronSection';
 import EventsSection from '@/components/EventsSection';
@@ -66,6 +67,8 @@ function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin }: C
       <PrivateGrandSkeptronSection />
 
       <EventsSection />
+
+      <MemberGallerySection />
 
       <MemberDirectorySection />
 
