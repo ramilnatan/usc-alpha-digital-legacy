@@ -725,9 +725,25 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .yearbook-spread-overlay { opacity: 0; transition: opacity 220ms ease; }
 .yearbook-spread-overlay-open { opacity: 1; }
 .yearbook-spread { perspective: 1800px; transform-style: preserve-3d; }
-.yearbook-spread-left { transform-origin: left center; transform: perspective(1800px) rotateY(82deg); opacity: 0; transition: transform 560ms cubic-bezier(.22, .61, .36, 1) 80ms, opacity 320ms ease 80ms; }
-.yearbook-spread-right { transform-origin: right center; transform: perspective(1800px) rotateY(-82deg); opacity: 0; transition: transform 560ms cubic-bezier(.22, .61, .36, 1) 140ms, opacity 320ms ease 140ms; }
-.yearbook-page-turned { transform: perspective(1800px) rotateY(0deg) !important; opacity: 1 !important; }
+.yearbook-spread-left {
+  transform-origin: right center;
+  transform: rotateY(82deg);
+  opacity: 0;
+  transition: transform 560ms cubic-bezier(.22, .61, .36, 1) 80ms,
+              opacity 320ms ease 80ms;
+}
+.yearbook-spread-right {
+  transform-origin: left center;
+  transform: rotateY(-82deg);
+  opacity: 0;
+  transition: transform 560ms cubic-bezier(.22, .61, .36, 1) 140ms,
+              opacity 320ms ease 140ms;
+}
+
+.yearbook-page-turned {
+  transform: rotateY(0deg) !important;
+  opacity: 1 !important;
+}
 
 @media (max-width: 1024px) {
   .yearbook-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
