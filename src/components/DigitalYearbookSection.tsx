@@ -192,10 +192,16 @@ function YearbookSpread({ member, onClose, closeButtonRef }: YearbookSpreadProps
   const hasAuthoredMessage = Boolean(
     member.biography?.trim() || member.personal_reflections?.trim() || member.message_to_future_generations?.trim(),
   );
+  const [isAnimating, setIsAnimating] = useState(false);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setIsAnimating(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   return (
     <div
-      className="yearbook-spread-overlay"
+      className={`yearbook-spread-overlay ${isAnimating ? 'yearbook-spread-overlay-open' : ''}`}
       role="presentation"
       onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
     >
@@ -210,7 +216,7 @@ function YearbookSpread({ member, onClose, closeButtonRef }: YearbookSpreadProps
           <X size={19} />
         </button>
 
-        <div className="yearbook-spread-page yearbook-spread-left">
+        <div className={`yearbook-spread-page yearbook-spread-left ${isAnimating ? 'yearbook-page-turned' : ''}`}>
           <div className="yearbook-spread-portrait">
             {member.photo?.storage_path ? (
               <img src={member.photo.storage_path} alt={member.photo.alt_text ?? `Portrait of ${fullName}`} />
@@ -233,7 +239,7 @@ function YearbookSpread({ member, onClose, closeButtonRef }: YearbookSpreadProps
           </dl>
         </div>
 
-        <div className="yearbook-spread-page yearbook-spread-right">
+        <div className={`yearbook-spread-page yearbook-spread-right ${isAnimating ? 'yearbook-page-turned' : ''}`}>
           <p className="yearbook-spread-section-label">In My Own Words</p>
           <h4>Reflections and Legacy</h4>
           {hasAuthoredMessage ? (
