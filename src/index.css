@@ -653,6 +653,94 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   .member-gallery-dialog-copy h3 { font-size: 24px; }
 }
 
+/* ---------- Digital yearbook ---------- */
+
+.yearbook-section { background: #083f2b; color: #fff; padding: 84px 20px 96px; scroll-margin-top: 96px; }
+.yearbook-inner { margin: 0 auto; max-width: 1280px; }
+.yearbook-heading { max-width: 720px; }
+.yearbook-kicker { color: #ffd500; font-size: 11px; font-weight: 700; letter-spacing: .2em; margin: 0 0 14px; text-transform: uppercase; }
+.yearbook-heading h2 { color: #fff; font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 5vw, 4.5rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.04; margin: 0; }
+.yearbook-heading > p:last-child { color: rgba(255,255,255,.7); font-size: 16px; line-height: 1.7; margin: 20px 0 0; max-width: 540px; }
+.yearbook-toolbar { align-items: flex-end; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 48px; }
+.yearbook-search-shell { position: relative; flex: 1 1 280px; }
+.yearbook-search-icon { color: rgba(255,255,255,.4); left: 13px; pointer-events: none; position: absolute; top: 50%; transform: translateY(-50%); }
+.yearbook-search-input { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); border-radius: 11px; color: #fff; font-size: 14px; padding: 11px 13px 11px 38px; width: 100%; transition: border-color 180ms ease; }
+.yearbook-search-input::placeholder { color: rgba(255,255,255,.4); }
+.yearbook-search-input:focus { border-color: #ffd500; outline: none; }
+.yearbook-filter-group { display: flex; flex-direction: column; }
+.yearbook-filter-label { color: rgba(255,255,255,.55); font-size: 10px; font-weight: 600; letter-spacing: .12em; margin: 0 0 7px; text-transform: uppercase; }
+.yearbook-filter-select { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); border-radius: 11px; color: #fff; font-size: 14px; min-width: 140px; padding: 11px 13px; transition: border-color 180ms ease; }
+.yearbook-filter-select:focus { border-color: #ffd500; outline: none; }
+.yearbook-filter-select:disabled { opacity: .5; }
+.yearbook-filter-select option { background: #083f2b; color: #fff; }
+.yearbook-grid { display: grid; gap: 22px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 40px; }
+.yearbook-card { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; cursor: pointer; overflow: hidden; padding: 0; text-align: left; transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+.yearbook-card:hover, .yearbook-card:focus-visible { border-color: #ffd500; box-shadow: 0 18px 38px rgba(0,0,0,.22); outline: none; transform: translateY(-4px); }
+.yearbook-card-portrait { aspect-ratio: 3 / 4; background: rgba(255,255,255,.04); overflow: hidden; }
+.yearbook-card-portrait img { display: block; height: 100%; object-fit: cover; transition: transform 500ms ease; width: 100%; }
+.yearbook-card:hover .yearbook-card-portrait img, .yearbook-card:focus-visible .yearbook-card-portrait img { transform: scale(1.04); }
+.yearbook-card-portrait-empty { align-items: center; color: rgba(255,255,255,.25); display: flex; height: 100%; justify-content: center; width: 100%; }
+.yearbook-card-copy { padding: 16px 17px 18px; }
+.yearbook-card-copy h3 { color: #fff; font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; line-height: 1.15; margin: 0; }
+.yearbook-card-copy p { align-items: center; color: rgba(255,255,255,.6); display: flex; font-size: 12px; gap: 6px; margin: 8px 0 0; }
+.yearbook-card-copy p svg { color: #ffd500; flex: 0 0 auto; }
+.yearbook-card-copy span { color: #ffd500; display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .12em; margin-top: 10px; text-transform: uppercase; }
+.yearbook-empty { align-items: center; border: 1px dashed rgba(255,255,255,.2); border-radius: 20px; display: flex; flex-direction: column; margin: 50px auto 0; max-width: 760px; padding: 56px 28px; text-align: center; }
+.yearbook-empty-icon { align-items: center; border: 1px solid rgba(255,213,0,.3); border-radius: 999px; color: #ffd500; display: flex; height: 58px; justify-content: center; width: 58px; }
+.yearbook-empty h3 { color: #fff; font-family: 'Playfair Display', serif; font-size: clamp(1.9rem, 3.2vw, 2.7rem); font-weight: 600; letter-spacing: -.03em; line-height: 1.1; margin: 22px 0 0; }
+.yearbook-empty p { color: rgba(255,255,255,.62); font-size: 14px; line-height: 1.7; margin: 15px 0 0; max-width: 580px; }
+.yearbook-empty span { color: #ffd500; font-size: 11px; font-weight: 600; letter-spacing: .1em; margin-top: 22px; text-transform: uppercase; }
+.yearbook-filter-empty { align-items: center; border: 1px dashed rgba(255,255,255,.2); border-radius: 16px; color: rgba(255,255,255,.5); display: flex; flex-direction: column; margin-top: 40px; padding: 40px 24px; text-align: center; }
+.yearbook-filter-empty h3 { color: #fff; font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 600; margin: 16px 0 0; }
+.yearbook-filter-empty p { color: rgba(255,255,255,.55); font-size: 13px; line-height: 1.6; margin: 10px 0 0; max-width: 460px; }
+.yearbook-filter-reset { background: transparent; border: 1px solid rgba(255,213,0,.5); border-radius: 999px; color: #ffd500; cursor: pointer; font-size: 12px; font-weight: 600; margin-top: 18px; padding: 9px 18px; transition: background 180ms ease; }
+.yearbook-filter-reset:hover, .yearbook-filter-reset:focus-visible { background: rgba(255,213,0,.1); outline: none; }
+.yearbook-spread-overlay { align-items: center; background: rgba(2,18,11,.88); backdrop-filter: blur(6px); display: flex; inset: 0; justify-content: center; padding: 20px; position: fixed; z-index: 70; }
+.yearbook-spread { background: #f7f7f2; border-radius: 20px; box-shadow: 0 30px 90px rgba(0,0,0,.5); display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 1.3fr); max-height: 92vh; max-width: 1040px; overflow-y: auto; position: relative; width: 100%; }
+.yearbook-spread-close { align-items: center; background: rgba(8,63,43,.85); border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: #fff; cursor: pointer; display: flex; justify-content: center; padding: 8px; position: absolute; right: 18px; top: 18px; transition: background 180ms ease, border-color 180ms ease; z-index: 2; }
+.yearbook-spread-close:hover, .yearbook-spread-close:focus-visible { background: #ed1c24; border-color: #ed1c24; outline: none; }
+.yearbook-spread-page { padding: 36px 34px 34px; }
+.yearbook-spread-left { background: #083f2b; border-radius: 20px 0 0 20px; color: #fff; display: flex; flex-direction: column; }
+.yearbook-spread-portrait { aspect-ratio: 2 / 3; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; margin-bottom: 22px; overflow: hidden; }
+.yearbook-spread-portrait img { display: block; height: 100%; object-fit: cover; width: 100%; }
+.yearbook-spread-portrait-empty { align-items: center; color: rgba(255,255,255,.3); display: flex; flex-direction: column; gap: 10px; height: 100%; justify-content: center; }
+.yearbook-spread-portrait-empty small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.yearbook-spread-kicker { color: #ffd500; font-size: 11px; font-weight: 700; letter-spacing: .16em; margin: 0; text-transform: uppercase; }
+.yearbook-spread-left h3 { color: #fff; font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 600; line-height: 1.1; margin: 10px 0 0; }
+.yearbook-spread-details { display: flex; flex-direction: column; gap: 14px; margin: 22px 0 0; }
+.yearbook-spread-details dt { color: rgba(255,255,255,.5); font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.yearbook-spread-details dd { color: #fff; font-size: 14px; line-height: 1.5; margin: 5px 0 0; }
+.yearbook-spread-right { color: #083f2b; display: flex; flex-direction: column; }
+.yearbook-spread-section-label { color: #967600; font-size: 11px; font-weight: 700; letter-spacing: .16em; margin: 0; text-transform: uppercase; }
+.yearbook-spread-right h4 { color: #083f2b; font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 600; line-height: 1.1; margin: 10px 0 0; }
+.yearbook-spread-message { margin-top: 24px; }
+.yearbook-spread-message section { border-top: 1px solid rgba(8,63,43,.12); margin-top: 22px; padding-top: 20px; }
+.yearbook-spread-message section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.yearbook-spread-message h5 { color: #967600; font-size: 11px; font-weight: 700; letter-spacing: .12em; margin: 0 0 10px; text-transform: uppercase; }
+.yearbook-spread-message p { color: rgba(8,63,43,.72); font-size: 14px; line-height: 1.75; margin: 0; }
+.yearbook-spread-message-placeholder { align-items: center; border: 1px dashed rgba(8,63,43,.18); border-radius: 14px; color: rgba(8,63,43,.5); display: flex; flex-direction: column; gap: 12px; margin-top: 24px; padding: 34px 24px; text-align: center; }
+.yearbook-spread-message-placeholder p { color: rgba(8,63,43,.6); font-size: 13px; line-height: 1.7; margin: 0; max-width: 460px; }
+.yearbook-spread-message-placeholder span { color: #967600; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+
+@media (max-width: 1024px) {
+  .yearbook-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .yearbook-section { padding: 64px 20px 76px; }
+  .yearbook-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .yearbook-toolbar { margin-top: 36px; }
+  .yearbook-spread { grid-template-columns: 1fr; }
+  .yearbook-spread-left { border-radius: 20px 20px 0 0; }
+  .yearbook-spread-page { padding: 28px 22px 26px; }
+  .yearbook-spread-left h3 { font-size: 26px; }
+  .yearbook-spread-right h4 { font-size: 23px; }
+}
+
+@media (max-width: 480px) {
+  .yearbook-grid { grid-template-columns: 1fr; }
+}
+
 /* ---------- Private member events ---------- */
 
 .events-section { background: #f7f7f2; color: #083f2b; padding: 82px 20px 96px; scroll-margin-top: 96px; }

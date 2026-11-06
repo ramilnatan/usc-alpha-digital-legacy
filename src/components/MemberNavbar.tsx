@@ -7,6 +7,7 @@ import { scrollToResidence } from '@/lib/scrollToResidence';
 import { scrollToLegacySection } from '@/lib/scrollToLegacy';
 import { scrollToMemberDirectory } from '@/lib/scrollToMemberDirectory';
 import { scrollToPrivateGrandSkeptron } from '@/lib/scrollToPrivateGrandSkeptron';
+import { scrollToDigitalYearbook } from '@/lib/scrollToDigitalYearbook';
 
 interface MemberNavbarProps {
   onSignOut: () => Promise<void>;
@@ -158,7 +159,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
               </div>
             )}
           </div>
-          <PlaceholderLink label="Digital Yearbook" />
+          <button type="button" className="member-nav-link" onClick={scrollToDigitalYearbook}>Digital Yearbook</button>
           <PlaceholderLink label="Certificate" />
           <PlaceholderLink label="My Profile" />
           {isAuthorizedAdmin && onOpenAdminDashboard && (
@@ -274,7 +275,16 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
             </button>
           </div>
         )}
-        <PlaceholderLink label="Digital Yearbook" mobile />
+        <button
+          type="button"
+          className="mobile-nav-link"
+          onClick={() => {
+            setIsMenuOpen(false);
+            scrollToDigitalYearbook();
+          }}
+        >
+          Digital Yearbook
+        </button>
         <PlaceholderLink label="Certificate" mobile />
         <PlaceholderLink label="My Profile" mobile />
         <div className="member-mobile-actions">
