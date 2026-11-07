@@ -1030,12 +1030,47 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 }
 
 @media print {
-  @page { size: A4 landscape; margin: 0; }
-  html, body { background: #f8f3e7 !important; min-width: 0; }
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body {
+    background: #f8f3e7 !important;
+    min-width: 0;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
   body * { visibility: hidden !important; }
   .certificate-print-root, .certificate-print-root * { visibility: visible !important; }
-  .certificate-print-root { left: 0; position: absolute; top: 0; width: 100%; }
-  .certificate-document { box-shadow: none; height: 210mm; max-width: none; width: 297mm; }
+  .certificate-print-root {
+    left: 0;
+    position: absolute;
+    top: 0;
+    width: 100%;
+  }
+  .certificate-document {
+    -webkit-print-color-adjust: exact;
+    background: #f8f3e7 !important;
+    box-shadow: none;
+    box-sizing: border-box;
+    break-inside: avoid;
+    color: #083f2b !important;
+    height: 190mm;
+    margin: 0;
+    max-width: none;
+    page-break-inside: avoid;
+    width: 100%;
+    print-color-adjust: exact;
+  }
+  .certificate-border,
+  .certificate-rule,
+  .certificate-logo,
+  .certificate-order-name,
+  .certificate-chapter-name,
+  .certificate-member-name,
+  .certificate-member-statement,
+  .certificate-details dd,
+  .certificate-signature-area p {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   .certificate-preview-overlay { background: transparent; display: block; inset: auto; overflow: visible; padding: 0; position: static; }
   .certificate-preview-dialog { background: transparent; box-shadow: none; max-width: none; padding: 0; width: auto; }
   .certificate-preview-dialog-head { display: none; }
