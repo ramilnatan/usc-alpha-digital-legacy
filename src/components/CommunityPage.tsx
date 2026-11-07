@@ -10,6 +10,7 @@ import PrivateGrandSkeptronSection from '@/components/PrivateGrandSkeptronSectio
 import EventsSection from '@/components/EventsSection';
 import MemberDirectorySection from '@/components/MemberDirectorySection';
 import DigitalYearbookSection from '@/components/DigitalYearbookSection';
+import CertificateSection from '@/components/CertificateSection';
 
 interface CommunityPageProps {
   onSignOut: () => Promise<void>;
@@ -78,6 +79,8 @@ function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin }: C
       <MemberGallerySection />
 
       <DigitalYearbookSection />
+
+      <CertificateSection />
 
       <MemberDirectorySection />
 

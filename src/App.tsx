@@ -9,13 +9,14 @@ import PublicGallerySection from '@/components/PublicGallerySection';
 import GrandSkeptronSection from '@/components/GrandSkeptronSection';
 import OurLegacySection from '@/components/OurLegacySection';
 import PublicEventsSection from '@/components/PublicEventsSection';
+import CertificateVerificationPage from '@/components/CertificateVerificationPage';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 
-export type AppRoute = 'public' | 'login' | 'private';
+export type AppRoute = 'public' | 'login' | 'private' | 'certificate-verification';
 
 function getRouteFromHash(hash: string): AppRoute {
   const normalized = hash.replace(/^#/, '').split('?')[0].split('/')[0];
-  if (normalized === 'login' || normalized === 'private') return normalized;
+  if (normalized === 'login' || normalized === 'private' || normalized === 'certificate-verification') return normalized;
   return 'public';
 }
 
@@ -75,6 +76,10 @@ function App() {
 
   if (route === 'private') {
     return <AdminArea />;
+  }
+
+  if (route === 'certificate-verification') {
+    return <CertificateVerificationPage />;
   }
 
   if (route === 'login') {

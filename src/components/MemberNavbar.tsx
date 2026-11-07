@@ -8,6 +8,7 @@ import { scrollToLegacySection } from '@/lib/scrollToLegacy';
 import { scrollToMemberDirectory } from '@/lib/scrollToMemberDirectory';
 import { scrollToPrivateGrandSkeptron } from '@/lib/scrollToPrivateGrandSkeptron';
 import { scrollToDigitalYearbook } from '@/lib/scrollToDigitalYearbook';
+import { scrollToCertificate } from '@/lib/scrollToCertificate';
 
 interface MemberNavbarProps {
   onSignOut: () => Promise<void>;
@@ -160,7 +161,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
             )}
           </div>
           <button type="button" className="member-nav-link" onClick={scrollToDigitalYearbook}>Digital Yearbook</button>
-          <PlaceholderLink label="Certificate" />
+          <button type="button" className="member-nav-link" onClick={scrollToCertificate}>Certificate</button>
           <PlaceholderLink label="My Profile" />
           {isAuthorizedAdmin && onOpenAdminDashboard && (
             <button type="button" className="member-nav-admin" onClick={onOpenAdminDashboard}>
@@ -285,7 +286,16 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
         >
           Digital Yearbook
         </button>
-        <PlaceholderLink label="Certificate" mobile />
+        <button
+          type="button"
+          className="mobile-nav-link"
+          onClick={() => {
+            setIsMenuOpen(false);
+            scrollToCertificate();
+          }}
+        >
+          Certificate
+        </button>
         <PlaceholderLink label="My Profile" mobile />
         <div className="member-mobile-actions">
           {isAuthorizedAdmin && onOpenAdminDashboard && (
