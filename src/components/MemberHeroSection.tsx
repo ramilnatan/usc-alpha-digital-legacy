@@ -1,0 +1,36 @@
+import { ArrowRight, Users } from 'lucide-react';
+import { scrollToLegacySection } from '@/lib/scrollToLegacy';
+import { scrollToMemberDirectory } from '@/lib/scrollToMemberDirectory';
+
+function MemberHeroSection() {
+  return (
+    <section className="member-hero" aria-labelledby="member-hero-title">
+      <div className="member-hero-glow member-hero-glow-left" aria-hidden="true" />
+      <div className="member-hero-glow member-hero-glow-right" aria-hidden="true" />
+      <div className="member-hero-rule" aria-hidden="true" />
+
+      <div className="member-hero-copy">
+        <p className="member-hero-eyebrow">
+          <span className="member-hero-eyebrow-rule" aria-hidden="true" />
+          Private Member View
+        </p>
+        <h1 id="member-hero-title">Welcome to Our Brotherhood and Sisterhood</h1>
+        <p className="member-hero-subheading">Our History. Our Unity. Our Legacy.</p>
+        <p className="member-hero-statement">
+          A place for our members to connect, preserve our history, and carry the USC Alpha legacy
+          forward.
+        </p>
+        <div className="member-hero-actions">
+          <button type="button" className="member-hero-primary" onClick={scrollToLegacySection}>
+            Explore Our Legacy <ArrowRight size={16} strokeWidth={2} aria-hidden="true" />
+          </button>
+          <button type="button" className="member-hero-secondary" onClick={scrollToMemberDirectory}>
+            <Users size={16} strokeWidth={2} aria-hidden="true" /> Member Community
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default MemberHeroSection;
