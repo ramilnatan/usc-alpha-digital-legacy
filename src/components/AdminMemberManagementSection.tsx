@@ -1,34 +1,104 @@
-import { useMemo, useRef, useState } from 'react';
-import { PencilLine, Power, Search, UserPlus } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Loader2, PencilLine, RefreshCw, Search, UserPlus } from 'lucide-react';
 import MemberEncodingForm, {
   applyOutcomeToSession,
+  type AdminMemberEditRecord,
   type EncodingSession,
   type RegisteredSubmission,
-  type SubmissionOutcome,
 } from '@/components/MemberEncodingForm';
-import MemberDetailModal from '@/components/MemberDetailModal';
-import type { MemberRecord, MemberActiveStatus } from '@/data/memberRecords';
-import { formatMembershipLabel, getMockMemberTable, memberSortKey, originalChapterLabel } from '@/data/memberRecords';
+import { supabase } from '@/lib/supabase';
+
+type AdminMasterMemberRow = {
+  member_id: string;
+  first_name: string;
+  middle_name: string | null;
+  last_name: string;
+  suffix: string | null;
+  membership_year: number;
+  membership_month: number;
+  membership_type: 'SURVIVE' | 'WELCOME';
+  active: boolean;
+};
+
+const MEMBERSHIP_MONTH_LABELS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+] as const;
+
+function getFullMemberName(record: AdminMasterMemberRow): string {
+  return [
+    record.first_name,
+    record.middle_name,
+    record.last_name,
+    record.suffix,
+  ]
+    .filter((part): part is string => Boolean(part && part.trim().length > 0))
+    .join(' ');
+}
+
+function formatMembershipDate(record: AdminMasterMemberRow): string {
+  const monthLabel =
+    MEMBERSHIP_MONTH_LABELS[record.membership_month - 1]
+    ?? `Month ${record.membership_month}`;
+
+  return `${monthLabel} ${record.membership_year}`;
+}
 
 function AdminMemberManagementSection() {
-  const [records] = useState<MemberRecord[]>(getMockMemberTable);
+  const [records, setRecords] = useState<AdminMasterMemberRow[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [isEncodingFormOpen, setIsEncodingFormOpen] = useState(false);
-  // A submission whose fate is unknown keeps its session (draft + submission key) across close/reopen.
-  const [retainedSession, setRetainedSession] = useState<EncodingSession | null>(null);
-  // The in-flight create_master_member request, registered by the form at submit
-  // time with the exact submission key it was sent with. Its settled outcome
-  // survives the panel closing and unmounting.
+  const [editingMember, setEditingMember] = useState<AdminMemberEditRecord | null>(null);
+  const [loadingEditMemberId, setLoadingEditMemberId] = useState<string | null>(null);
+  const [editLoadError, setEditLoadError] = useState<string | null>(null);
+  const editLoadInFlightRef = useRef(false);
+  const [retainedSession, setRetainedSession] =
+    useState<EncodingSession | null>(null);
   const submissionRef = useRef<RegisteredSubmission | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
 
-  const handleRegisterSubmission = (request: RegisteredSubmission): void => {
+  const refreshMembers = useCallback(async (): Promise<void> => {
+    setIsLoading(true);
+    setLoadError(null);
+
+    try {
+      const { data, error } = await supabase.rpc(
+        'get_admin_master_member_list',
+      );
+
+      if (error) {
+        throw error;
+      }
+
+      setRecords((data ?? []) as AdminMasterMemberRow[]);
+    } catch (cause) {
+      console.error('Unable to load the Admin Master Member List:', cause);
+      setLoadError(
+        'The Master Member List could not be loaded. Please refresh and try again.',
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshMembers();
+  }, [refreshMembers]);
+
+  const handleRegisterSubmission = (
+    request: RegisteredSubmission,
+  ): void => {
     submissionRef.current = request;
+
     void request.outcome.then((outcome) => {
-      // The response arrived after panel closure (or before a reopen consumed
-      // it): fold it into the retained session so it is never dropped with the
-      // unmounted form. The request-identity guard applies it only when the
-      // retained session still holds this exact submission key and is still
-      // awaiting this request, so an older promise can never update a newer
-      // encoding session or overwrite a more recent result.
+      // A confirmed database creation refreshes the live list.
+      // This also refreshes when the returned Member ID needs reconciliation.
+      if (outcome.status === 'created') {
+        void refreshMembers();
+      }
+
+      // Preserve the existing close/reopen submission protection.
       setRetainedSession((current) =>
         current &&
         current.submission === 'submitting' &&
@@ -36,6 +106,8 @@ function AdminMemberManagementSection() {
           ? applyOutcomeToSession(current, outcome)
           : current,
       );
+    }).catch((cause: unknown) => {
+      console.error('Member encoding outcome handler failed:', cause);
     });
   };
 
@@ -43,38 +115,115 @@ function AdminMemberManagementSection() {
     submissionRef.current = null;
     setRetainedSession(null);
   };
-  const [detailRecordId, setDetailRecordId] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [pendingStatusChanges, setPendingStatusChanges] = useState<Record<string, MemberActiveStatus>>({});
 
+  const handleOpenEditMember = async (memberId: string): Promise<void> => {
+    if (editLoadInFlightRef.current || isEncodingFormOpen) {
+      return;
+    }
+
+    editLoadInFlightRef.current = true;
+    setLoadingEditMemberId(memberId);
+    setEditLoadError(null);
+    setEditingMember(null);
+
+    try {
+      const { data, error } = await supabase.rpc(
+        'get_admin_member_for_edit',
+        { p_member_id: memberId },
+      );
+
+      if (error) {
+        throw error;
+      }
+
+      if (
+        !Array.isArray(data) ||
+        data.length !== 1 ||
+        typeof data[0] !== 'object' ||
+        data[0] === null ||
+        Array.isArray(data[0])
+      ) {
+        throw new Error('The database did not return exactly one member record.');
+      }
+
+      const record = data[0] as AdminMemberEditRecord;
+
+      if (
+        record.member_id !== memberId ||
+        typeof record.first_name !== 'string' ||
+        typeof record.last_name !== 'string' ||
+        (record.membership_type !== 'SURVIVE' &&
+          record.membership_type !== 'WELCOME') ||
+        !Number.isInteger(record.membership_year) ||
+        !Number.isInteger(record.membership_month)
+      ) {
+        throw new Error('The returned member record is incomplete or does not match the selected Member ID.');
+      }
+
+      const nullableStringFields = [
+        'middle_name',
+        'suffix',
+        'date_of_birth',
+        'original_chapter',
+        'current_address_line1',
+        'current_address_line2',
+        'current_locality',
+        'current_city_municipality',
+        'current_province_state',
+        'current_postal_code',
+        'current_country',
+        'permanent_address_line1',
+        'permanent_address_line2',
+        'permanent_locality',
+        'permanent_city_municipality',
+        'permanent_province_state',
+        'permanent_postal_code',
+        'permanent_country',
+        'mobile_number',
+        'contact_email',
+        'primary_communication_channel',
+      ] as const;
+
+      if (!nullableStringFields.every(
+        (field) => record[field] === null || typeof record[field] === 'string',
+      )) {
+        throw new Error('The returned member record contains invalid optional fields.');
+      }
+      setEditingMember(record);
+      setIsEncodingFormOpen(true);
+    } catch (cause) {
+      console.error('Unable to retrieve the selected member for editing:', cause);
+      setEditLoadError(
+        'The selected member record could not be retrieved. No changes were made. Please try again.',
+      );
+    } finally {
+      editLoadInFlightRef.current = false;
+      setLoadingEditMemberId(null);
+    }
+  };
   const filteredRecords = useMemo(() => {
     const needle = searchTerm.trim().toLowerCase();
+
     const matches = needle.length === 0
       ? records
-      : records.filter((record) =>
-          [record.memberId, record.firstName, record.middleName ?? '', record.lastName]
+      : records.filter((record) => {
+          const searchableText = [
+            record.member_id,
+            getFullMemberName(record),
+          ]
             .join(' ')
-            .toLowerCase()
-            .includes(needle));
-    return [...matches].sort((a, b) => memberSortKey(a).localeCompare(memberSortKey(b)));
+            .toLowerCase();
+
+          return searchableText.includes(needle);
+        });
+
+    return [...matches].sort((a, b) => {
+      const nameA = `${a.last_name} ${a.first_name}`.toLowerCase();
+      const nameB = `${b.last_name} ${b.first_name}`.toLowerCase();
+
+      return nameA.localeCompare(nameB);
+    });
   }, [records, searchTerm]);
-
-  const requestedStatus = (record: MemberRecord): MemberActiveStatus =>
-    pendingStatusChanges[record.memberId] ?? record.activeStatus;
-
-  const requestStatusChange = (record: MemberRecord): void => {
-    const nextStatus: MemberActiveStatus =
-      requestedStatus(record) === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
-    setPendingStatusChanges((current) => ({ ...current, [record.memberId]: nextStatus }));
-  };
-
-  const detailRecord = useMemo(
-    () => records.find((record) => record.memberId === detailRecordId) ?? null,
-    [records, detailRecordId],
-  );
-
-  const openDetailFor = (record: MemberRecord): void => setDetailRecordId(record.memberId);
-  const closeDetail = (): void => setDetailRecordId(null);
 
   return (
     <div className="admin-member-management">
@@ -83,11 +232,17 @@ function AdminMemberManagementSection() {
           <p className="directory-kicker">Member Management</p>
           <h3 className="admin-management-title">Master Member List</h3>
         </div>
+
         <button
           type="button"
           className="directory-encode-btn"
           aria-expanded={isEncodingFormOpen}
-          onClick={() => setIsEncodingFormOpen((open) => !open)}
+          disabled={isEncodingFormOpen || loadingEditMemberId !== null}
+          onClick={() => {
+            setEditingMember(null);
+            setEditLoadError(null);
+            setIsEncodingFormOpen(true);
+          }}
         >
           <UserPlus size={15} strokeWidth={1.8} aria-hidden="true" />
           Encode New Member
@@ -95,8 +250,9 @@ function AdminMemberManagementSection() {
       </div>
 
       <p className="directory-note admin-management-note">
-        Admin-only view backed by sample data until secure integration is approved. Status changes here
-        are saved locally for this preview only — they do not affect database records or login access.
+        Authorized administrator view. This list displays approved basic
+        member information only. Private contact and address details are
+        excluded.
       </p>
 
       {isEncodingFormOpen && (
@@ -106,7 +262,16 @@ function AdminMemberManagementSection() {
           onReleaseSession={handleReleaseSession}
           onRegisterSubmission={handleRegisterSubmission}
           reattachableSubmission={submissionRef.current}
-          onClose={() => setIsEncodingFormOpen(false)}
+          mode={editingMember ? 'edit' : 'create'}
+          initialMember={editingMember}
+          onEditSaved={() => {
+            void refreshMembers();
+          }}
+          onClose={() => {
+            setIsEncodingFormOpen(false);
+            setEditingMember(null);
+            setEditLoadError(null);
+          }}
         />
       )}
 
@@ -116,8 +281,13 @@ function AdminMemberManagementSection() {
             Search the master list
             <span className="directory-label-hint"> &middot; Member ID or name</span>
           </label>
+
           <div className="directory-search-shell">
-            <Search size={15} className="directory-search-icon" aria-hidden="true" />
+            <Search
+              size={15}
+              className="directory-search-icon"
+              aria-hidden="true"
+            />
             <input
               id="admin-member-search"
               className="directory-input directory-input-search"
@@ -128,45 +298,83 @@ function AdminMemberManagementSection() {
             />
           </div>
         </div>
+
+        <button
+          type="button"
+          className="admin-action-btn"
+          onClick={() => void refreshMembers()}
+          disabled={isLoading}
+          aria-busy={isLoading}
+          title="Refresh the Master Member List"
+        >
+          <RefreshCw size={13} aria-hidden="true" />
+          Refresh
+        </button>
       </div>
+
+      {loadError && (
+        <p className="encoding-banner encoding-banner-error" role="alert">
+          {loadError}
+        </p>
+      )}
+
+      {editLoadError && (
+        <p className="encoding-banner encoding-banner-error" role="alert">
+          {editLoadError}
+        </p>
+      )}
 
       <div className="directory-table-wrap">
         <table className="directory-table">
           <caption className="sr-only">
-            Master member list for administrators. Includes active status and record actions.
+            Master Member List containing Member ID, member name, membership
+            type, membership date, active status and row actions.
           </caption>
+
           <thead>
             <tr>
               <th scope="col">Member ID</th>
               <th scope="col">Full Name</th>
               <th scope="col">Membership Type</th>
-              <th scope="col">Membership Year</th>
-              <th scope="col">Original Chapter</th>
+              <th scope="col">Membership Date</th>
               <th scope="col">Active Status</th>
               <th scope="col">Actions</th>
             </tr>
           </thead>
+
           <tbody>
-            {filteredRecords.map((record) => (
-              <tr key={record.memberId}>
-                <td className="admin-cell-mono">{record.memberId}</td>
-                <td>
-                  <button
-                    type="button"
-                    className="admin-name-link"
-                    onClick={() => openDetailFor(record)}
-                  >
-                    {[record.firstName, record.middleName, record.lastName, record.suffix]
-                      .filter((part): part is string => Boolean(part && part.trim().length > 0))
-                      .join(' ')}
-                  </button>
+            {isLoading && (
+              <tr>
+                <td colSpan={6}>
+                  <div className="directory-empty directory-empty-compact">
+                    <Loader2
+                      size={17}
+                      className="encoding-busy-icon"
+                      aria-hidden="true"
+                    />
+                    <p className="directory-empty-copy">
+                      Loading Master Member records...
+                    </p>
+                  </div>
                 </td>
-                <td>{record.membershipType}</td>
-                <td>{formatMembershipLabel(record)}</td>
-                <td>{originalChapterLabel(record)}</td>
+              </tr>
+            )}
+
+            {!isLoading && filteredRecords.map((record) => (
+              <tr key={record.member_id}>
+                <td className="admin-cell-mono">{record.member_id}</td>
+                <td>{getFullMemberName(record)}</td>
+                <td>{record.membership_type}</td>
+                <td>{formatMembershipDate(record)}</td>
                 <td>
-                  <span className={`admin-status-pill ${requestedStatus(record) === 'ACTIVE' ? 'admin-status-pill-active' : 'admin-status-pill-inactive'}`}>
-                    {requestedStatus(record)}
+                  <span
+                    className={`admin-status-pill ${
+                      record.active
+                        ? 'admin-status-pill-active'
+                        : 'admin-status-pill-inactive'
+                    }`}
+                  >
+                    {record.active ? 'ACTIVE' : 'INACTIVE'}
                   </span>
                 </td>
                 <td>
@@ -174,31 +382,35 @@ function AdminMemberManagementSection() {
                     <button
                       type="button"
                       className="admin-action-btn"
-                      title="View or edit this member record"
-                      onClick={() => openDetailFor(record)}
+                      onClick={() => void handleOpenEditMember(record.member_id)}
+                      disabled={loadingEditMemberId !== null || isEncodingFormOpen}
+                      aria-busy={loadingEditMemberId === record.member_id}
+                      title={`Edit ${getFullMemberName(record)}`}
                     >
-                      <PencilLine size={13} strokeWidth={1.8} aria-hidden="true" />
-                      View / Edit
-                    </button>
-                    <button
-                      type="button"
-                      className={`admin-action-btn ${requestedStatus(record) === 'ACTIVE' ? 'admin-action-btn-danger' : 'admin-action-btn-success'}`}
-                      title="Stage an Active Status change (preview only)"
-                      onClick={() => requestStatusChange(record)}
-                    >
-                      <Power size={13} strokeWidth={1.8} aria-hidden="true" />
-                      {requestedStatus(record) === 'ACTIVE' ? 'Deactivate' : 'Reactivate'}
+                      {loadingEditMemberId === record.member_id ? (
+                        <Loader2
+                          size={13}
+                          className="encoding-busy-icon"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <PencilLine size={13} strokeWidth={1.8} aria-hidden="true" />
+                      )}
+                      {loadingEditMemberId === record.member_id ? 'Loading...' : 'Edit'}
                     </button>
                   </div>
                 </td>
               </tr>
             ))}
-            {filteredRecords.length === 0 && (
+
+            {!isLoading && !loadError && filteredRecords.length === 0 && (
               <tr>
-                <td colSpan={7}>
+                <td colSpan={6}>
                   <div className="directory-empty directory-empty-compact">
                     <p className="directory-empty-copy">
-                      No members match “{searchTerm.trim()}”. Clear the search to see the full list.
+                      {searchTerm.trim()
+                        ? `No members match "${searchTerm.trim()}".`
+                        : 'No Master Member records found.'}
                     </p>
                   </div>
                 </td>
@@ -207,46 +419,7 @@ function AdminMemberManagementSection() {
           </tbody>
         </table>
       </div>
-
-      {detailRecord && (
-        <MemberProfileDialog
-          record={detailRecord}
-          onClose={closeDetail}
-        />
-      )}
     </div>
-  );
-}
-
-interface MemberProfileDialogProps {
-  record: MemberRecord;
-  onClose: () => void;
-}
-
-function MemberProfileDialog({ record, onClose }: MemberProfileDialogProps) {
-  return (
-    <MemberDetailModal
-      profile={{
-        memberId: record.memberId,
-        photoUrl: record.photoUrl,
-        firstName: record.firstName,
-        middleName: record.middleName,
-        lastName: record.lastName,
-        suffix: record.suffix,
-        dateOfBirth: record.dateOfBirth,
-        membershipType: record.membershipType,
-        membershipMonth: record.membershipMonth,
-        membershipYear: record.membershipYear,
-        originalChapter: record.originalChapter,
-        mobileNumber: record.mobileNumber,
-        contactEmail: record.contactEmail,
-        primaryCommunicationChannel: record.primaryCommunicationChannel,
-        currentAddress: record.currentAddress,
-        permanentAddress: record.permanentAddress,
-        isOwnProfile: true,
-      }}
-      onClose={onClose}
-    />
   );
 }
 
