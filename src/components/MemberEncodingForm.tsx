@@ -2,7 +2,38 @@ import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent,
 import { AlertTriangle, CheckCircle2, Loader2, ShieldX, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
-export type MembershipType = 'SURVIVE' | 'WELCOME';
+export const MEMBERSHIP_TYPES = [
+  'FOUNDER_ORGANIZER',
+  'PIONEER',
+  'SURVIVE',
+  'WELCOME',
+  'HONORARY',
+] as const;
+
+export type MembershipType = (typeof MEMBERSHIP_TYPES)[number];
+
+export const MEMBERSHIP_TYPE_LABELS: Record<MembershipType, string> = {
+  FOUNDER_ORGANIZER: 'Founder / Organizer',
+  PIONEER: 'Pioneer',
+  SURVIVE: 'SURVIVE',
+  WELCOME: 'WELCOME',
+  HONORARY: 'HONORARY',
+};
+
+export function isMembershipType(value: unknown): value is MembershipType {
+  return (
+    typeof value === 'string' &&
+    (MEMBERSHIP_TYPES as readonly string[]).includes(value)
+  );
+}
+
+export function requiresOriginalChapter(type: MembershipType): boolean {
+  return (
+    type === 'FOUNDER_ORGANIZER' ||
+    type === 'WELCOME' ||
+    type === 'HONORARY'
+  );
+}
 
 export type MemberDraft = {
   firstName: string;
@@ -290,8 +321,7 @@ function parseAdminMemberEditRecord(
   }
 
   if (
-    row.membership_type !== 'SURVIVE' &&
-    row.membership_type !== 'WELCOME'
+    !isMembershipType(row.membership_type)
   ) {
     return null;
   }
@@ -348,7 +378,7 @@ function normalizeEditDraftForComparison(draft: MemberDraft): MemberDraft {
   normalized.primaryCommunicationChannel =
     normalized.primaryCommunicationChannel.toUpperCase();
 
-  if (normalized.membershipType === 'SURVIVE') {
+  if (!requiresOriginalChapter(normalized.membershipType)) {
     normalized.originalChapter = '';
   }
 
@@ -407,22 +437,60 @@ function validateDraft(draft: MemberDraft): MemberDraftErrors {
     errors.lastName = 'Last name is required.';
   }
 
-  const year = Number(draft.membershipYear);
-  if (draft.membershipYear.trim().length === 0 || Number.isNaN(year)) {
-    errors.membershipYear = 'Membership year is required.';
-  } else if (year < 1990) {
-    errors.membershipYear = 'Membership year must be 1990 or later.';
+  const yearText = draft.membershipYear.trim();
+  const year = Number(yearText);
+  const monthText = draft.membershipMonth.trim();
+  const month = Number(monthText);
+
+  const hasValidYear =
+    yearText.length > 0 && Number.isInteger(year) && year >= 1;
+  const hasValidMonth =
+    monthText.length > 0 &&
+    Number.isInteger(month) &&
+    month >= 1 &&
+    month <= 12;
+
+  if (yearText.length === 0) {
+    errors.membershipYear = 'Survival year is required.';
+  } else if (!hasValidYear) {
+    errors.membershipYear = 'Enter a valid whole survival year of 1 or later.';
   }
 
-  const month = Number(draft.membershipMonth);
-  if (draft.membershipMonth.length === 0 || Number.isNaN(month) || month < 1 || month > 12) {
-    errors.membershipMonth = 'Membership month must be between 1 and 12.';
+  if (!hasValidMonth) {
+    errors.membershipMonth = 'Survival month must be a whole month between 1 and 12.';
   }
 
-  if (draft.membershipType === 'WELCOME' && draft.originalChapter.trim().length === 0) {
-    errors.originalChapter = 'Original chapter is required for WELCOME members.';
+  if (hasValidYear && hasValidMonth) {
+    const requiresUscAlphaStart =
+      draft.membershipType === 'PIONEER' ||
+      draft.membershipType === 'SURVIVE';
+
+    if (requiresUscAlphaStart && year < 1990) {
+      errors.membershipYear =
+        'PIONEER and SURVIVE survival dates must be September 1990 or later.';
+    } else if (requiresUscAlphaStart && year === 1990 && month < 9) {
+      errors.membershipMonth =
+        'PIONEER and SURVIVE survival dates must be September 1990 or later.';
+    }
+
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    const currentMonth = today.getMonth() + 1;
+
+    if (year > currentYear) {
+      errors.membershipYear = 'Survival date cannot be in the future.';
+    } else if (year === currentYear && month > currentMonth) {
+      errors.membershipMonth = 'Survival month cannot be in the future.';
+    }
   }
 
+  if (
+    requiresOriginalChapter(draft.membershipType) &&
+    draft.originalChapter.trim().length === 0
+  ) {
+    errors.originalChapter =
+      `Original chapter is required for ${MEMBERSHIP_TYPE_LABELS[draft.membershipType]} members.`;
+  }
   if (draft.dateOfBirth.length > 0) {
     const birthDate = new Date(draft.dateOfBirth);
     if (Number.isNaN(birthDate.getTime()) || birthDate > new Date()) {
@@ -462,7 +530,7 @@ function nullIfBlank(value: string): string | null {
 
 /** One confirmed master_members field to one create_master_member argument. */
 function toRpcArguments(draft: MemberDraft, submissionKey: string): Record<string, unknown> {
-  const chapter = draft.membershipType === 'WELCOME' ? nullIfBlank(draft.originalChapter) : null;
+  const chapter = requiresOriginalChapter(draft.membershipType) ? nullIfBlank(draft.originalChapter) : null;
   return {
     p_submission_key: submissionKey,
     p_first_name: nullIfBlank(draft.firstName),
@@ -499,7 +567,7 @@ function toUpdateRpcArguments(
   draft: MemberDraft,
   memberId: string,
 ): Record<string, unknown> {
-  const chapter = draft.membershipType === 'WELCOME'
+  const chapter = requiresOriginalChapter(draft.membershipType)
     ? nullIfBlank(draft.originalChapter)
     : null;
 
@@ -855,7 +923,7 @@ function MemberEncodingForm({
         return {
           ...current,
           membershipType,
-          originalChapter: membershipType === 'SURVIVE' ? '' : current.originalChapter,
+          originalChapter: requiresOriginalChapter(membershipType) ? current.originalChapter : '',
         };
       }
       return { ...current, [field]: value };
@@ -1451,11 +1519,11 @@ function MemberEncodingForm({
         <fieldset className="encoding-group">
           <legend className="encoding-group-title">Membership</legend>
           <div className="encoding-grid">
-            {renderSelectField('membershipType', 'Membership Type', ['SURVIVE', 'WELCOME'], { required: true })}
-            {renderTextField('membershipYear', 'Membership Year', { required: true, type: 'number' })}
+            {renderSelectField('membershipType', 'Member Classification', MEMBERSHIP_TYPES, { required: true, valueLabels: MEMBERSHIP_TYPE_LABELS })}
+            {renderTextField('membershipYear', 'Survival Year', { required: true, type: 'number' })}
             {renderSelectField(
               'membershipMonth',
-              'Membership Month',
+              'Survival Month',
               MONTH_OPTIONS.map((_, index) => String(index + 1)),
               {
                 required: true,
@@ -1466,13 +1534,13 @@ function MemberEncodingForm({
                 }, {}),
               },
             )}
-            {draft.membershipType === 'WELCOME'
+            {requiresOriginalChapter(draft.membershipType)
               ? renderTextField('originalChapter', 'Original Chapter', { required: true, maxLength: 120 })
               : (
                 <div className="directory-field">
                   <span className="directory-label">Original Chapter</span>
                   <input className="directory-input" type="text" value="" disabled aria-disabled="true" />
-                  <p className="directory-note">Not applicable &mdash; SURVIVE members have no original chapter.</p>
+                  <p className="directory-note">Not applicable for PIONEER and SURVIVE classifications.</p>
                 </div>
               )}
           </div>
