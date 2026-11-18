@@ -11,12 +11,33 @@ import OurLegacySection from '@/components/OurLegacySection';
 import PublicEventsSection from '@/components/PublicEventsSection';
 import CertificateVerificationPage from '@/components/CertificateVerificationPage';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
+import MemberAccessFlow from '@/components/MemberAccessFlow';
+import MemberPrivateView from '@/components/MemberPrivateView';
+import MemberPasswordRecoveryPage from '@/components/MemberPasswordRecoveryPage';
 
-export type AppRoute = 'public' | 'login' | 'private' | 'certificate-verification';
+export type AppRoute = 'public' | 'login' | 'member' | 'private' | 'certificate-verification' | 'password-recovery';
 
-function getRouteFromHash(hash: string): AppRoute {
-  const normalized = hash.replace(/^#/, '').split('?')[0].split('/')[0];
-  if (normalized === 'login' || normalized === 'private' || normalized === 'certificate-verification') return normalized;
+function getRouteFromLocation(): AppRoute {
+  const query = new URLSearchParams(window.location.search);
+
+  if (query.get('auth') === 'reset-password') {
+    return 'password-recovery';
+  }
+
+  const normalized = window.location.hash
+    .replace(/^#/, '')
+    .split('?')[0]
+    .split('/')[0];
+
+  if (
+    normalized === 'login' ||
+    normalized === 'member' ||
+    normalized === 'private' ||
+    normalized === 'certificate-verification'
+  ) {
+    return normalized;
+  }
+
   return 'public';
 }
 
@@ -66,13 +87,23 @@ function AdminArea() {
 }
 
 function App() {
-  const [route, setRoute] = useState<AppRoute>(() => getRouteFromHash(window.location.hash));
+  const [route, setRoute] = useState<AppRoute>(() => getRouteFromLocation());
 
   useEffect(() => {
-    const handleHashChange = () => setRoute(getRouteFromHash(window.location.hash));
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    const handleLocationChange = () => setRoute(getRouteFromLocation());
+
+    window.addEventListener('hashchange', handleLocationChange);
+    window.addEventListener('popstate', handleLocationChange);
+
+    return () => {
+      window.removeEventListener('hashchange', handleLocationChange);
+      window.removeEventListener('popstate', handleLocationChange);
+    };
   }, []);
+
+  if (route === 'password-recovery') {
+    return <MemberPasswordRecoveryPage />;
+  }
 
   if (route === 'private') {
     return <AdminArea />;
@@ -82,11 +113,16 @@ function App() {
     return <CertificateVerificationPage />;
   }
 
+  if (route === 'member') {
+    return <MemberPrivateView />;
+  }
+
   if (route === 'login') {
     return (
-      <main className="min-h-screen overflow-hidden bg-usc-green text-white">
-        <AdminArea />
-      </main>
+      <>
+        <PublicLandingPage onNavigateToLogin={() => { window.location.hash = 'login'; }} />
+        <MemberAccessFlow />
+      </>
     );
   }
 

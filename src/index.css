@@ -2121,3 +2121,428 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
     transition: none;
   }
 }
+
+/* ---------- USC Alpha Member Access ---------- */
+
+.member-access-overlay {
+  align-items: center;
+  backdrop-filter: blur(5px);
+  background: rgba(2,18,11,.82);
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 20px;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+
+.member-access-modal {
+  background: #fff;
+  border: 1px solid rgba(8,63,43,.14);
+  border-radius: 22px;
+  box-shadow: 0 30px 90px rgba(2,18,11,.48);
+  color: #083f2b;
+  margin: auto;
+  max-height: calc(100vh - 40px);
+  max-width: 520px;
+  overflow-y: auto;
+  padding: 38px 38px 26px;
+  position: relative;
+  width: 100%;
+}
+
+.member-access-close {
+  align-items: center;
+  background: transparent;
+  border: 1px solid rgba(8,63,43,.18);
+  border-radius: 999px;
+  color: rgba(8,63,43,.58);
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  padding: 7px;
+  position: absolute;
+  right: 17px;
+  top: 17px;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.member-access-close:hover:not(:disabled),
+.member-access-close:focus-visible {
+  background: rgba(237,28,36,.06);
+  border-color: #ed1c24;
+  color: #ed1c24;
+  outline: none;
+}
+
+.member-access-close:disabled {
+  cursor: default;
+  opacity: .45;
+}
+
+.member-access-heading {
+  padding: 3px 20px 0;
+  text-align: center;
+}
+
+.member-access-crest {
+  align-items: center;
+  background: rgba(8,63,43,.07);
+  border: 1px solid rgba(8,63,43,.16);
+  border-radius: 15px;
+  color: #083f2b;
+  display: inline-flex;
+  height: 50px;
+  justify-content: center;
+  width: 50px;
+}
+
+.member-access-kicker {
+  color: #967600;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  margin: 15px 0 7px;
+  text-transform: uppercase;
+}
+
+.member-access-heading h2 {
+  color: #083f2b;
+  font-family: 'Playfair Display', serif;
+  font-size: 29px;
+  font-weight: 600;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.member-access-subtitle {
+  color: rgba(8,63,43,.62);
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 10px auto 0;
+  max-width: 360px;
+}
+
+.member-access-tabs {
+  background: rgba(8,63,43,.06);
+  border: 1px solid rgba(8,63,43,.08);
+  border-radius: 13px;
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 25px 0 20px;
+  padding: 4px;
+}
+
+.member-access-tabs button {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: rgba(8,63,43,.62);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  min-height: 41px;
+  padding: 9px 8px;
+  transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+}
+
+.member-access-tabs button.active {
+  background: #fff;
+  border-color: rgba(8,63,43,.1);
+  box-shadow: 0 2px 8px rgba(2,18,11,.08);
+  color: #083f2b;
+}
+
+.member-access-tabs button:hover:not(:disabled),
+.member-access-tabs button:focus-visible {
+  color: #083f2b;
+  outline: none;
+}
+
+.member-access-tabs button:disabled {
+  cursor: default;
+  opacity: .55;
+}
+
+.member-access-modal form {
+  display: flex;
+  flex-direction: column;
+}
+
+.member-access-label {
+  color: rgba(8,63,43,.78);
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  margin: 14px 0 7px;
+  text-transform: uppercase;
+}
+
+.member-access-input {
+  background: #fff;
+  border: 1px solid rgba(8,63,43,.2);
+  border-radius: 11px;
+  color: #083f2b;
+  font-family: inherit;
+  font-size: 14px;
+  min-height: 46px;
+  padding: 12px 14px;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+  width: 100%;
+}
+
+.member-access-input::placeholder {
+  color: rgba(8,63,43,.35);
+}
+
+.member-access-input:focus {
+  border-color: #967600;
+  box-shadow: 0 0 0 3px rgba(255,213,0,.14);
+  outline: none;
+}
+
+.member-access-input:disabled {
+  background: rgba(8,63,43,.035);
+  cursor: not-allowed;
+  opacity: .65;
+}
+
+.member-access-code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.member-access-name-row {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.member-access-name-row > div {
+  min-width: 0;
+}
+
+.member-access-error {
+  align-items: flex-start;
+  background: rgba(237,28,36,.06);
+  border: 1px solid rgba(237,28,36,.24);
+  border-radius: 10px;
+  color: #b4232b;
+  display: flex;
+  font-size: 12px;
+  gap: 8px;
+  line-height: 1.5;
+  margin: 17px 0 0;
+  padding: 11px 12px;
+}
+
+.member-access-error svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.member-access-submit {
+  align-items: center;
+  background: #083f2b;
+  border: 1px solid #083f2b;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 9px;
+  justify-content: center;
+  letter-spacing: .06em;
+  margin-top: 22px;
+  min-height: 47px;
+  padding: 12px 20px;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+  width: 100%;
+}
+
+.member-access-submit:hover:not(:disabled),
+.member-access-submit:focus-visible {
+  background: #10563b;
+  border-color: #10563b;
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.member-access-submit:disabled {
+  cursor: default;
+  opacity: .65;
+}
+
+.member-access-spinner {
+  animation: member-access-spin 900ms linear infinite;
+}
+
+@keyframes member-access-spin {
+  to { transform: rotate(360deg); }
+}
+
+.member-access-switch {
+  color: rgba(8,63,43,.62);
+  font-size: 12px;
+  margin: 19px 0 0;
+  text-align: center;
+}
+
+.member-access-switch button {
+  background: none;
+  border: none;
+  color: #967600;
+  cursor: pointer;
+  font-size: inherit;
+  font-weight: 700;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.member-access-switch button:focus-visible {
+  color: #083f2b;
+  outline: 2px solid rgba(150,118,0,.45);
+  outline-offset: 3px;
+}
+
+.member-access-success {
+  padding: 12px 4px 5px;
+  text-align: center;
+}
+
+.member-access-success > svg {
+  color: #16834f;
+  margin-bottom: 12px;
+}
+
+.member-access-success h3 {
+  color: #083f2b;
+  font-family: 'Playfair Display', serif;
+  font-size: 23px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.member-access-success p {
+  color: rgba(8,63,43,.7);
+  font-size: 13px;
+  line-height: 1.75;
+  margin: 13px 0 0;
+}
+
+.member-access-footer {
+  border-top: 1px solid rgba(8,63,43,.1);
+  color: rgba(8,63,43,.42);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .16em;
+  margin: 27px 0 0;
+  padding-top: 17px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+@media (max-width: 520px) {
+  .member-access-modal {
+    border-radius: 18px;
+    padding: 34px 22px 23px;
+  }
+
+  .member-access-heading h2 {
+    font-size: 26px;
+  }
+
+  .member-access-name-row {
+    gap: 9px;
+  }
+}
+
+@media (max-width: 380px) {
+  .member-access-overlay {
+    padding: 10px;
+  }
+
+  .member-access-modal {
+    max-height: calc(100vh - 20px);
+    padding: 31px 17px 20px;
+  }
+
+  .member-access-name-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-access-modal *,
+  .member-access-modal *::before,
+  .member-access-modal *::after {
+    animation-duration: .01ms !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* ---------- USC Alpha Administrator Entrance ---------- */
+
+.member-access-admin-link {
+  align-items: center;
+  background: rgba(255,213,0,.07);
+  border: 1px solid rgba(150,118,0,.28);
+  border-radius: 999px;
+  color: #967600;
+  cursor: pointer;
+  display: flex;
+  font-size: 11px;
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  letter-spacing: .08em;
+  margin-top: 18px;
+  min-height: 40px;
+  padding: 10px 16px;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+  width: 100%;
+}
+
+.member-access-admin-link:hover:not(:disabled),
+.member-access-admin-link:focus-visible {
+  background: rgba(255,213,0,.16);
+  border-color: rgba(150,118,0,.58);
+  color: #083f2b;
+  outline: none;
+}
+
+.member-access-admin-link:disabled {
+  cursor: default;
+  opacity: .6;
+}
+
+.member-access-admin-error {
+  align-items: flex-start;
+  background: rgba(237,28,36,.06);
+  border: 1px solid rgba(237,28,36,.24);
+  border-radius: 10px;
+  color: #b4232b;
+  display: flex;
+  font-size: 12px;
+  gap: 8px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+}
+
+.member-access-admin-error svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}

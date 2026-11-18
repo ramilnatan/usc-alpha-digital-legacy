@@ -14,6 +14,7 @@ interface MemberNavbarProps {
   onSignOut: () => Promise<void>;
   isAuthorizedAdmin: boolean;
   onOpenAdminDashboard?: () => void;
+  homeHref?: string;
 }
 
 function CommunityDirectoryLink({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate: () => void }) {
@@ -42,7 +43,7 @@ function PlaceholderLink({ label, mobile = false }: { label: string; mobile?: bo
   );
 }
 
-function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: MemberNavbarProps) {
+function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard, homeHref = '#private' }: MemberNavbarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCommunityOpen, setIsCommunityOpen] = useState(false);
   const communityRef = useRef<HTMLDivElement | null>(null);
@@ -78,7 +79,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
   return (
     <div className="member-nav-shell">
       <nav className="nav-glass mx-auto flex max-w-[1600px] items-center justify-between rounded-[22px] px-4 py-3 sm:px-5 lg:px-7" aria-label="Private member navigation">
-        <a href="#private" className="brand-group shrink-0" aria-label="USC Alpha private member home">
+        <a href={homeHref} className="brand-group shrink-0" aria-label="USC Alpha private member home">
           <img
             src="/assets/images/USC_ALpha_LOGO.jpeg"
             alt="USC Alpha official crest"
@@ -91,7 +92,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
         </a>
 
         <div className="hidden items-center gap-1 xl:flex">
-          <a href="#private" className="member-nav-link member-nav-link-active" aria-current="page">Home</a>
+          <a href={homeHref} className="member-nav-link member-nav-link-active" aria-current="page">Home</a>
           <button
             type="button"
             className="member-nav-link"
@@ -185,7 +186,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard }: Me
       </nav>
 
       <div className={`mobile-menu xl:hidden member-mobile-menu ${isMenuOpen ? 'member-mobile-menu-open mobile-menu-open' : ''}`}>
-        <a href="#private" className="mobile-nav-link" aria-current="page" onClick={() => setIsMenuOpen(false)}>Home</a>
+        <a href={homeHref} className="mobile-nav-link" aria-current="page" onClick={() => setIsMenuOpen(false)}>Home</a>
         <button
           type="button"
           className="mobile-nav-link"

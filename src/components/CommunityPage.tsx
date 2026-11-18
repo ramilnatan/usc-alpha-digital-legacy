@@ -14,7 +14,8 @@ import CertificateSection from '@/components/CertificateSection';
 
 interface CommunityPageProps {
   onSignOut: () => Promise<void>;
-  onOpenAdminDashboard: () => void;
+  onOpenAdminDashboard?: () => void;
+  homeHref?: string;
   isAuthorizedAdmin: boolean;
 }
 
@@ -22,12 +23,12 @@ interface CommunityPageProps {
  * The ordinary member experience. Administrators may preview this page through
  * the toggle; the preview changes nothing about their actual role.
  */
-function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin }: CommunityPageProps) {
+function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin, homeHref = '#private' }: CommunityPageProps) {
   const [isPreviewing, setIsPreviewing] = useState(false);
 
   return (
     <section className="admin-view-section" aria-labelledby="admin-view-title">
-      <MemberNavbar onSignOut={onSignOut} isAuthorizedAdmin={isAuthorizedAdmin && !isPreviewing} />
+      <MemberNavbar onSignOut={onSignOut} isAuthorizedAdmin={isAuthorizedAdmin && !isPreviewing} homeHref={homeHref} />
 
       {isAuthorizedAdmin && !isPreviewing && (
         <header className="admin-view-header">

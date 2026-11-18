@@ -10,17 +10,13 @@ type DirectoryRecord = {
   fullName: string;
 };
 
-type MasterMemberRow = {
+type GrandSkeptronDirectoryRow = {
+  id: string;
+  service_year: number | null;
   first_name: string | null;
   middle_name: string | null;
   last_name: string | null;
   suffix: string | null;
-};
-
-type ServiceRecordRow = {
-  id: string;
-  service_year: number | null;
-  master_members: MasterMemberRow | MasterMemberRow[] | null;
 };
 
 type FetchState = {
@@ -29,15 +25,19 @@ type FetchState = {
   errorMessage: string | null;
 };
 
-function toFullName(member: MasterMemberRow): string {
-  return [member.first_name, member.middle_name, member.last_name, member.suffix]
+function toFullName(member: GrandSkeptronDirectoryRow): string {
+  return [
+    member.first_name,
+    member.middle_name,
+    member.last_name,
+    member.suffix,
+  ]
     .filter((part): part is string => Boolean(part && part.trim().length > 0))
     .join(' ');
 }
 
-function toDirectoryRecord(row: ServiceRecordRow): DirectoryRecord {
-  const member = Array.isArray(row.master_members) ? row.master_members[0] : row.master_members;
-  const fullName = member ? toFullName(member) : '';
+function toDirectoryRecord(row: GrandSkeptronDirectoryRow): DirectoryRecord {
+  const fullName = toFullName(row);
 
   return {
     id: row.id,
@@ -56,12 +56,7 @@ function PrivateGrandSkeptronSection() {
     let cancelled = false;
 
     const loadDirectory = async (): Promise<void> => {
-      const { data, error } = await supabase
-        .from('officer_service_records')
-        .select('id, service_year, master_members:master_members!inner ( first_name, middle_name, last_name, suffix )')
-        .eq('organizational_context', 'RESIDENCE')
-        .eq('officer_position', 'GS')
-        .order('service_year', { ascending: true });
+      const { data, error } = await supabase.rpc('get_grand_skeptron_directory');
 
       if (cancelled) return;
 
@@ -72,7 +67,7 @@ function PrivateGrandSkeptronSection() {
 
       setFetchState({
         status: 'ready',
-        records: ((data ?? []) as ServiceRecordRow[]).map(toDirectoryRecord),
+        records: ((data ?? []) as GrandSkeptronDirectoryRow[]).map(toDirectoryRecord),
         errorMessage: null,
       });
     };

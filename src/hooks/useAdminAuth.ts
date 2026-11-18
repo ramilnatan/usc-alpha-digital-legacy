@@ -48,7 +48,7 @@ const NOT_AUTHORIZED_MESSAGE =
   'This account is not authorized for the Private View. If you believe this is a mistake, contact the chapter administrator.';
 
 const SIGNOUT_ERROR_MESSAGE =
-  'Your sign-out could not be completed on the server. Please sign in again to end your session.';
+  'We could not confirm that this browser session was signed out. Please try again.';
 
 function describeAuthError(message: string): string {
   if (/invalid login credentials/i.test(message)) {
@@ -224,7 +224,7 @@ export function useAdminAuth(): AdminAuthState {
     try {
       // signOut reports failure through its result, not by throwing — inspect
       // the returned error and only claim success when there is none.
-      const { error } = await supabase.auth.signOut();
+      const { error } = await supabase.auth.signOut({ scope: 'local' });
       revoked = !error;
     } catch {
       revoked = false;
