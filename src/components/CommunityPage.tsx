@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import MemberNavbar from '@/components/MemberNavbar';
+import MemberProfileSection from '@/components/MemberProfileSection';
 import MemberHeroSection from '@/components/MemberHeroSection';
 import MemberGallerySection from '@/components/MemberGallerySection';
 import ResidenceSection from '@/components/ResidenceSection';
@@ -25,10 +26,22 @@ interface CommunityPageProps {
  */
 function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin, homeHref = '#private' }: CommunityPageProps) {
   const [isPreviewing, setIsPreviewing] = useState(false);
+  const [activeView, setActiveView] = useState<'community' | 'profile'>('community');
 
   return (
     <section className="admin-view-section" aria-labelledby="admin-view-title">
-      <MemberNavbar onSignOut={onSignOut} isAuthorizedAdmin={isAuthorizedAdmin && !isPreviewing} homeHref={homeHref} />
+      <MemberNavbar
+        onSignOut={onSignOut}
+        isAuthorizedAdmin={isAuthorizedAdmin && !isPreviewing}
+        homeHref={homeHref}
+        onOpenMyProfile={() => setActiveView('profile')}
+        onNavigateHome={() => setActiveView('community')}
+      />
+
+      {activeView === 'profile' ? (
+        <MemberProfileSection onBack={() => setActiveView('community')} />
+      ) : (
+        <>
 
       {isAuthorizedAdmin && !isPreviewing && (
         <header className="admin-view-header">
@@ -92,6 +105,8 @@ function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin, hom
           to preview the exact ordinary member experience — administrative panels are never part of
           this page.
         </p>
+      )}
+        </>
       )}
     </section>
   );

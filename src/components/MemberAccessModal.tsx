@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
+  Eye,
+  EyeOff,
   Loader2,
   LockKeyhole,
   ShieldAlert,
@@ -46,6 +48,9 @@ function MemberAccessModal({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showCreatePassword, setShowCreatePassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [claimCode, setClaimCode] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -357,19 +362,36 @@ function MemberAccessModal({
               Password
             </label>
 
-            <input
-              id="member-login-password"
-              className="member-access-input"
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              disabled={isSubmitting}
-              placeholder="Enter your password"
-              required
-              aria-invalid={error !== null}
-              aria-describedby={error ? 'member-access-error' : undefined}
-            />
+            <div className="password-input-wrapper member-access-password-wrapper">
+              <input
+                id="member-login-password"
+                className="member-access-input"
+                type={showLoginPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                disabled={isSubmitting}
+                placeholder="Enter your password"
+                required
+                aria-invalid={error !== null}
+                aria-describedby={error ? 'member-access-error' : undefined}
+              />
+              <button
+                type="button"
+                className="password-visibility-toggle"
+                onClick={() => setShowLoginPassword((visible) => !visible)}
+                aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showLoginPassword}
+                aria-controls="member-login-password"
+                disabled={isSubmitting}
+              >
+                {showLoginPassword ? (
+                  <EyeOff size={18} aria-hidden="true" />
+                ) : (
+                  <Eye size={18} aria-hidden="true" />
+                )}
+              </button>
+            </div>
 
             <p className="member-access-switch">
               <button
@@ -569,33 +591,67 @@ function MemberAccessModal({
               Create Password
             </label>
 
-            <input
-              id="member-register-password"
-              className="member-access-input"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              disabled={isSubmitting}
-              placeholder="Create your password"
-              required
-            />
+            <div className="password-input-wrapper member-access-password-wrapper">
+              <input
+                id="member-register-password"
+                className="member-access-input"
+                type={showCreatePassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                disabled={isSubmitting}
+                placeholder="Create your password"
+                required
+              />
+              <button
+                type="button"
+                className="password-visibility-toggle"
+                onClick={() => setShowCreatePassword((visible) => !visible)}
+                aria-label={showCreatePassword ? 'Hide new password' : 'Show new password'}
+                aria-pressed={showCreatePassword}
+                aria-controls="member-register-password"
+                disabled={isSubmitting}
+              >
+                {showCreatePassword ? (
+                  <EyeOff size={18} aria-hidden="true" />
+                ) : (
+                  <Eye size={18} aria-hidden="true" />
+                )}
+              </button>
+            </div>
 
             <label className="member-access-label" htmlFor="member-confirm-password">
               Confirm Password
             </label>
 
-            <input
-              id="member-confirm-password"
-              className="member-access-input"
-              type="password"
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={(event) => setConfirmPassword(event.target.value)}
-              disabled={isSubmitting}
-              placeholder="Enter your password again"
-              required
-            />
+            <div className="password-input-wrapper member-access-password-wrapper">
+              <input
+                id="member-confirm-password"
+                className="member-access-input"
+                type={showConfirmPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(event) => setConfirmPassword(event.target.value)}
+                disabled={isSubmitting}
+                placeholder="Enter your password again"
+                required
+              />
+              <button
+                type="button"
+                className="password-visibility-toggle"
+                onClick={() => setShowConfirmPassword((visible) => !visible)}
+                aria-label={showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'}
+                aria-pressed={showConfirmPassword}
+                aria-controls="member-confirm-password"
+                disabled={isSubmitting}
+              >
+                {showConfirmPassword ? (
+                  <EyeOff size={18} aria-hidden="true" />
+                ) : (
+                  <Eye size={18} aria-hidden="true" />
+                )}
+              </button>
+            </div>
 
             {error && (
               <p className="member-access-error" id="member-access-error" role="alert">

@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   CheckCircle2,
+  Eye,
+  EyeOff,
   Loader2,
   LockKeyhole,
   ShieldAlert,
@@ -28,6 +30,8 @@ function MemberPasswordRecoveryPage() {
   const [status, setStatus] = useState<RecoveryStatus>('checking');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmNewPassword, setShowConfirmNewPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isRetryingSignOut, setIsRetryingSignOut] = useState(false);
 
@@ -237,22 +241,39 @@ function MemberPasswordRecoveryPage() {
               New Password
             </label>
 
-            <input
-              id="member-new-password"
-              className="member-access-input"
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              onChange={(event) => {
-                setPassword(event.target.value);
-                setError(null);
-              }}
-              disabled={isUpdating}
-              placeholder="Enter your new password"
-              required
-              aria-invalid={error !== null}
-              aria-describedby={error ? 'member-recovery-error' : undefined}
-            />
+            <div className="password-input-wrapper member-access-password-wrapper">
+              <input
+                id="member-new-password"
+                className="member-access-input"
+                type={showNewPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={password}
+                onChange={(event) => {
+                  setPassword(event.target.value);
+                  setError(null);
+                }}
+                disabled={isUpdating}
+                placeholder="Enter your new password"
+                required
+                aria-invalid={error !== null}
+                aria-describedby={error ? 'member-recovery-error' : undefined}
+              />
+              <button
+                type="button"
+                className="password-visibility-toggle"
+                onClick={() => setShowNewPassword((visible) => !visible)}
+                aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+                aria-pressed={showNewPassword}
+                aria-controls="member-new-password"
+                disabled={isUpdating}
+              >
+                {showNewPassword ? (
+                  <EyeOff size={18} aria-hidden="true" />
+                ) : (
+                  <Eye size={18} aria-hidden="true" />
+                )}
+              </button>
+            </div>
 
             <label
               className="member-access-label"
@@ -261,22 +282,39 @@ function MemberPasswordRecoveryPage() {
               Confirm New Password
             </label>
 
-            <input
-              id="member-confirm-new-password"
-              className="member-access-input"
-              type="password"
-              autoComplete="new-password"
-              value={confirmPassword}
-              onChange={(event) => {
-                setConfirmPassword(event.target.value);
-                setError(null);
-              }}
-              disabled={isUpdating}
-              placeholder="Enter your new password again"
-              required
-              aria-invalid={error !== null}
-              aria-describedby={error ? 'member-recovery-error' : undefined}
-            />
+            <div className="password-input-wrapper member-access-password-wrapper">
+              <input
+                id="member-confirm-new-password"
+                className="member-access-input"
+                type={showConfirmNewPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(event) => {
+                  setConfirmPassword(event.target.value);
+                  setError(null);
+                }}
+                disabled={isUpdating}
+                placeholder="Enter your new password again"
+                required
+                aria-invalid={error !== null}
+                aria-describedby={error ? 'member-recovery-error' : undefined}
+              />
+              <button
+                type="button"
+                className="password-visibility-toggle"
+                onClick={() => setShowConfirmNewPassword((visible) => !visible)}
+                aria-label={showConfirmNewPassword ? 'Hide confirmation password' : 'Show confirmation password'}
+                aria-pressed={showConfirmNewPassword}
+                aria-controls="member-confirm-new-password"
+                disabled={isUpdating}
+              >
+                {showConfirmNewPassword ? (
+                  <EyeOff size={18} aria-hidden="true" />
+                ) : (
+                  <Eye size={18} aria-hidden="true" />
+                )}
+              </button>
+            </div>
 
             {error && (
               <p

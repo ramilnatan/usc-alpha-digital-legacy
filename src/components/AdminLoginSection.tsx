@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Loader2, Lock, ShieldAlert } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, ShieldAlert } from 'lucide-react';
 
 interface AdminLoginSectionProps {
   onSignIn: (email: string, password: string) => Promise<{ ok: boolean; error: string | null }>;
@@ -10,6 +10,7 @@ interface AdminLoginSectionProps {
 function AdminLoginSection({ onSignIn, onBackToSite, initialError }: AdminLoginSectionProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(initialError ?? null);
 
@@ -65,18 +66,35 @@ function AdminLoginSection({ onSignIn, onBackToSite, initialError }: AdminLoginS
           />
 
           <label className="admin-login-label" htmlFor="admin-login-password">Password</label>
-          <input
-            id="admin-login-password"
-            className="admin-login-input"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(changeEvent) => setPassword(changeEvent.target.value)}
-            disabled={isSubmitting}
-            placeholder="Enter your password"
-            aria-invalid={error !== null}
-            aria-describedby={error ? 'admin-login-error' : undefined}
-          />
+          <div className="password-input-wrapper admin-login-password-wrapper">
+            <input
+              id="admin-login-password"
+              className="admin-login-input"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="current-password"
+              value={password}
+              onChange={(changeEvent) => setPassword(changeEvent.target.value)}
+              disabled={isSubmitting}
+              placeholder="Enter your password"
+              aria-invalid={error !== null}
+              aria-describedby={error ? 'admin-login-error' : undefined}
+            />
+            <button
+              type="button"
+              className="password-visibility-toggle"
+              onClick={() => setShowPassword((visible) => !visible)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
+              aria-controls="admin-login-password"
+              disabled={isSubmitting}
+            >
+              {showPassword ? (
+                <EyeOff size={18} aria-hidden="true" />
+              ) : (
+                <Eye size={18} aria-hidden="true" />
+              )}
+            </button>
+          </div>
 
           {error && (
             <p className="admin-login-error" id="admin-login-error" role="alert">
