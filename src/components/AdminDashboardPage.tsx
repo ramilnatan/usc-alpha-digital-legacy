@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, LayoutDashboard, UsersRound } from 'lucide-react';
+﻿import { useEffect, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown, FileCheck2, LayoutDashboard, UsersRound } from 'lucide-react';
 import MemberNavbar from '@/components/MemberNavbar';
 import AdminMemberManagementSection from '@/components/AdminMemberManagementSection';
+import AdminCertificateManagementSection from '@/components/AdminCertificateManagementSection';
 
-type DashboardModule = 'home' | 'member-management';
+type DashboardModule = 'home' | 'member-management' | 'certificate-management';
 
 interface AdminDashboardPageProps {
   onSignOut: () => Promise<void>;
@@ -37,6 +38,12 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity }: AdminDashboardPage
 
   const openMemberManagement = (): void => {
     setActiveModule('member-management');
+    setIsModuleMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openCertificateManagement = (): void => {
+    setActiveModule('certificate-management');
     setIsModuleMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -101,6 +108,15 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity }: AdminDashboardPage
                       <UsersRound size={15} strokeWidth={1.8} aria-hidden="true" />
                       Member Management
                     </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="dashboard-picker-item"
+                      onClick={openCertificateManagement}
+                    >
+                      <FileCheck2 size={15} strokeWidth={1.8} aria-hidden="true" />
+                      Certificate Management
+                    </button>
                     {FUTURE_MODULE_NAMES.map((name) => (
                       <button
                         type="button"
@@ -132,6 +148,23 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity }: AdminDashboardPage
                 </span>
                 <ArrowRight className="dashboard-module-arrow" size={18} strokeWidth={1.8} aria-hidden="true" />
               </button>
+
+              <button
+                type="button"
+                className="dashboard-module-card"
+                onClick={openCertificateManagement}
+              >
+                <span className="dashboard-module-icon">
+                  <FileCheck2 size={26} strokeWidth={1.5} aria-hidden="true" />
+                </span>
+                <span className="dashboard-module-copy">
+                  <span className="dashboard-module-name">Certificate Management</span>
+                  <span className="dashboard-module-desc">
+                    Review certificate requests, issue permanent certificates, and manage authorized revocation.
+                  </span>
+                </span>
+                <ArrowRight className="dashboard-module-arrow" size={18} strokeWidth={1.8} aria-hidden="true" />
+              </button>
             </div>
 
             <p className="directory-note">
@@ -140,7 +173,7 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity }: AdminDashboardPage
             </p>
           </div>
         </section>
-      ) : (
+      ) : activeModule === 'member-management' ? (
         <section className="dashboard-section" aria-label="Member Management module">
           <div className="directory-card">
             <div className="admin-view-header dashboard-subheader">
@@ -154,6 +187,22 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity }: AdminDashboardPage
             </div>
 
             <AdminMemberManagementSection />
+          </div>
+        </section>
+      ) : (
+        <section className="dashboard-section" aria-label="Certificate Management module">
+          <div className="directory-card">
+            <div className="admin-view-header dashboard-subheader">
+              <div>
+                <p className="directory-kicker">Admin Dashboard</p>
+                <p className="admin-management-title">Certificate Management</p>
+              </div>
+              <button type="button" className="admin-view-secondary" onClick={backToHome}>
+                &larr; Back to Dashboard
+              </button>
+            </div>
+
+            <AdminCertificateManagementSection />
           </div>
         </section>
       )}

@@ -1023,9 +1023,16 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .certificate-section-links { align-items: center; display: flex; flex-wrap: wrap; gap: 22px; margin-top: 22px; }
 .certificate-section-links a, .certificate-section-links button { align-items: center; background: none; border: 0; color: #967600; cursor: pointer; display: inline-flex; font-size: 12px; font-weight: 600; gap: 7px; padding: 0; transition: color 180ms ease; }
 .certificate-section-links a:hover, .certificate-section-links a:focus-visible, .certificate-section-links button:hover, .certificate-section-links button:focus-visible { color: #ed1c24; outline: none; }
-.certificate-preview-overlay { align-items: center; background: rgba(2,18,11,.84); backdrop-filter: blur(7px); display: flex; inset: 0; justify-content: center; overflow: auto; padding: 24px; position: fixed; z-index: 80; }
+.certificate-preview-overlay { align-items: flex-start; background: rgba(2,18,11,.84); backdrop-filter: blur(7px); display: flex; inset: 0; justify-content: center; overflow: auto; padding: 24px; position: fixed; z-index: 80; }
 .certificate-preview-dialog { background: #f7f7f2; border-radius: 20px; box-shadow: 0 30px 90px rgba(0,0,0,.46); max-width: 1360px; padding: 24px; width: min(100%, 1360px); }
 .certificate-preview-dialog-head { align-items: flex-start; display: flex; justify-content: space-between; padding: 0 4px 20px; }
+.certificate-preview-dialog-actions { align-items: center; display: flex; flex: 0 0 auto; gap: 10px; margin-left: auto; }
+.certificate-preview-dialog-actions button { align-items: center; background: #083f2b; border: 1px solid #083f2b; border-radius: 999px; color: #fff; cursor: pointer; display: inline-flex; font-size: 12px; font-weight: 600; gap: 8px; justify-content: center; min-height: 36px; padding: 9px 15px; transition: background 180ms ease, border-color 180ms ease; white-space: nowrap; }
+.certificate-preview-dialog-actions button:hover:not(:disabled), .certificate-preview-dialog-actions button:focus-visible { background: #0b5238; outline: 2px solid rgba(8,63,43,.2); outline-offset: 2px; }
+.certificate-preview-dialog-actions button:disabled { cursor: not-allowed; opacity: .55; }
+.certificate-refresh-button { align-items: center; background: #fff; border: 1px solid rgba(8,63,43,.22); border-radius: 999px; color: #083f2b; cursor: pointer; display: inline-flex; font-size: 11px; font-weight: 600; gap: 7px; justify-content: center; min-height: 36px; padding: 9px 14px; transition: background 180ms ease, border-color 180ms ease; white-space: nowrap; }
+.certificate-refresh-button:hover:not(:disabled), .certificate-refresh-button:focus-visible { background: rgba(8,63,43,.06); border-color: #967600; outline: none; }
+.certificate-refresh-button:disabled { cursor: wait; opacity: .58; }
 .certificate-preview-dialog-head .certificate-section-kicker { margin-bottom: 5px; }
 .certificate-preview-dialog-head h2 { color: #083f2b; font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; margin: 0; }
 .certificate-preview-close { align-items: center; background: #083f2b; border: 0; border-radius: 999px; color: #fff; cursor: pointer; display: flex; font-size: 24px; height: 34px; justify-content: center; line-height: 1; width: 34px; }
@@ -3656,5 +3663,1425 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 @media (prefers-reduced-motion: reduce) {
   .password-visibility-toggle {
     transition: none;
+  }
+}
+
+/* USC ALPHA CERTIFICATE - EMERALD & GOLD REDESIGN V1 */
+
+.certificate-document {
+  background: linear-gradient(135deg,#0b5038,#083f2b 52%,#052d20);
+  border: 1px solid #d8b15a;
+  box-sizing: border-box;
+  padding: 16px;
+  box-shadow: 0 22px 55px rgba(3,30,20,.3);
+}
+.certificate-document::before {
+  content: '';
+  position: absolute;
+  inset: 27px;
+  z-index: 0;
+  border: 1px solid #caa34e;
+  background: linear-gradient(145deg,#fbf7ed,#f4ecd9 52%,#f8f2e5);
+  box-shadow: inset 0 0 0 5px rgba(150,118,0,.11), inset 0 0 34px rgba(150,118,0,.07);
+}
+.certificate-border { border-color: #e4c36f; }
+.certificate-border-inner { border: 1px solid rgba(216,177,90,.8); inset: 19px; }
+.certificate-ornament-layer {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  z-index: 2; opacity: .86; pointer-events: none;
+}
+.certificate-document-content {
+  position: relative; z-index: 3; height: 100%;
+  padding: 30px 54px 22px;
+}
+.certificate-header {
+  display: grid; grid-template-columns: 106px minmax(0,1fr) 238px;
+  align-items: center; gap: 22px; flex-shrink: 0;
+}
+.certificate-crest {
+  width: 94px; height: 94px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle,#104b35,#061e17);
+  border: 2px solid #d8b15a;
+  box-shadow: 0 0 0 4px rgba(216,177,90,.2), inset 0 0 0 3px rgba(255,228,166,.22);
+}
+.certificate-logo { width: 80px; height: 80px; object-fit: contain; }
+.certificate-branding { padding: 0; min-width: 0; }
+.certificate-order-name,.certificate-chapter-name {
+  font-family: 'Playfair Display',Georgia,serif; font-weight: 700; line-height: 1.05; margin: 0;
+}
+.certificate-order-name { color: #967600; font-size: clamp(1.15rem,2.2vw,1.95rem); letter-spacing: .15em; }
+.certificate-chapter-name { color: #083f2b; font-size: clamp(1.65rem,3vw,2.65rem); letter-spacing: .18em; margin-top: 7px; }
+.certificate-chapter-motto { color: #967600; font-size: 10px; font-weight: 800; letter-spacing: .2em; margin: 8px 0 0; }
+.certificate-established { color: rgba(8,63,43,.66); font-size: 8px; font-weight: 700; letter-spacing: .16em; margin: 5px 0 0; }
+.certificate-identification {
+  background: rgba(8,63,43,.055); border: 1px solid rgba(150,118,0,.3);
+  border-left: 3px solid #b18a37; border-radius: 3px; min-width: 0; padding: 12px 13px;
+}
+.certificate-identification p { margin: 0 0 10px; }
+.certificate-identification p:last-child { margin-bottom: 0; }
+.certificate-identification span {
+  color: #967600; display: block; font-size: 9px; font-weight: 800;
+  letter-spacing: .14em; text-transform: uppercase;
+}
+.certificate-identification strong {
+  color: #083f2b; display: block; font-family: ui-monospace,monospace;
+  font-size: 11px; font-weight: 700; overflow-wrap: anywhere; margin-top: 4px;
+}
+.certificate-rule {
+  height: 2px; flex-shrink: 0; margin: 14px 0 12px;
+  background: linear-gradient(90deg,transparent,#b18a37 9%,#967600 50%,#b18a37 91%,transparent);
+}
+.certificate-rule span { background: #f7f0df; border-color: #b18a37; }
+.certificate-body {
+  display: flex; flex: 1; min-height: 0; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center;
+}
+.certificate-preview-stamp {
+  border-color: rgba(157,48,38,.5); color: #9d3026;
+  font-size: 8px; font-weight: 800; letter-spacing: .15em;
+}
+.certificate-title-kicker { color: #967600; font-size: 10px; font-weight: 800; letter-spacing: .27em; }
+.certificate-body h1 {
+  color: #083f2b; font-family: 'Playfair Display',Georgia,serif;
+  font-size: clamp(1.8rem,3.6vw,3.25rem); font-weight: 600;
+}
+.certificate-statement,.certificate-supporting-statement {
+  color: rgba(8,63,43,.78); font-family: 'Playfair Display',Georgia,serif;
+  font-style: italic;
+}
+.certificate-member-name {
+  color: #083f2b; font-family: 'Playfair Display',Georgia,serif;
+  font-size: clamp(1.7rem,3.3vw,3.35rem); font-weight: 700;
+}
+.certificate-member-statement { color: #967600; font-family: 'Playfair Display',Georgia,serif; }
+.certificate-details {
+  grid-template-columns: repeat(5,minmax(0,1fr)); gap: 13px;
+  border-top-color: rgba(150,118,0,.38); width: 96%;
+}
+.certificate-details dt { color: #967600; font-weight: 800; }
+.certificate-details dd { color: #083f2b; font-weight: 700; }
+.certificate-footer {
+  display: grid; grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 18px; flex-shrink: 0; min-height: 94px;
+  border-top: 1px solid rgba(150,118,0,.36); padding-top: 11px;
+}
+.certificate-footer-origin { align-self: end; color: rgba(8,63,43,.67); font-size: 8px; line-height: 1.5; }
+.certificate-footer-origin p { margin: 2px 0; }
+.certificate-footer-origin .certificate-footer-order {
+  color: #967600; font: 700 12px 'Playfair Display',Georgia,serif; letter-spacing: .1em;
+}
+.certificate-footer-origin .certificate-footer-chapter {
+  color: #083f2b; font: 700 16px 'Playfair Display',Georgia,serif; letter-spacing: .13em;
+}
+.certificate-footer-note {
+  align-self: center; color: rgba(8,63,43,.66);
+  font: italic 10px/1.55 'Playfair Display',Georgia,serif; text-align: center;
+}
+.certificate-signature-area { align-items: center; display: flex; flex-direction: column; justify-content: flex-end; }
+.certificate-signature-area img {
+  display: block; width: 210px; height: auto; max-height: 66px; object-fit: contain;
+}
+.certificate-signature-line { display: block; width: 88%; max-width: 210px; border-top: 1px solid #967600; margin-bottom: 4px; }
+.certificate-signature-area p { color: #083f2b; font-size: 9px; margin: 2px 0 0; }
+.certificate-signature-area .certificate-signatory {
+  font: 700 10px 'Playfair Display',Georgia,serif;
+}
+@media (max-width: 900px) {
+  .certificate-document-content { padding-left: 30px; padding-right: 30px; }
+  .certificate-header { grid-template-columns: 82px minmax(0,1fr) 180px; gap: 12px; }
+  .certificate-crest { width: 76px; height: 76px; }
+  .certificate-logo { width: 64px; height: 64px; }
+}
+@media (max-width: 640px) {
+  .certificate-document { aspect-ratio: auto; min-height: 820px; }
+  .certificate-document-content { min-height: 790px; padding: 25px 22px; }
+  .certificate-header { grid-template-columns: 62px minmax(0,1fr); gap: 10px; }
+  .certificate-crest { width: 58px; height: 58px; }
+  .certificate-logo { width: 49px; height: 49px; }
+  .certificate-identification { grid-column: 1 / -1; }
+  .certificate-details { grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+  .certificate-details div:last-child { grid-column: 1 / -1; }
+  .certificate-footer { grid-template-columns: 1fr; justify-items: center; }
+  .certificate-footer-origin { text-align: center; }
+}
+@media print {
+  .certificate-document { background: #083f2b !important; border: 0 !important; }
+  .certificate-document::before { background: #f6efdf !important; }
+  .certificate-document-content { height: 100%; padding: 30px 54px 22px; }
+  .certificate-header { grid-template-columns: 106px minmax(0,1fr) 238px; }
+  .certificate-crest { width: 94px; height: 94px; }
+  .certificate-logo { width: 80px; height: 80px; }
+  .certificate-footer { grid-template-columns: 1fr 1fr 1.15fr; }
+  .certificate-ornament-layer { opacity: .9; }
+}
+
+/* USC ALPHA CERTIFICATE - INNER GOLD FRAME V2 */
+
+.certificate-ornament-layer {
+  inset: 27px;
+  width: calc(100% - 54px);
+  height: calc(100% - 54px);
+}
+
+/* USC ALPHA CERTIFICATE - DEEPER INNER GOLD FRAME V3 */
+
+.certificate-ornament-layer {
+  inset: 42px;
+  width: calc(100% - 84px);
+  height: calc(100% - 84px);
+}
+
+/* USC ALPHA CERTIFICATE - BALANCED FOOTER V2 */
+
+.certificate-footer {
+  align-items: start;
+  grid-template-columns: 1fr 1.05fr 1.2fr;
+  gap: 20px;
+  min-height: 100px;
+  padding-top: 9px;
+}
+
+.certificate-footer-origin {
+  align-self: start;
+  padding-top: 6px;
+  line-height: 1.55;
+}
+
+.certificate-footer-note {
+  align-self: start;
+  margin-top: 5px;
+  padding: 0 12px;
+  line-height: 1.65;
+  text-align: center;
+}
+
+.certificate-signature-area {
+  align-self: start;
+  justify-content: flex-start;
+  padding-top: 0;
+  transform: translateY(-8px);
+}
+
+.certificate-signature-area img {
+  width: 205px;
+  height: auto;
+  max-height: 56px;
+  object-fit: contain;
+}
+
+.certificate-signature-line {
+  width: 88%;
+  max-width: 205px;
+  margin-bottom: 4px;
+}
+
+.certificate-signature-area p {
+  font-size: 9px;
+  line-height: 1.3;
+  margin-top: 2px;
+}
+
+.certificate-signature-area .certificate-signatory {
+  font-size: 9.5px;
+  white-space: nowrap;
+}
+
+.certificate-signature-area p:last-child {
+  font-size: 8.5px;
+}
+
+/* USC ALPHA CERTIFICATE - LEFT FOOTER POSITION V3 */
+
+.certificate-footer {
+  grid-template-columns: 1.45fr .95fr 1.2fr;
+}
+
+.certificate-footer-origin {
+  transform: translateX(1.65in);
+}
+
+@media print {
+  .certificate-footer {
+    grid-template-columns: 1.45fr .95fr 1.2fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .certificate-footer-origin {
+    transform: none;
+  }
+}
+
+/* USC ALPHA CERTIFICATE - FOOTER SIDE BALANCE V4 */
+
+@media (min-width: 901px) {
+  .certificate-signature-area {
+    transform: translateX(-1.65in) translateY(-8px);
+  }
+}
+
+@media print {
+  .certificate-signature-area {
+    transform: translateX(-1.65in) translateY(-8px);
+  }
+}
+
+/* USC ALPHA CERTIFICATE - FOOTER SIDE BALANCE V5 */
+
+@media (min-width: 901px) {
+  .certificate-signature-area {
+    transform: translateX(1in) translateY(-8px);
+  }
+}
+
+@media print {
+  .certificate-signature-area {
+    transform: translateX(1in) translateY(-8px);
+  }
+}
+
+/* USC ALPHA CERTIFICATE - MEASURED FOOTER BALANCE V6 */
+
+@media (min-width: 901px) {
+  .certificate-signature-area {
+    transform: translateX(-2.03in) translateY(-8px);
+  }
+}
+
+@media print {
+  .certificate-signature-area {
+    transform: translateX(-2.03in) translateY(-8px);
+  }
+}
+
+/* USC ALPHA CERTIFICATE - TEXT EDGE BALANCE V7 */
+
+@media (min-width: 901px) {
+  .certificate-signature-area {
+    transform: translateX(-0.55in) translateY(-8px);
+  }
+}
+
+@media print {
+  .certificate-signature-area {
+    transform: translateX(-0.55in) translateY(-8px);
+  }
+}
+
+/* USC ALPHA CERTIFICATE - FOOTER VERTICAL BALANCE V8 */
+
+@media (min-width: 901px) {
+  .certificate-footer-origin {
+    transform: translate(1.65in, -0.5in);
+  }
+
+  .certificate-footer-note {
+    transform: translateY(-0.5in);
+  }
+
+  .certificate-signature-area {
+    transform: translateX(-0.55in) translateY(calc(-8px - 0.5in));
+  }
+}
+
+@media print {
+  .certificate-footer-origin {
+    transform: translate(1.65in, -0.5in);
+  }
+
+  .certificate-footer-note {
+    transform: translateY(-0.5in);
+  }
+
+  .certificate-signature-area {
+    transform: translateX(-0.55in) translateY(calc(-8px - 0.5in));
+  }
+}
+
+@media (max-width: 640px) {
+  .certificate-footer-origin {
+    transform: none;
+  }
+
+  .certificate-footer-note,
+  .certificate-signature-area {
+    transform: none;
+  }
+}
+
+/* USC ALPHA CERTIFICATE - CENTER AUTHORITY ALIGNMENT V9 */
+
+@media (min-width: 901px) {
+  .certificate-footer-note {
+    transform: translateX(-0.3826in) translateY(-0.5in);
+  }
+}
+
+@media print {
+  .certificate-footer-note {
+    transform: translateX(-0.3826in) translateY(-0.5in);
+  }
+}
+
+/* USC ALPHA CERTIFICATE - FOOTER DIVIDER REMOVAL V10 */
+
+.certificate-footer {
+  border-top: none;
+}
+
+/* USC ALPHA CERTIFICATE - HEADER VERTICAL BALANCE V11 */
+
+@media (min-width: 901px) {
+  .certificate-header {
+    transform: translateY(0.25in);
+  }
+}
+
+@media print {
+  .certificate-header {
+    transform: translateY(0.25in);
+  }
+}
+
+/* USC ALPHA CERTIFICATE - HEADER DIVIDER VERTICAL BALANCE V12 */
+
+@media (min-width: 901px) {
+  .certificate-rule {
+    margin-top: calc(14px + 0.25in);
+  }
+}
+
+@media print {
+  .certificate-rule {
+    margin-top: calc(14px + 0.25in);
+  }
+}
+
+/* USC ALPHA CERTIFICATE - OPEN IDENTIFICATION STYLE V13 */
+
+.certificate-identification {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 10px 0 0;
+  text-align: right;
+}
+
+.certificate-identification p {
+  margin: 0 0 13px;
+}
+
+.certificate-identification p:last-child {
+  margin-bottom: 0;
+}
+
+.certificate-identification span {
+  color: #967600;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .14em;
+}
+
+.certificate-identification strong {
+  color: #083f2b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .035em;
+}
+
+@media (max-width: 640px) {
+  .certificate-identification {
+    text-align: left;
+  }
+}
+
+/* USC ALPHA CERTIFICATE - IDENTIFICATION TEXT BALANCE V14 */
+
+.certificate-identification {
+  text-align: left;
+}
+
+/* USC ALPHA CERTIFICATE - HEADER HORIZONTAL SPACING V15 */
+
+@media (min-width: 901px) {
+  .certificate-crest,
+  .certificate-branding {
+    transform: translateX(0.25in);
+  }
+}
+
+@media print {
+  .certificate-crest,
+  .certificate-branding {
+    transform: translateX(0.25in);
+  }
+}
+
+/* USC ALPHA CERTIFICATE - HEADER SPACING V16 */
+
+@media (min-width: 901px) {
+  .certificate-header {
+    transform: translateY(0.5in);
+  }
+
+  .certificate-rule {
+    margin-top: calc(14px + 0.5in);
+  }
+}
+
+@media print {
+  .certificate-header {
+    transform: translateY(0.5in);
+  }
+
+  .certificate-rule {
+    margin-top: calc(14px + 0.5in);
+  }
+}
+
+/* USC ALPHA - ADMIN CERTIFICATE MANAGEMENT */
+
+.admin-certificate-management {
+  border-top: 2px solid #967600;
+  margin-top: 30px;
+  padding-top: 24px;
+}
+
+.admin-certificate-note {
+  max-width: 800px;
+}
+
+.admin-certificate-summary {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: 22px;
+}
+
+.admin-certificate-summary-card {
+  background: rgba(8,63,43,.035);
+  border: 1px solid rgba(8,63,43,.12);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 17px 18px;
+}
+
+.admin-certificate-summary-card span {
+  color: rgba(8,63,43,.62);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.admin-certificate-summary-card strong {
+  color: #083f2b;
+  font-family: 'Playfair Display', serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.admin-certificate-toolbar {
+  margin-top: 22px;
+}
+
+.admin-certificate-table-wrap {
+  margin-top: 16px;
+  overflow-x: auto;
+}
+
+.admin-certificate-table {
+  min-width: 1050px;
+}
+
+.admin-certificate-table th {
+  vertical-align: bottom;
+}
+
+.admin-certificate-table td {
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.admin-certificate-date,
+.admin-certificate-reviewed-date,
+.admin-certificate-reviewed-by,
+.admin-certificate-membership-date,
+.admin-certificate-rejection,
+.admin-certificate-revoked-note,
+.admin-certificate-inactive-note {
+  display: block;
+}
+
+.admin-certificate-date {
+  color: #083f2b;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-certificate-reviewed-date {
+  color: rgba(8,63,43,.55);
+  font-size: 10px;
+  margin-top: 5px;
+  white-space: nowrap;
+}
+
+.admin-certificate-member-name {
+  color: #083f2b;
+  display: block;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.admin-certificate-member-id,
+.admin-certificate-id {
+  color: #967600;
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.admin-certificate-reviewed-by {
+  color: rgba(8,63,43,.55);
+  font-size: 10px;
+  margin-top: 5px;
+}
+
+.admin-certificate-membership-date {
+  color: rgba(8,63,43,.58);
+  font-size: 10px;
+  margin-top: 5px;
+  white-space: nowrap;
+}
+
+.admin-certificate-pill-pending {
+  background: rgba(255,213,0,.18);
+  border: 1px solid rgba(150,118,0,.35);
+  color: #765d00;
+}
+
+.admin-certificate-pill-revoked {
+  background: rgba(237,28,36,.08);
+  border: 1px solid rgba(237,28,36,.3);
+  color: #a92730;
+}
+
+.admin-certificate-rejection {
+  color: #8d242b;
+  font-size: 10px;
+  line-height: 1.5;
+  margin-top: 7px;
+  max-width: 210px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.admin-certificate-empty {
+  color: rgba(8,63,43,.48);
+  font-size: 11px;
+  font-style: italic;
+}
+
+.admin-certificate-revoked-note {
+  color: #a92730;
+  font-size: 10px;
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.admin-certificate-inactive-note {
+  color: #8d242b;
+  font-size: 10px;
+  line-height: 1.5;
+  max-width: 150px;
+}
+
+.admin-certificate-actions {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 150px;
+}
+
+.admin-certificate-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.admin-certificate-footnote {
+  border-top: 1px dashed rgba(8,63,43,.16);
+  margin-top: 17px;
+  padding-top: 13px;
+}
+
+.admin-certificate-dialog {
+  max-width: 620px;
+}
+
+.admin-certificate-reason-field {
+  margin-top: 20px;
+}
+
+.admin-certificate-reason-field label {
+  color: #083f2b;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 11px;
+  font-weight: 700;
+  gap: 5px 10px;
+  justify-content: space-between;
+}
+
+.admin-certificate-reason-field label span {
+  color: rgba(8,63,43,.5);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.admin-certificate-reason-field textarea {
+  background: #fff;
+  border: 1px solid rgba(8,63,43,.22);
+  border-radius: 10px;
+  color: #083f2b;
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 9px;
+  min-height: 105px;
+  padding: 11px 12px;
+  resize: vertical;
+  width: 100%;
+}
+
+.admin-certificate-reason-field textarea:focus {
+  border-color: #967600;
+  outline: 2px solid rgba(150,118,0,.14);
+}
+
+.admin-certificate-reason-field textarea:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+
+.admin-certificate-reason-count {
+  color: rgba(8,63,43,.48);
+  display: block;
+  font-size: 10px;
+  margin-top: 5px;
+  text-align: right;
+}
+
+.admin-certificate-revoke-warning {
+  background: rgba(237,28,36,.055);
+  border: 1px solid rgba(237,28,36,.24);
+  border-radius: 10px;
+  color: #8d242b;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.55;
+  margin: 14px 0 0;
+  padding: 11px 12px;
+}
+
+@media (max-width: 900px) {
+  .admin-certificate-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-certificate-management {
+    margin-top: 22px;
+    padding-top: 20px;
+  }
+
+  .admin-certificate-summary {
+    gap: 9px;
+  }
+
+  .admin-certificate-summary-card {
+    padding: 14px;
+  }
+
+  .admin-certificate-summary-card strong {
+    font-size: 24px;
+  }
+
+  .admin-certificate-toolbar {
+    margin-top: 17px;
+  }
+
+  .admin-certificate-table-wrap {
+    border-radius: 10px;
+  }
+
+  .admin-certificate-dialog {
+    padding: 25px 18px 20px;
+  }
+
+  .admin-certificate-actions {
+    min-width: 130px;
+  }
+}
+
+/* USC ALPHA - PUBLIC CERTIFICATE VERIFICATION RESULTS */
+
+.certificate-verification-result-valid {
+  background: rgba(8,63,43,.35);
+  border: 1px solid rgba(255,213,0,.45);
+  color: #ffd500;
+}
+
+.certificate-verification-result-revoked,
+.certificate-verification-result-error {
+  background: rgba(237,28,36,.12);
+  border: 1px solid rgba(255,120,120,.4);
+  color: #ffb7b7;
+}
+
+.certificate-verification-result-not_found {
+  background: rgba(255,213,0,.09);
+  border: 1px solid rgba(255,213,0,.28);
+  color: #ffd500;
+}
+
+.certificate-verification-result-content {
+  min-width: 0;
+  width: 100%;
+}
+
+.certificate-verification-details {
+  border-top: 1px solid rgba(255,255,255,.17);
+  display: grid;
+  gap: 13px;
+  margin: 20px 0 0;
+  padding-top: 16px;
+}
+
+.certificate-verification-details > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.certificate-verification-details dt {
+  color: rgba(255,255,255,.56);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.certificate-verification-details dd {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.certificate-verification-details code {
+  color: #ffd500;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.certificate-verification-input-error {
+  color: #ffb7b7;
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 9px 0 0;
+}
+
+.certificate-verification-input-row input[aria-invalid="true"] {
+  border-color: #ff8585;
+}
+
+@media (max-width: 640px) {
+  .certificate-verification-details {
+    gap: 11px;
+  }
+
+  .certificate-verification-details dd {
+    font-size: 11px;
+  }
+}
+
+
+/* ==========================================================================
+   USC ALPHA - CERTIFICATE LIFECYCLE HISTORY DIALOG
+   Read-only permanent certificate record for Admin #1 and Admin #2
+   ========================================================================== */
+
+.admin-certificate-history-dialog {
+  width: 100%;
+  max-width: 920px;
+  max-height: 90vh;
+  padding: 32px;
+}
+
+.admin-certificate-history-section-title {
+  color: #967600;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  margin: 24px 0 0;
+  text-transform: uppercase;
+}
+
+.admin-certificate-history-summary {
+  background: rgba(8,63,43,.025);
+  margin-top: 10px;
+}
+
+.admin-certificate-history-status {
+  align-items: center;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 10px !important;
+  font-weight: 700;
+  justify-self: start;
+  letter-spacing: .06em;
+  padding: 5px 10px;
+  width: fit-content;
+}
+
+.admin-certificate-history-status-issued {
+  background: rgba(8,63,43,.1);
+  color: #083f2b !important;
+}
+
+.admin-certificate-history-status-revoked {
+  background: rgba(169,39,48,.1);
+  color: #a92730 !important;
+}
+
+.admin-certificate-history-intro {
+  border-bottom: 1px solid rgba(8,63,43,.12);
+  margin: 28px 0 18px;
+  padding-bottom: 13px;
+}
+
+.admin-certificate-history-intro h4 {
+  color: #083f2b;
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.admin-certificate-history-intro p {
+  color: rgba(8,63,43,.62);
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 6px 0 0;
+}
+
+.admin-certificate-history-state,
+.admin-certificate-history-empty {
+  align-items: flex-start;
+  border-radius: 11px;
+  display: flex;
+  gap: 10px;
+  line-height: 1.6;
+  margin: 16px 0;
+  padding: 15px;
+}
+
+.admin-certificate-history-state {
+  align-items: center;
+  background: rgba(8,63,43,.045);
+  color: #083f2b;
+  font-size: 12px;
+}
+
+.admin-certificate-history-state svg,
+.admin-certificate-history-empty svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.admin-certificate-history-error {
+  align-items: flex-start;
+  background: rgba(169,39,48,.055);
+  border: 1px solid rgba(169,39,48,.2);
+  border-radius: 11px;
+  color: #8d242b;
+  display: flex;
+  font-size: 12px;
+  gap: 11px;
+  line-height: 1.6;
+  margin: 16px 0;
+  padding: 14px;
+}
+
+.admin-certificate-history-error > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.admin-certificate-history-error p {
+  margin: 0;
+}
+
+.admin-certificate-history-retry {
+  background: #fff;
+  border: 1px solid rgba(169,39,48,.35);
+  border-radius: 999px;
+  color: #8d242b;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 10px;
+  min-height: 34px;
+  padding: 7px 13px;
+}
+
+.admin-certificate-history-retry:hover,
+.admin-certificate-history-retry:focus-visible {
+  background: rgba(169,39,48,.07);
+  outline: 2px solid rgba(169,39,48,.18);
+  outline-offset: 2px;
+}
+
+.admin-certificate-history-retry:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.admin-certificate-history-empty {
+  background: rgba(169,39,48,.055);
+  border: 1px solid rgba(169,39,48,.18);
+  color: #8d242b;
+  font-size: 12px;
+}
+
+.admin-certificate-history-empty p {
+  margin: 0;
+}
+
+.admin-certificate-history-timeline {
+  display: grid;
+  gap: 17px;
+  list-style: none;
+  margin: 0;
+  padding: 2px 0 4px;
+  position: relative;
+}
+
+.admin-certificate-history-timeline::before {
+  background: rgba(8,63,43,.17);
+  bottom: 24px;
+  content: '';
+  left: 18px;
+  position: absolute;
+  top: 23px;
+  width: 1px;
+}
+
+.admin-certificate-history-event {
+  display: grid;
+  gap: 13px;
+  grid-template-columns: 37px minmax(0,1fr);
+  min-width: 0;
+  position: relative;
+}
+
+.admin-certificate-history-event-marker {
+  align-items: center;
+  background: #fff;
+  border: 1px solid rgba(8,63,43,.2);
+  border-radius: 50%;
+  color: #083f2b;
+  display: flex;
+  height: 37px;
+  justify-content: center;
+  position: relative;
+  width: 37px;
+  z-index: 1;
+}
+
+.admin-certificate-history-event-issued .admin-certificate-history-event-marker {
+  background: #083f2b;
+  border-color: #083f2b;
+  color: #fff;
+}
+
+.admin-certificate-history-event-revoked .admin-certificate-history-event-marker {
+  background: #a92730;
+  border-color: #a92730;
+  color: #fff;
+}
+
+.admin-certificate-history-event-reinstated .admin-certificate-history-event-marker {
+  background: #f8f3df;
+  border-color: rgba(150,118,0,.35);
+  color: #806400;
+}
+
+.admin-certificate-history-event-corrected .admin-certificate-history-event-marker {
+  background: #eef4f0;
+  border-color: rgba(8,63,43,.25);
+  color: #083f2b;
+}
+
+.admin-certificate-history-event-card {
+  background: #fff;
+  border: 1px solid rgba(8,63,43,.13);
+  border-radius: 12px;
+  min-width: 0;
+  padding: 17px 18px;
+}
+
+.admin-certificate-history-event-heading {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  justify-content: space-between;
+}
+
+.admin-certificate-history-event-labels {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.admin-certificate-history-event-type {
+  background: rgba(8,63,43,.08);
+  border-radius: 999px;
+  color: #083f2b;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .055em;
+  padding: 5px 9px;
+}
+
+.admin-certificate-history-event-revoked .admin-certificate-history-event-type {
+  background: rgba(169,39,48,.09);
+  color: #a92730;
+}
+
+.admin-certificate-history-event-number {
+  color: rgba(8,63,43,.58);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.admin-certificate-history-revision {
+  color: #967600;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.admin-certificate-history-time {
+  align-items: center;
+  color: rgba(8,63,43,.64);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 11px;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.admin-certificate-history-time svg {
+  flex: 0 0 auto;
+}
+
+.admin-certificate-history-actor {
+  align-items: baseline;
+  color: rgba(8,63,43,.72);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 11px;
+  gap: 5px;
+  line-height: 1.6;
+  margin: 11px 0 0;
+}
+
+.admin-certificate-history-actor strong {
+  color: #083f2b;
+}
+
+.admin-certificate-history-actor span {
+  color: rgba(8,63,43,.5);
+  margin-left: 7px;
+}
+
+.admin-certificate-history-actor code {
+  color: #083f2b;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.admin-certificate-history-reason {
+  background: rgba(8,63,43,.035);
+  border-left: 3px solid rgba(150,118,0,.65);
+  border-radius: 0 7px 7px 0;
+  margin-top: 13px;
+  padding: 10px 12px;
+}
+
+.admin-certificate-history-reason strong {
+  color: #967600;
+  display: block;
+  font-size: 10px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+
+.admin-certificate-history-reason p {
+  color: rgba(8,63,43,.82);
+  font-size: 11px;
+  line-height: 1.65;
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.admin-certificate-history-snapshot {
+  background: #fafbf9;
+  border: 1px solid rgba(8,63,43,.12);
+  border-radius: 10px;
+  margin-top: 14px;
+  padding: 13px 14px;
+}
+
+.admin-certificate-history-snapshot-title {
+  color: #083f2b;
+  font-size: 11px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.admin-certificate-history-snapshot dl {
+  display: grid;
+  gap: 7px 14px;
+  grid-template-columns: minmax(95px,.55fr) minmax(0,1.45fr);
+  margin: 0;
+}
+
+.admin-certificate-history-snapshot dt {
+  color: rgba(8,63,43,.55);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.admin-certificate-history-snapshot dd {
+  color: #083f2b;
+  font-size: 11px;
+  font-weight: 600;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-certificate-history-snapshot-note {
+  border-top: 1px solid rgba(8,63,43,.09);
+  color: rgba(8,63,43,.58);
+  font-size: 10px;
+  line-height: 1.6;
+  margin: 11px 0 0;
+  padding-top: 9px;
+}
+
+.admin-certificate-history-dialog .admin-lifecycle-actions {
+  margin-top: 24px;
+}
+
+@media (max-width: 640px) {
+  .admin-certificate-history-dialog {
+    max-height: 92vh;
+    padding: 25px 17px 19px;
+  }
+
+  .admin-certificate-history-dialog .admin-lifecycle-title {
+    font-size: 20px;
+  }
+
+  .admin-certificate-history-summary {
+    gap: 7px;
+  }
+
+  .admin-certificate-history-intro {
+    margin-top: 23px;
+  }
+
+  .admin-certificate-history-timeline {
+    gap: 13px;
+  }
+
+  .admin-certificate-history-timeline::before {
+    left: 15px;
+  }
+
+  .admin-certificate-history-event {
+    gap: 9px;
+    grid-template-columns: 31px minmax(0,1fr);
+  }
+
+  .admin-certificate-history-event-marker {
+    height: 31px;
+    width: 31px;
+  }
+
+  .admin-certificate-history-event-marker svg {
+    height: 15px;
+    width: 15px;
+  }
+
+  .admin-certificate-history-event-card {
+    padding: 13px 12px;
+  }
+
+  .admin-certificate-history-snapshot dl {
+    gap: 5px;
+    grid-template-columns: 1fr;
+  }
+
+  .admin-certificate-history-snapshot dd {
+    margin-bottom: 5px;
+  }
+}
+
+
+/* ==========================================================================
+   USC ALPHA - PORTAL-AWARE SINGLE PAGE CERTIFICATE PRINT FIX V2
+   The React portal is a direct child of document.body.
+   Hide the application root and print only the certificate portal.
+   Preserve existing certificate design and alignment.
+   ========================================================================== */
+
+@media print {
+  html,
+  body {
+    box-sizing: border-box !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  body > #root {
+    display: none !important;
+  }
+
+  body > .certificate-preview-overlay {
+    background: transparent !important;
+    backdrop-filter: none !important;
+    display: block !important;
+    height: auto !important;
+    inset: auto !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    position: static !important;
+    visibility: visible !important;
+    width: 100% !important;
+  }
+
+  .certificate-preview-dialog {
+    background: transparent !important;
+    box-shadow: none !important;
+    display: block !important;
+    height: auto !important;
+    margin: 0 !important;
+    max-height: none !important;
+    max-width: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    position: static !important;
+    visibility: visible !important;
+    width: 100% !important;
+  }
+
+  .certificate-preview-dialog-head,
+  .certificate-preview-close {
+    display: none !important;
+  }
+
+  .certificate-print-root {
+    display: block !important;
+    height: auto !important;
+    left: auto !important;
+    margin: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    position: static !important;
+    top: auto !important;
+    visibility: visible !important;
+    width: 100% !important;
+  }
+
+  .certificate-print-root,
+  .certificate-print-root * {
+    visibility: visible !important;
+  }
+
+  .certificate-document {
+    box-sizing: border-box !important;
+    display: block !important;
+    height: 190mm !important;
+    margin: 0 auto !important;
+    max-height: 190mm !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    position: relative !important;
+    width: 100% !important;
+    break-before: avoid-page !important;
+    break-after: avoid-page !important;
+    break-inside: avoid-page !important;
+    page-break-before: avoid !important;
+    page-break-after: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .certificate-document-content {
+    box-sizing: border-box !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+}
+
+/* USC ALPHA CERTIFICATE - IDENTIFICATION POSITION V17 */
+
+@media (min-width: 901px) {
+  .certificate-identification {
+    transform: translateX(-0.25in);
+  }
+}
+
+@media print {
+  .certificate-identification {
+    transform: translateX(-0.25in);
+  }
+}
+
+/* USC ALPHA CERTIFICATE - SIGNATURE BALANCE V18 */
+
+@media (min-width: 901px) {
+  .certificate-signature-area {
+    transform: translateX(-0.80in) translateY(calc(-8px - 0.5in));
+  }
+}
+
+@media print {
+  .certificate-signature-area {
+    transform: translateX(-0.80in) translateY(calc(-8px - 0.5in));
   }
 }
