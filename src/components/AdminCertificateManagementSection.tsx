@@ -1,12 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
   BadgeCheck,
   Clock3,
   FileCheck2,
   FilePenLine,
+  Eye,
   History,
   Loader2,
+  LockKeyhole,
+  Printer,
   RefreshCw,
   RotateCcw,
   Search,
@@ -14,6 +18,9 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import CertificateDocument from '@/components/CertificateDocument';
+import type { AdminRole } from '@/hooks/useAdminAuth';
+import type { CertificateMemberData } from '@/data/certificateTypes';
 import {
   isMembershipType,
   MEMBERSHIP_TYPE_LABELS,
@@ -382,6 +389,41 @@ function validateCorrectionResponse(
   return row as unknown as CertificateCorrectionResultRow;
 }
 
+function buildCertificateDocumentData(
+  history: CertificateLifecycleHistoryRow[],
+): CertificateMemberData | null {
+  const original = history[0];
+
+  if (!original || original.event_type !== 'ISSUED') {
+    return null;
+  }
+
+  const latestCorrection = getLatestCorrectedHistoryRow(history);
+
+  const membershipType =
+    latestCorrection?.revision_membership_type ??
+    original.membership_type_snapshot;
+
+  const membershipMonth =
+    latestCorrection?.revision_membership_month ??
+    original.membership_month_snapshot;
+
+  const membershipYear =
+    latestCorrection?.revision_membership_year ??
+    original.membership_year_snapshot;
+
+  return {
+    fullName:
+      latestCorrection?.revision_member_name ??
+      original.member_name_snapshot,
+    memberId: original.member_id_snapshot,
+    certificateId: original.certificate_id,
+    membershipType: getMembershipTypeLabel(membershipType),
+    membershipMonth: formatMembershipMonth(membershipMonth),
+    membershipYear: String(membershipYear),
+    issueDate: formatManilaDate(original.issued_at),
+  };
+}
 function validateLifecycleHistoryResponse(
   data: unknown,
   certificateId: string,
@@ -389,6 +431,21 @@ function validateLifecycleHistoryResponse(
   if (!Array.isArray(data)) {
     throw new Error(
       `Lifecycle history for certificate ${certificateId} did not return a record list.`,
+    );
+  }
+
+  if (data.length === 0) {
+    throw new Error('Certificate lifecycle history is empty.');
+  }
+  if (
+    !isRecord(data[0]) ||
+    data[0].event_type !== 'ISSUED' ||
+    data.filter(
+      (value) => isRecord(value) && value.event_type === 'ISSUED',
+    ).length !== 1
+  ) {
+    throw new Error(
+      'Certificate history must contain exactly one original issuance event at the beginning.',
     );
   }
 
@@ -559,7 +616,14 @@ function hasConfirmedLifecycleAction(
   );
 }
 
-function AdminCertificateManagementSection() {
+type CertificateModalMode = 'history' | 'view';
+
+interface AdminCertificateManagementSectionProps {
+  role: AdminRole | null;
+}
+
+function AdminCertificateManagementSection({ role }: AdminCertificateManagementSectionProps) {
+  const isAdmin1 = role === 'ADMIN_1';
   const [requests, setRequests] = useState<AdminCertificateRequestRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -571,9 +635,18 @@ function AdminCertificateManagementSection() {
   const [busyAction, setBusyAction] = useState<CertificateActionKind | null>(null);
   const [busyRequestId, setBusyRequestId] = useState<string | null>(null);
   const [historyTarget, setHistoryTarget] = useState<AdminCertificateRequestRow | null>(null);
+  const [historyMode, setHistoryMode] = useState<CertificateModalMode>('history');
   const [historyRows, setHistoryRows] = useState<CertificateLifecycleHistoryRow[]>([]);
   const [isHistoryLoading, setIsHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
+  const certificateDocumentData = useMemo(
+    () => buildCertificateDocumentData(historyRows),
+    [historyRows],
+  );
+  const isCertificateRevoked =
+    historyRows.length > 0
+      ? historyRows[0].certificate_status === 'REVOKED'
+      : historyTarget?.certificate_status === 'REVOKED';
 
   const isMountedRef = useRef(true);
   const queueRequestRef = useRef(0);
@@ -945,11 +1018,43 @@ function AdminCertificateManagementSection() {
 
     historyTriggerRef.current = trigger;
     setNotice(null);
+    setHistoryMode('history');
     setHistoryError(null);
     setHistoryTarget(request);
     void loadHistory(request.certificate_id);
   };
 
+  const openCertificateView = (
+    request: AdminCertificateRequestRow,
+    trigger: HTMLButtonElement,
+  ): void => {
+    if (
+      actionTarget !== null ||
+      historyTarget !== null ||
+      actionInFlightRef.current ||
+      busyRequestId !== null
+    ) {
+      return;
+    }
+
+    if (
+      request.request_status !== 'ISSUED' ||
+      !request.certificate_id ||
+      (
+        request.certificate_status !== 'ISSUED' &&
+        request.certificate_status !== 'REVOKED'
+      )
+    ) {
+      return;
+    }
+
+    historyTriggerRef.current = trigger;
+    setNotice(null);
+    setHistoryMode('view');
+    setHistoryError(null);
+    setHistoryTarget(request);
+    void loadHistory(request.certificate_id);
+  };
   const reconcileAction = (
     refreshed: AdminCertificateRequestRow[] | null,
     target: CertificateActionTarget,
@@ -1664,10 +1769,9 @@ function AdminCertificateManagementSection() {
                               request,
                               event.currentTarget,
                             )}
-                            disabled={busyRequestId !== null || isBusy}
-                            title="Permanently revoke this certificate (Admin #1 only)"
+                            disabled={!isAdmin1 || busyRequestId !== null || isBusy} title={!isAdmin1 ? "Admin #1 only" : "Permanently revoke this certificate"}
                           >
-                            <ShieldAlert size={13} />
+                            {isAdmin1 ? <ShieldAlert size={13} /> : <LockKeyhole size={13} aria-hidden="true" />}
                             Revoke
                           </button>
                         )}
@@ -1682,10 +1786,9 @@ function AdminCertificateManagementSection() {
                               request,
                               event.currentTarget,
                             )}
-                            disabled={busyRequestId !== null || isBusy}
-                            title="Create a corrected document revision (Admin #1 only)"
+                            disabled={!isAdmin1 || busyRequestId !== null || isBusy} title={!isAdmin1 ? "Admin #1 only" : "Create a corrected document revision"}
                           >
-                            <FilePenLine size={13} />
+                            {isAdmin1 ? <FilePenLine size={13} /> : <LockKeyhole size={13} aria-hidden="true" />}
                             Correct
                           </button>
                         )}
@@ -1700,14 +1803,28 @@ function AdminCertificateManagementSection() {
                               request,
                               event.currentTarget,
                             )}
-                            disabled={busyRequestId !== null || isBusy}
-                            title="Reinstate this same permanent certificate (Admin #1 only)"
+                            disabled={!isAdmin1 || busyRequestId !== null || isBusy} title={!isAdmin1 ? "Admin #1 only" : "Reinstate this same permanent certificate"}
                           >
-                            <RotateCcw size={13} />
+                            {isAdmin1 ? <RotateCcw size={13} /> : <LockKeyhole size={13} aria-hidden="true" />}
                             Reinstate
                           </button>
                         )}
 
+                      {issuedRequest && (
+                        <button
+                          type="button"
+                          className="admin-action-btn"
+                          onClick={(event) => openCertificateView(
+                            request,
+                            event.currentTarget,
+                          )}
+                          disabled={busyRequestId !== null || isBusy || isHistoryLoading}
+                          title="View official certificate (Admin #1 and Admin #2)"
+                        >
+                          <Eye size={13} />
+                          View
+                        </button>
+                      )}
                       {issuedRequest && (
                         <button
                           type="button"
@@ -1957,7 +2074,7 @@ function AdminCertificateManagementSection() {
           </div>
         </div>
       )}
-      {historyTarget && (
+      {historyTarget && historyMode === 'history' && (
         <div
           className="admin-lifecycle-overlay"
           role="presentation"
@@ -2239,6 +2356,158 @@ function AdminCertificateManagementSection() {
             </div>
           </div>
         </div>
+      )}
+      {historyTarget && historyMode === 'view' && createPortal(
+        <div
+          className="certificate-preview-overlay"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closeHistory();
+            }
+          }}
+        >
+          <div
+            ref={historyDialogRef}
+            className="certificate-preview-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-certificate-view-title"
+            aria-describedby="admin-certificate-view-description"
+          >
+            <div className="certificate-preview-dialog-head">
+              <div>
+                <p className="certificate-section-kicker">
+                  {isCertificateRevoked
+                    ? 'Revoked historical record'
+                    : 'Official issued record'}
+                </p>
+                <h2 id="admin-certificate-view-title">
+                  USC Alpha Membership Certificate
+                </h2>
+                <p
+                  id="admin-certificate-view-description"
+                  className="admin-lifecycle-description"
+                >
+                  Official certificate preview using the latest validated
+                  document revision.
+                </p>
+                {historyRows[0] && (
+                  <p>
+                    Current document revision: {historyRows[0].current_document_revision}
+                  </p>
+                )}
+              </div>
+
+              <div className="certificate-preview-dialog-actions">
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  disabled={
+                    isHistoryLoading ||
+                    Boolean(historyError) ||
+                    !certificateDocumentData ||
+                    isCertificateRevoked
+                  }
+                  title={
+                    isCertificateRevoked
+                      ? 'Printing is disabled for revoked certificates'
+                      : 'Print official membership certificate'
+                  }
+                >
+                  <Printer size={14} strokeWidth={1.7} />
+                  Print Certificate
+                </button>
+              </div>
+
+              <button
+                ref={historyCloseRef}
+                type="button"
+                className="certificate-preview-close"
+                aria-label="Close certificate preview"
+                onClick={closeHistory}
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+
+            {!isHistoryLoading &&
+              !historyError &&
+              isCertificateRevoked && (
+                <div
+                  className="admin-certificate-history-error"
+                  role="alert"
+                >
+                  <AlertTriangle size={18} aria-hidden="true" />
+                  <div>
+                    <p>
+                      This certificate is REVOKED. It is displayed for
+                      historical administrative reference only and is not
+                      valid for presentation. Printing is disabled.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+            {isHistoryLoading && (
+              <div
+                className="admin-certificate-history-state"
+                role="status"
+                aria-live="polite"
+              >
+                <Loader2 size={19} className="encoding-busy-icon" />
+                <span>Loading official certificate...</span>
+              </div>
+            )}
+
+            {historyError && (
+              <div className="admin-certificate-history-error" role="alert">
+                <AlertTriangle size={18} aria-hidden="true" />
+                <div>
+                  <p>{historyError}</p>
+                  <button
+                    type="button"
+                    className="admin-certificate-history-retry"
+                    onClick={() => {
+                      if (historyTarget.certificate_id) {
+                        void loadHistory(historyTarget.certificate_id);
+                      }
+                    }}
+                    disabled={isHistoryLoading}
+                  >
+                    Retry
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {!isHistoryLoading &&
+              !historyError &&
+              !certificateDocumentData && (
+                <div
+                  className="admin-certificate-history-empty"
+                  role="alert"
+                >
+                  <AlertTriangle size={19} aria-hidden="true" />
+                  <p>
+                    The official certificate cannot be displayed because
+                    its original issuance or corrected document details
+                    could not be verified. No design-preview certificate
+                    will be substituted.
+                  </p>
+                </div>
+              )}
+
+            {!isHistoryLoading &&
+              !historyError &&
+              certificateDocumentData && (
+                <div className="certificate-print-root">
+                  <CertificateDocument data={certificateDocumentData} />
+                </div>
+              )}
+          </div>
+        </div>,
+        document.body,
       )}
     </div>
   );

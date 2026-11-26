@@ -1,23 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import MemberAccessModal from '@/components/MemberAccessModal';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useMemberAuth } from '@/hooks/useMemberAuth';
 
 function MemberAccessFlow() {
-  const { status, signIn, register, requestPasswordReset, signOut } = useMemberAuth();
-
-  const handleAdministratorAccess = async () => {
-    const signedOut = await signOut();
-
-    if (!signedOut) {
-      return {
-        ok: false,
-        error: 'We could not confirm that this browser session was signed out. Please try again.',
-      };
-    }
-
-    window.location.hash = 'private';
-    return { ok: true, error: null };
-  };
+  const { status, signIn, register, requestPasswordReset } = useMemberAuth();
+  const { signIn: adminSignIn } = useAdminAuth();
+  const [isAdministratorMode, setIsAdministratorMode] = useState(false);
 
   useEffect(() => {
     const currentRoute = window.location.hash
@@ -25,14 +14,22 @@ function MemberAccessFlow() {
       .split('?')[0]
       .split('/')[0];
 
-    if (status === 'authorized' && currentRoute === 'login') {
+    if (
+      status === 'authorized' &&
+      currentRoute === 'login' &&
+      !isAdministratorMode
+    ) {
       window.location.hash = 'member';
     }
-  }, [status]);
+  }, [status, isAdministratorMode]);
 
   return (
     <MemberAccessModal
-      onAdministratorAccess={handleAdministratorAccess}
+      onAdminModeChange={setIsAdministratorMode}
+      onAdminSignIn={adminSignIn}
+      onAdminAuthenticated={() => {
+        window.location.hash = 'private';
+      }}
       onClose={() => {
         window.location.hash = '';
       }}

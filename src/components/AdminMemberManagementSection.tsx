@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Copy, Loader2, PencilLine, RefreshCw, Search, UserCheck, UserPlus, UserX, X } from 'lucide-react';
+import { AlertTriangle, Copy, Loader2, LockKeyhole, PencilLine, RefreshCw, Search, UserCheck, UserPlus, UserX, X } from 'lucide-react';
 import MemberEncodingForm, {
   applyOutcomeToSession,
   isMembershipType,
@@ -10,6 +10,7 @@ import MemberEncodingForm, {
   type RegisteredSubmission,
 } from '@/components/MemberEncodingForm';
 import { supabase } from '@/lib/supabase';
+import type { AdminRole } from '@/hooks/useAdminAuth';
 
 type AdminMasterMemberRow = {
   member_id: string;
@@ -38,6 +39,19 @@ type AdminMemberRegistrationStatus = {
   registration_claim_status: RegistrationClaimStatus;
 };
 
+type AdminMemberAuthorizationStatus = {
+  member_id: string;
+  account_linked: boolean;
+  authorization_role: 'MEMBER' | 'ADMIN_1' | 'ADMIN_2' | null;
+};
+
+type AdminRoleChangeTarget = {
+  memberId: string;
+  memberName: string;
+  promoteToAdmin2: boolean;
+  previousRole: 'MEMBER' | 'ADMIN_2';
+};
+
 const MEMBERSHIP_MONTH_LABELS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -62,7 +76,12 @@ function formatMembershipMonth(record: AdminMasterMemberRow): string {
   return monthLabel;
 }
 
-function AdminMemberManagementSection() {
+interface AdminMemberManagementSectionProps {
+  role: AdminRole | null;
+}
+
+function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProps) {
+  const isAdmin1 = role === 'ADMIN_1';
   const [records, setRecords] = useState<AdminMasterMemberRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -85,6 +104,17 @@ function AdminMemberManagementSection() {
   const lifecycleTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [registrationStatus, setRegistrationStatus] = useState<AdminMemberRegistrationStatus | null>(null);
+  const [adminAuthorizationStatus, setAdminAuthorizationStatus] =
+    useState<AdminMemberAuthorizationStatus | null>(null);
+  const [adminAuthorizationStatusLoading, setAdminAuthorizationStatusLoading] = useState(false);
+  const [adminAuthorizationStatusError, setAdminAuthorizationStatusError] = useState<string | null>(null);
+  const adminAuthorizationStatusRequestRef = useRef(0);
+  const [adminRoleChangeTarget, setAdminRoleChangeTarget] =
+    useState<AdminRoleChangeTarget | null>(null);
+  const [adminRoleChangeBusy, setAdminRoleChangeBusy] = useState(false);
+  const [adminRoleChangeError, setAdminRoleChangeError] = useState<string | null>(null);
+  const [adminRoleChangeNotice, setAdminRoleChangeNotice] = useState<string | null>(null);
+  const adminRoleChangeInFlightRef = useRef(false);
   const [registrationStatusLoading, setRegistrationStatusLoading] = useState(false);
   const [registrationStatusError, setRegistrationStatusError] = useState<string | null>(null);
   const [registrationActionBusy, setRegistrationActionBusy] = useState<'generate' | 'revoke' | null>(null);
@@ -196,6 +226,98 @@ function AdminMemberManagementSection() {
     }
   }, [selectedMemberId]);
 
+  const loadAdminAuthorizationStatus = useCallback(async (
+    memberId: string,
+  ): Promise<AdminMemberAuthorizationStatus | null> => {
+    if (role !== 'ADMIN_1') return null;
+
+    const requestId = ++adminAuthorizationStatusRequestRef.current;
+    setAdminAuthorizationStatusLoading(true);
+    setAdminAuthorizationStatusError(null);
+
+    try {
+      const { data, error } = await supabase.rpc(
+        'get_admin_member_authorization_status',
+        { p_member_id: memberId },
+      );
+
+      if (error) throw error;
+
+      if (
+        !Array.isArray(data) ||
+        data.length !== 1 ||
+        typeof data[0] !== 'object' ||
+        data[0] === null ||
+        Array.isArray(data[0])
+      ) {
+        throw new Error('The administrator status RPC did not return exactly one record.');
+      }
+
+      const result = data[0] as Record<string, unknown>;
+      const accountLinked = result.account_linked;
+      const authorizationRole = result.authorization_role;
+
+      const validAuthorizationRole =
+        authorizationRole === null ||
+        authorizationRole === 'MEMBER' ||
+        authorizationRole === 'ADMIN_1' ||
+        authorizationRole === 'ADMIN_2';
+
+      if (
+        result.member_id !== memberId ||
+        typeof accountLinked !== 'boolean' ||
+        !validAuthorizationRole
+      ) {
+        throw new Error('The administrator status RPC returned an incomplete or mismatched record.');
+      }
+
+      const validatedStatus: AdminMemberAuthorizationStatus = {
+        member_id: memberId,
+        account_linked: accountLinked,
+        authorization_role: authorizationRole,
+      };
+
+      if (requestId !== adminAuthorizationStatusRequestRef.current) return null;
+
+      setAdminAuthorizationStatus(validatedStatus);
+      return validatedStatus;
+    } catch (cause) {
+      console.error('Unable to retrieve administrator role status:', cause);
+
+      if (requestId === adminAuthorizationStatusRequestRef.current) {
+        setAdminAuthorizationStatus(null);
+        setAdminAuthorizationStatusError(
+          'Administrator role status could not be loaded. Please refresh and try again.',
+        );
+      }
+
+      return null;
+    } finally {
+      if (requestId === adminAuthorizationStatusRequestRef.current) {
+        setAdminAuthorizationStatusLoading(false);
+      }
+    }
+  }, [role]);
+
+  useEffect(() => {
+    if (!selectedMemberId || role !== 'ADMIN_1') {
+      adminAuthorizationStatusRequestRef.current += 1;
+      setAdminAuthorizationStatus(null);
+      setAdminAuthorizationStatusLoading(false);
+      setAdminAuthorizationStatusError(null);
+      setAdminRoleChangeTarget(null);
+      setAdminRoleChangeError(null);
+      setAdminRoleChangeNotice(null);
+      return;
+    }
+
+    void loadAdminAuthorizationStatus(selectedMemberId);
+
+    return () => {
+      adminAuthorizationStatusRequestRef.current += 1;
+    };
+  }, [selectedMemberId, role, loadAdminAuthorizationStatus]);
+
   useEffect(() => {
     if (!selectedMemberId) return;
 
@@ -267,10 +389,14 @@ function AdminMemberManagementSection() {
     trigger: HTMLButtonElement,
   ): void => {
     if (
+      !isAdmin1 ||
       lifecycleInFlightRef.current ||
       registrationActionInFlightRef.current ||
       loadingEditMemberId !== null ||
-      isEncodingFormOpen
+      isEncodingFormOpen ||
+      adminRoleChangeTarget !== null ||
+      adminRoleChangeInFlightRef.current ||
+      adminRoleChangeBusy
     ) {
       return;
     }
@@ -322,7 +448,7 @@ function AdminMemberManagementSection() {
 
   const handleConfirmLifecycleChange = async (): Promise<void> => {
     const target = lifecycleTarget;
-    if (!target || lifecycleInFlightRef.current) return;
+    if (!isAdmin1 || !target || lifecycleInFlightRef.current || adminRoleChangeTarget !== null || adminRoleChangeInFlightRef.current || adminRoleChangeBusy) return;
 
     lifecycleInFlightRef.current = true;
     setLifecycleBusyMemberId(target.memberId);
@@ -419,6 +545,256 @@ function AdminMemberManagementSection() {
     }
   };
 
+  const reconcileAdminRoleChange = async (
+    target: AdminRoleChangeTarget,
+    nextRole: 'MEMBER' | 'ADMIN_2',
+  ): Promise<boolean> => {
+    const latestStatus = await loadAdminAuthorizationStatus(target.memberId);
+
+    if (selectedMemberId !== target.memberId) return false;
+
+    if (latestStatus?.authorization_role === nextRole) {
+      setAdminRoleChangeTarget(null);
+      setAdminRoleChangeError(null);
+      setAdminRoleChangeNotice(
+        `${target.memberName} (${target.memberId}) is confirmed as ${nextRole}. The refreshed administrator role status confirms the result.`,
+      );
+      return true;
+    }
+
+    setAdminRoleChangeError(
+      'The role-change outcome could not be confirmed. Review the refreshed administrator role status before trying again.',
+    );
+    return false;
+  };
+
+  const handleOpenAdminRoleChange = (promoteToAdmin2: boolean): void => {
+    if (
+      !isAdmin1 ||
+      !selectedMemberId ||
+      adminRoleChangeInFlightRef.current ||
+      adminRoleChangeTarget !== null ||
+      revokeConfirmationOpen ||
+      lifecycleTarget !== null ||
+      lifecycleBusyMemberId !== null ||
+      registrationActionInFlightRef.current ||
+      registrationActionBusy !== null ||
+      loadingEditMemberId !== null ||
+      isEncodingFormOpen
+    ) {
+      return;
+    }
+
+    const currentRegistrationStatus =
+      registrationStatus?.member_id === selectedMemberId
+        ? registrationStatus
+        : null;
+
+    const currentAuthorizationStatus =
+      adminAuthorizationStatus?.member_id === selectedMemberId
+        ? adminAuthorizationStatus
+        : null;
+
+    if (!currentRegistrationStatus || !currentAuthorizationStatus) {
+      setAdminRoleChangeError(
+        'Load the latest member and administrator role status before continuing.',
+      );
+      return;
+    }
+
+    if (
+      !currentRegistrationStatus.member_active ||
+      !currentRegistrationStatus.account_linked ||
+      !currentAuthorizationStatus.account_linked
+    ) {
+      setAdminRoleChangeError(
+        'This operation requires an active Master Member with a linked online account.',
+      );
+      return;
+    }
+
+    const expectedRole = promoteToAdmin2 ? 'MEMBER' : 'ADMIN_2';
+
+    if (currentAuthorizationStatus.authorization_role !== expectedRole) {
+      setAdminRoleChangeError(
+        'The administrator role has changed or does not match the requested action. Refresh the role status before continuing.',
+      );
+      void loadAdminAuthorizationStatus(selectedMemberId);
+      return;
+    }
+
+    const selectedRecord = records.find(
+      (record) => record.member_id === selectedMemberId,
+    );
+
+    if (!selectedRecord) {
+      setAdminRoleChangeError(
+        'The selected Master Member could not be found. Refresh the Master Member List.',
+      );
+      return;
+    }
+
+    setAdminRoleChangeError(null);
+    setAdminRoleChangeNotice(null);
+
+    setAdminRoleChangeTarget({
+      memberId: selectedMemberId,
+      memberName: getFullMemberName(selectedRecord),
+      promoteToAdmin2,
+      previousRole: currentAuthorizationStatus.authorization_role,
+    });
+  };
+
+  const handleConfirmAdminRoleChange = async (): Promise<void> => {
+    const target = adminRoleChangeTarget;
+
+    if (!target || !isAdmin1 || adminRoleChangeInFlightRef.current) return;
+
+    if (selectedMemberId !== target.memberId) {
+      setAdminRoleChangeError(
+        'The selected member has changed. Close this confirmation and review the current member.',
+      );
+      return;
+    }
+
+    const currentRegistrationStatus =
+      registrationStatus?.member_id === target.memberId
+        ? registrationStatus
+        : null;
+
+    const currentAuthorizationStatus =
+      adminAuthorizationStatus?.member_id === target.memberId
+        ? adminAuthorizationStatus
+        : null;
+
+    if (
+      !currentRegistrationStatus ||
+      !currentAuthorizationStatus ||
+      !currentRegistrationStatus.member_active ||
+      !currentRegistrationStatus.account_linked ||
+      !currentAuthorizationStatus.account_linked ||
+      currentAuthorizationStatus.authorization_role !== target.previousRole
+    ) {
+      setAdminRoleChangeError(
+        'The member or administrator role status is no longer eligible for this operation. Refresh the status and review it before continuing.',
+      );
+      void loadRegistrationStatus(target.memberId);
+      void loadAdminAuthorizationStatus(target.memberId);
+      return;
+    }
+
+    adminRoleChangeInFlightRef.current = true;
+    setAdminRoleChangeBusy(true);
+    setAdminRoleChangeError(null);
+    setAdminRoleChangeNotice(null);
+
+    const nextRole: 'MEMBER' | 'ADMIN_2' =
+      target.promoteToAdmin2 ? 'ADMIN_2' : 'MEMBER';
+
+    try {
+      const { data, error, status } = await supabase.rpc(
+        'set_member_admin_2_by_admin_1',
+        {
+          p_member_id: target.memberId,
+          p_promote_to_admin_2: target.promoteToAdmin2,
+        },
+      );
+
+      if (error) {
+        console.error('Admin #1 role-change RPC returned an error:', {
+          code: error.code,
+          message: error.message,
+          status,
+        });
+
+        const uncertainResponse =
+          !Number.isInteger(status) ||
+          status < 400 ||
+          status >= 500 ||
+          status === 408 ||
+          status === 425 ||
+          status === 429;
+
+        if (uncertainResponse) {
+          await reconcileAdminRoleChange(target, nextRole);
+        } else {
+          setAdminRoleChangeError(
+            'The database rejected this administrator role change. No successful change was confirmed. Review the member status before trying again.',
+          );
+        }
+
+        return;
+      }
+
+      const resultRows = Array.isArray(data) ? data : [];
+      const result =
+        resultRows.length === 1 &&
+        typeof resultRows[0] === 'object' &&
+        resultRows[0] !== null &&
+        !Array.isArray(resultRows[0])
+          ? resultRows[0] as Record<string, unknown>
+          : null;
+
+      const validPreviousRole =
+        result?.previous_authorization_role === 'MEMBER' ||
+        result?.previous_authorization_role === 'ADMIN_2';
+
+      const expectedPreviousRole =
+        result?.changed === true
+          ? result.previous_authorization_role === target.previousRole
+          : result?.previous_authorization_role === nextRole;
+
+      const validResult =
+        result !== null &&
+        result.member_id === target.memberId &&
+        validPreviousRole &&
+        result.new_authorization_role === nextRole &&
+        typeof result.changed === 'boolean' &&
+        expectedPreviousRole;
+
+      if (!validResult) {
+        console.error('Admin #1 role-change RPC returned an unexpected result:', data);
+        await reconcileAdminRoleChange(target, nextRole);
+        return;
+      }
+
+      const refreshedStatus = await loadAdminAuthorizationStatus(target.memberId);
+
+      if (selectedMemberId !== target.memberId) return;
+
+      if (refreshedStatus?.authorization_role === nextRole) {
+        setAdminRoleChangeTarget(null);
+        setAdminRoleChangeError(null);
+        setAdminRoleChangeNotice(
+          result.changed === true
+            ? `${target.memberName} (${target.memberId}) is now ${nextRole}. The database response and refreshed role status agree.`
+            : `${target.memberName} (${target.memberId}) already has the ${nextRole} role. The refreshed database status confirms it.`,
+        );
+      } else if (!refreshedStatus) {
+        setAdminAuthorizationStatusError(null);
+        setAdminAuthorizationStatus({
+          ...currentAuthorizationStatus,
+          authorization_role: nextRole,
+        });
+        setAdminRoleChangeTarget(null);
+        setAdminRoleChangeNotice(
+          `The database confirmed ${target.memberName} (${target.memberId}) as ${nextRole}. Automatic status refresh was unavailable; use Refresh status to verify again.`,
+        );
+      } else {
+        setAdminRoleChangeTarget(null);
+        setAdminRoleChangeError(
+          `The database accepted the role-change request, but the refreshed status now shows ${refreshedStatus.authorization_role ?? 'no linked role'}. Review the current status before taking further action.`,
+        );
+      }
+    } catch (cause) {
+      console.error('Admin #1 role-change outcome could not be confirmed:', cause);
+      await reconcileAdminRoleChange(target, nextRole);
+    } finally {
+      adminRoleChangeInFlightRef.current = false;
+      setAdminRoleChangeBusy(false);
+    }
+  };
+
   const handleSelectMember = (
     record: AdminMasterMemberRow,
     trigger: HTMLButtonElement,
@@ -428,7 +804,9 @@ function AdminMemberManagementSection() {
       loadingEditMemberId !== null ||
       lifecycleTarget !== null ||
       lifecycleBusyMemberId !== null ||
-      registrationActionInFlightRef.current
+        registrationActionInFlightRef.current ||
+      adminRoleChangeTarget !== null ||
+      adminRoleChangeInFlightRef.current
     ) {
       return;
     }
@@ -436,9 +814,19 @@ function AdminMemberManagementSection() {
     selectedMemberManageTriggerRef.current = trigger;
     if (selectedMemberId === record.member_id) {
       void loadRegistrationStatus(record.member_id);
+      if (role === 'ADMIN_1') {
+        void loadAdminAuthorizationStatus(record.member_id);
+      }
       return;
     }
     setSelectedMemberId(record.member_id);
+    adminAuthorizationStatusRequestRef.current += 1;
+    setAdminAuthorizationStatus(null);
+    setAdminAuthorizationStatusLoading(false);
+    setAdminAuthorizationStatusError(null);
+    setAdminRoleChangeTarget(null);
+    setAdminRoleChangeError(null);
+    setAdminRoleChangeNotice(null);
     setRegistrationStatus(null);
     setRegistrationStatusLoading(false);
     setRegistrationStatusError(null);
@@ -450,9 +838,16 @@ function AdminMemberManagementSection() {
   };
 
   const handleCloseSelectedMember = (): void => {
-    if (registrationActionInFlightRef.current) return;
+    if (registrationActionInFlightRef.current || adminRoleChangeInFlightRef.current) return;
     registrationStatusRequestRef.current += 1;
+    adminAuthorizationStatusRequestRef.current += 1;
     setSelectedMemberId(null);
+    setAdminAuthorizationStatus(null);
+    setAdminAuthorizationStatusLoading(false);
+    setAdminAuthorizationStatusError(null);
+    setAdminRoleChangeTarget(null);
+    setAdminRoleChangeError(null);
+    setAdminRoleChangeNotice(null);
     setRegistrationStatus(null);
     setRegistrationStatusLoading(false);
     setRegistrationStatusError(null);
@@ -478,7 +873,10 @@ function AdminMemberManagementSection() {
       currentStatus.account_linked ||
       currentStatus.registration_claim_status === 'ACTIVE' ||
       currentStatus.registration_claim_status === 'CONSUMED' ||
-      registrationActionInFlightRef.current
+      registrationActionInFlightRef.current ||
+      adminRoleChangeTarget !== null ||
+      adminRoleChangeInFlightRef.current ||
+      adminRoleChangeBusy
     ) {
       return;
     }
@@ -589,7 +987,10 @@ function AdminMemberManagementSection() {
       registrationStatusLoading ||
       registrationStatus?.member_id !== memberId ||
       registrationStatus.registration_claim_status !== 'ACTIVE' ||
-      registrationActionInFlightRef.current
+      registrationActionInFlightRef.current ||
+      adminRoleChangeTarget !== null ||
+      adminRoleChangeInFlightRef.current ||
+      adminRoleChangeBusy
     ) {
       return;
     }
@@ -709,7 +1110,17 @@ function AdminMemberManagementSection() {
   };
 
   const handleOpenEditMember = async (memberId: string): Promise<void> => {
-    if (editLoadInFlightRef.current || registrationActionInFlightRef.current || isEncodingFormOpen || lifecycleTarget !== null || lifecycleBusyMemberId !== null) {
+    if (
+      !isAdmin1 ||
+      editLoadInFlightRef.current ||
+      registrationActionInFlightRef.current ||
+      isEncodingFormOpen ||
+      lifecycleTarget !== null ||
+      lifecycleBusyMemberId !== null ||
+      adminRoleChangeTarget !== null ||
+      adminRoleChangeInFlightRef.current ||
+      adminRoleChangeBusy
+    ) {
       return;
     }
 
@@ -843,7 +1254,7 @@ function AdminMemberManagementSection() {
           type="button"
           className="directory-encode-btn"
           aria-expanded={isEncodingFormOpen}
-          disabled={isEncodingFormOpen || loadingEditMemberId !== null || lifecycleTarget !== null || lifecycleBusyMemberId !== null || registrationActionBusy !== null}
+          disabled={isEncodingFormOpen || loadingEditMemberId !== null || lifecycleTarget !== null || lifecycleBusyMemberId !== null || registrationActionBusy !== null || adminRoleChangeTarget !== null || adminRoleChangeBusy}
           onClick={() => {
             setEditingMember(null);
             setEditLoadError(null);
@@ -922,7 +1333,7 @@ function AdminMemberManagementSection() {
               if (selectedMemberId) void loadRegistrationStatus(selectedMemberId);
             });
           }}
-          disabled={isLoading || lifecycleBusyMemberId !== null || lifecycleTarget !== null || registrationActionBusy !== null}
+          disabled={isLoading || lifecycleBusyMemberId !== null || lifecycleTarget !== null || registrationActionBusy !== null || adminRoleChangeTarget !== null || adminRoleChangeBusy}
           aria-busy={isLoading}
           title="Refresh the Master Member List"
         >
@@ -1009,7 +1420,7 @@ function AdminMemberManagementSection() {
                       type="button"
                       className={`admin-action-btn admin-manage-btn ${selectedMemberId === record.member_id ? 'admin-manage-btn-selected' : ''}`}
                       onClick={(clickEvent) => handleSelectMember(record, clickEvent.currentTarget)}
-                      disabled={loadingEditMemberId !== null || isEncodingFormOpen || lifecycleTarget !== null || lifecycleBusyMemberId !== null || registrationActionBusy !== null}
+                      disabled={loadingEditMemberId !== null || isEncodingFormOpen || lifecycleTarget !== null || lifecycleBusyMemberId !== null || registrationActionBusy !== null || adminRoleChangeTarget !== null || adminRoleChangeBusy}
                       aria-pressed={selectedMemberId === record.member_id}
                       aria-expanded={selectedMemberId === record.member_id}
                       aria-controls={selectedMemberId === record.member_id ? 'admin-selected-member-panel' : undefined}
@@ -1066,9 +1477,20 @@ function AdminMemberManagementSection() {
             <button
               type="button"
               className="admin-status-refresh"
-              onClick={() => void loadRegistrationStatus(selectedMember.member_id)}
-              disabled={registrationStatusLoading || registrationActionBusy !== null}
-              aria-busy={registrationStatusLoading}
+              onClick={() => {
+                void loadRegistrationStatus(selectedMember.member_id);
+                if (isAdmin1) {
+                  void loadAdminAuthorizationStatus(selectedMember.member_id);
+                }
+              }}
+              disabled={
+                registrationStatusLoading ||
+                adminAuthorizationStatusLoading ||
+                registrationActionBusy !== null ||
+                adminRoleChangeTarget !== null ||
+                adminRoleChangeBusy
+              }
+              aria-busy={registrationStatusLoading || adminAuthorizationStatusLoading}
             >
               <RefreshCw size={13} aria-hidden="true" />
               Refresh status
@@ -1119,7 +1541,195 @@ function AdminMemberManagementSection() {
                 </span>
                 <span className="admin-selected-member-status-hint">One-time registration-code state</span>
               </div>
+
+              <div className="admin-selected-member-status-card admin-administrator-role-card">
+                <span className="admin-selected-member-status-label">Administrator Role</span>
+
+                {!isAdmin1 ? (
+                  <>
+                    <span className="admin-status-pill admin-status-pill-neutral">
+                      <LockKeyhole size={12} aria-hidden="true" /> ADMIN #1 ONLY
+                    </span>
+                    <span className="admin-selected-member-status-hint">
+                      Only Admin #1 can view, promote, or demote administrator roles.
+                    </span>
+                  </>
+                ) : adminAuthorizationStatusLoading ? (
+                  <>
+                    <span className="admin-status-pill admin-status-pill-neutral">LOADING</span>
+                    <span className="admin-selected-member-status-hint">
+                      Checking the linked account's authorization role...
+                    </span>
+                  </>
+                ) : adminAuthorizationStatusError ? (
+                  <>
+                    <span className="admin-status-pill admin-status-pill-inactive">UNAVAILABLE</span>
+                    <span className="admin-selected-member-status-hint">
+                      {adminAuthorizationStatusError}
+                    </span>
+                    <button
+                      type="button"
+                      className="admin-action-btn"
+                      onClick={() => void loadAdminAuthorizationStatus(selectedMember.member_id)}
+                      disabled={adminRoleChangeBusy}
+                    >
+                      <RefreshCw size={13} aria-hidden="true" />
+                      Retry role status
+                    </button>
+                  </>
+                ) : adminAuthorizationStatus?.member_id === selectedMember.member_id ? (
+                  <>
+                    <span className={`admin-status-pill ${
+                      adminAuthorizationStatus.authorization_role === 'ADMIN_1' ||
+                      adminAuthorizationStatus.authorization_role === 'ADMIN_2'
+                        ? 'admin-status-pill-active'
+                        : 'admin-status-pill-neutral'
+                    }`}>
+                      {adminAuthorizationStatus.authorization_role ?? 'NOT LINKED'}
+                    </span>
+
+                    <span className="admin-selected-member-status-hint">
+                      Account authorization role
+                    </span>
+
+                    {adminAuthorizationStatus.authorization_role === 'ADMIN_1' ? (
+                      <span className="admin-selected-member-status-hint">
+                        <LockKeyhole size={12} aria-hidden="true" /> Founder / Admin #1 role is protected.
+                      </span>
+                    ) : !selectedRegistrationStatus.member_active ||
+                      !selectedRegistrationStatus.account_linked ||
+                      !adminAuthorizationStatus.account_linked ? (
+                      <span className="admin-selected-member-status-hint">
+                        An active Master Member with a linked online account is required for role changes.
+                      </span>
+                    ) : adminAuthorizationStatus.authorization_role === 'MEMBER' ? (
+                      <button
+                        type="button"
+                        className="admin-action-btn admin-action-btn-success"
+                        onClick={() => handleOpenAdminRoleChange(true)}
+                        disabled={
+                          adminRoleChangeBusy ||
+                          adminRoleChangeTarget !== null ||
+                          lifecycleTarget !== null ||
+                          lifecycleBusyMemberId !== null ||
+                          registrationActionBusy !== null ||
+                          loadingEditMemberId !== null ||
+                          isEncodingFormOpen
+                        }
+                        title="Promote this linked active member to Admin #2"
+                      >
+                        <UserCheck size={13} aria-hidden="true" />
+                        Promote to Admin #2
+                      </button>
+                    ) : adminAuthorizationStatus.authorization_role === 'ADMIN_2' ? (
+                      <button
+                        type="button"
+                        className="admin-action-btn admin-action-btn-danger"
+                        onClick={() => handleOpenAdminRoleChange(false)}
+                        disabled={
+                          adminRoleChangeBusy ||
+                          adminRoleChangeTarget !== null ||
+                          lifecycleTarget !== null ||
+                          lifecycleBusyMemberId !== null ||
+                          registrationActionBusy !== null ||
+                          loadingEditMemberId !== null ||
+                          isEncodingFormOpen
+                        }
+                        title="Demote this administrator back to MEMBER"
+                      >
+                        <UserX size={13} aria-hidden="true" />
+                        Demote to Member
+                      </button>
+                    ) : (
+                      <span className="admin-selected-member-status-hint">
+                        No eligible linked administrator role is available for this member.
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <span className="admin-status-pill admin-status-pill-neutral">NOT LOADED</span>
+                    <span className="admin-selected-member-status-hint">
+                      Administrator role status is not available yet.
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
+          )}
+
+          {adminRoleChangeTarget && (
+            <div
+              className="admin-role-change-confirmation"
+              role="group"
+              aria-labelledby="admin-role-change-title"
+              aria-busy={adminRoleChangeBusy}
+            >
+              <div>
+                <h4 id="admin-role-change-title">
+                  {adminRoleChangeTarget.promoteToAdmin2
+                    ? 'Promote this member to Admin #2?'
+                    : 'Demote this Admin #2 to MEMBER?'}
+                </h4>
+                <p>
+                  <strong>{adminRoleChangeTarget.memberName}</strong>
+                  {' '}({adminRoleChangeTarget.memberId}) will change from{' '}
+                  <strong>{adminRoleChangeTarget.previousRole}</strong> to{' '}
+                  <strong>{adminRoleChangeTarget.promoteToAdmin2 ? 'ADMIN_2' : 'MEMBER'}</strong>.
+                  The existing Auth account, email, password, and Master Member record will remain unchanged.
+                  Only the authorization role will change.
+                </p>
+              </div>
+
+              <div className="admin-role-change-actions">
+                <button
+                  type="button"
+                  className="admin-lifecycle-cancel"
+                  onClick={() => {
+                    if (adminRoleChangeBusy) return;
+                    setAdminRoleChangeTarget(null);
+                    setAdminRoleChangeError(null);
+                  }}
+                  disabled={adminRoleChangeBusy}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className={`admin-lifecycle-confirm ${
+                    adminRoleChangeTarget.promoteToAdmin2
+                      ? 'admin-lifecycle-confirm-success'
+                      : 'admin-lifecycle-confirm-danger'
+                  }`}
+                  onClick={() => void handleConfirmAdminRoleChange()}
+                  disabled={adminRoleChangeBusy}
+                >
+                  {adminRoleChangeBusy ? (
+                    <>
+                      <Loader2 size={14} className="encoding-busy-icon" aria-hidden="true" />
+                      Updating...
+                    </>
+                  ) : adminRoleChangeTarget.promoteToAdmin2 ? (
+                    'Confirm Promotion'
+                  ) : (
+                    'Confirm Demotion'
+                  )}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {adminRoleChangeError && (
+            <p className="admin-registration-action-error" role="alert">
+              <AlertTriangle size={15} aria-hidden="true" />
+              {adminRoleChangeError}
+            </p>
+          )}
+
+          {adminRoleChangeNotice && (
+            <p className="admin-registration-action-notice" role="status">
+              {adminRoleChangeNotice}
+            </p>
           )}
 
           {selectedRegistrationStatus?.registration_claim_status === 'ACTIVE' && !generatedRegistrationCode && (
@@ -1159,9 +1769,14 @@ function AdminMemberManagementSection() {
               type="button"
               className="admin-action-btn"
               onClick={() => void handleOpenEditMember(selectedMember.member_id)}
-              disabled={loadingEditMemberId !== null || isEncodingFormOpen || lifecycleTarget !== null || lifecycleBusyMemberId !== null || registrationActionBusy !== null}
+              title={!isAdmin1 ? 'Admin #1 only' : 'Edit this Master Member'}
+              disabled={!isAdmin1 || loadingEditMemberId !== null || isEncodingFormOpen || lifecycleTarget !== null || lifecycleBusyMemberId !== null || registrationActionBusy !== null || adminRoleChangeTarget !== null || adminRoleChangeBusy}
             >
-              <PencilLine size={14} aria-hidden="true" />
+              {isAdmin1 ? (
+                <PencilLine size={14} aria-hidden="true" />
+              ) : (
+                <LockKeyhole size={14} aria-hidden="true" />
+              )}
               Edit Member
             </button>
 
@@ -1169,7 +1784,7 @@ function AdminMemberManagementSection() {
               type="button"
               className="admin-action-btn admin-action-btn-success"
               onClick={() => void handleGenerateRegistrationCode()}
-              disabled={!canGenerateRegistrationCode || registrationStatusLoading || registrationActionBusy !== null || lifecycleTarget !== null || lifecycleBusyMemberId !== null}
+              disabled={!canGenerateRegistrationCode || registrationStatusLoading || registrationActionBusy !== null || lifecycleTarget !== null || lifecycleBusyMemberId !== null || adminRoleChangeTarget !== null || adminRoleChangeBusy}
               title={
                 !selectedRegistrationStatus
                   ? 'Load the member status before generating a code.'
@@ -1201,7 +1816,7 @@ function AdminMemberManagementSection() {
                   setRegistrationActionNotice(null);
                   setRevokeConfirmationOpen(true);
                 }}
-                disabled={registrationStatusLoading || registrationActionBusy !== null || lifecycleTarget !== null || lifecycleBusyMemberId !== null}
+                disabled={registrationStatusLoading || registrationActionBusy !== null || lifecycleTarget !== null || lifecycleBusyMemberId !== null || adminRoleChangeTarget !== null || adminRoleChangeBusy}
               >
                 <X size={14} aria-hidden="true" />
                 Revoke Code
@@ -1216,10 +1831,12 @@ function AdminMemberManagementSection() {
                 !(selectedRegistrationStatus?.member_active ?? selectedMember.active),
                 clickEvent.currentTarget,
               )}
-              disabled={!selectedRegistrationStatus || registrationStatusLoading || loadingEditMemberId !== null || isEncodingFormOpen || registrationActionBusy !== null || lifecycleTarget !== null || lifecycleBusyMemberId !== null}
-              title={selectedRegistrationStatus?.member_active ? 'Deactivate this Master Member' : 'Reactivate this Master Member'}
+              disabled={!isAdmin1 || !selectedRegistrationStatus || registrationStatusLoading || loadingEditMemberId !== null || isEncodingFormOpen || registrationActionBusy !== null || lifecycleTarget !== null || lifecycleBusyMemberId !== null || adminRoleChangeTarget !== null || adminRoleChangeBusy}
+              title={!isAdmin1 ? 'Admin #1 only' : selectedRegistrationStatus?.member_active ? 'Deactivate this Master Member' : 'Reactivate this Master Member'}
             >
-              {selectedRegistrationStatus?.member_active ? (
+              {!isAdmin1 ? (
+                <LockKeyhole size={14} aria-hidden="true" />
+              ) : selectedRegistrationStatus?.member_active ? (
                 <UserX size={14} aria-hidden="true" />
               ) : (
                 <UserCheck size={14} aria-hidden="true" />

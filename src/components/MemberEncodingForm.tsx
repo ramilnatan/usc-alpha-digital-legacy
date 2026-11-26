@@ -1343,7 +1343,7 @@ function MemberEncodingForm({
         aria-invalid={Boolean(visibleErrors[field])}
         aria-describedby={visibleErrors[field] ? `encoding-${field}-error` : undefined}
       >
-        {options.includeBlank && <option value="">Selectâ€¦</option>}
+        {options.includeBlank && <option value="">Select...</option>}
         {values.map((value) => (
           <option key={value} value={value}>
             {options.valueLabels?.[value] ?? value}

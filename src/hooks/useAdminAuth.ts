@@ -9,9 +9,12 @@ export type AdminAuthStatus =
   | 'not-authorized'
   | 'session-error';
 
+export type AdminRole = 'ADMIN_1' | 'ADMIN_2';
+
 export interface AdminSignInResult {
   ok: boolean;
   authorized: boolean;
+  role: AdminRole | null;
   /** Outcome-specific, user-safe message; null only on full success. */
   error: string | null;
 }
@@ -22,7 +25,8 @@ export interface AdminSignInResult {
  * clean denial, and failures must never be presented as proof of denial.
  */
 type AuthorizationVerdict =
-  | 'authorized'
+  | 'authorized-admin-1'
+  | 'authorized-admin-2'
   | 'not-authorized'
   | 'verification-failed'
   | 'superseded';
@@ -35,6 +39,7 @@ interface InFlightCheck {
 
 interface AdminAuthState {
   status: AdminAuthStatus;
+  role: AdminRole | null;
   errorMessage: string | null;
   signIn: (email: string, password: string) => Promise<AdminSignInResult>;
   signOut: () => Promise<void>;
@@ -45,7 +50,7 @@ const SESSION_ERROR_MESSAGE =
   'We could not verify your authorization right now. For safety, access stays locked. Please try again.';
 
 const NOT_AUTHORIZED_MESSAGE =
-  'This account is not authorized for the Private View. If you believe this is a mistake, contact the chapter administrator.';
+  'This account is not an administrator account. Only authorized Admin #1 and Admin #2 accounts can access the Private View. Please sign in using an authorized administrator account.';
 
 const SIGNOUT_ERROR_MESSAGE =
   'We could not confirm that this browser session was signed out. Please try again.';
@@ -66,6 +71,7 @@ function describeAuthError(message: string): string {
 export function useAdminAuth(): AdminAuthState {
   const [status, setStatus] = useState<AdminAuthStatus>('restoring-session');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [role, setRole] = useState<AdminRole | null>(null);
   const isMountedRef = useRef(true);
   // Only the newest request may apply its result, and only while no sign-out
   // or newer check happened in the meantime — an older response can never
@@ -84,34 +90,72 @@ export function useAdminAuth(): AdminAuthState {
   const runAuthorizationCheck = useCallback(
     async (requestId: number, epoch: number): Promise<AuthorizationVerdict> => {
       const isCurrentContext = (): boolean =>
-        isMountedRef.current && requestId === requestIdRef.current && epoch === authEpochRef.current;
+        isMountedRef.current &&
+        requestId === requestIdRef.current &&
+        epoch === authEpochRef.current;
 
       setStatus('checking-authorization');
+      setRole(null);
       setErrorMessage(null);
+
       try {
-        const { data, error } = await supabase.rpc('is_current_user_admin_1');
+        const { data: admin1Data, error: admin1Error } =
+          await supabase.rpc('is_current_user_admin_1');
+
         if (!isCurrentContext()) return 'superseded';
-        if (error) {
+
+        if (admin1Error) {
           setStatus('session-error');
           setErrorMessage(SESSION_ERROR_MESSAGE);
           return 'verification-failed';
         }
-        if (data === true) {
+
+        if (admin1Data === true) {
           setStatus('authorized');
+          setRole('ADMIN_1');
           setErrorMessage(null);
-          return 'authorized';
+          return 'authorized-admin-1';
         }
-        if (data === false) {
+
+        if (admin1Data !== false) {
+          setStatus('session-error');
+          setErrorMessage(SESSION_ERROR_MESSAGE);
+          return 'verification-failed';
+        }
+
+        const { data: admin2Data, error: admin2Error } =
+          await supabase.rpc('is_current_user_admin_2');
+
+        if (!isCurrentContext()) return 'superseded';
+
+        if (admin2Error) {
+          setStatus('session-error');
+          setErrorMessage(SESSION_ERROR_MESSAGE);
+          return 'verification-failed';
+        }
+
+        if (admin2Data === true) {
+          setStatus('authorized');
+          setRole('ADMIN_2');
+          setErrorMessage(null);
+          return 'authorized-admin-2';
+        }
+
+        if (admin2Data === false) {
           setStatus('not-authorized');
+          setRole(null);
           setErrorMessage(null);
           return 'not-authorized';
         }
+
         setStatus('session-error');
         setErrorMessage(SESSION_ERROR_MESSAGE);
         return 'verification-failed';
       } catch {
         if (!isCurrentContext()) return 'superseded';
+
         setStatus('session-error');
+        setRole(null);
         setErrorMessage(SESSION_ERROR_MESSAGE);
         return 'verification-failed';
       }
@@ -173,6 +217,7 @@ export function useAdminAuth(): AdminAuthState {
         requestIdRef.current += 1;
         inFlightRef.current = null;
         setStatus('signed-out');
+        setRole(null);
         setErrorMessage(null);
         return;
       }
@@ -189,26 +234,89 @@ export function useAdminAuth(): AdminAuthState {
 
   const signIn = useCallback(
     async (email: string, password: string): Promise<AdminSignInResult> => {
-      // Authentication step: verifies credentials only.
       const { error } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
       });
+
       if (error) {
-        return { ok: false, authorized: false, error: describeAuthError(error.message) };
+        return {
+          ok: false,
+          authorized: false,
+          role: null,
+          error: describeAuthError(error.message),
+        };
       }
-      // Authorization step: a successful password sign-in is NOT yet an
-      // authorized Admin #1 login — only the RPC verdict decides.
+
       const verdict = await verifyAuthorization();
+
       switch (verdict) {
-        case 'authorized':
-          return { ok: true, authorized: true, error: null };
+        case 'authorized-admin-1':
+          return {
+            ok: true,
+            authorized: true,
+            role: 'ADMIN_1',
+            error: null,
+          };
+
+        case 'authorized-admin-2':
+          return {
+            ok: true,
+            authorized: true,
+            role: 'ADMIN_2',
+            error: null,
+          };
+
         case 'not-authorized':
-          return { ok: false, authorized: false, error: NOT_AUTHORIZED_MESSAGE };
-        case 'verification-failed':
-          return { ok: false, authorized: false, error: SESSION_ERROR_MESSAGE };
+        case 'verification-failed': {
+          authEpochRef.current += 1;
+          requestIdRef.current += 1;
+          inFlightRef.current = null;
+
+          let cleanupFailed = false;
+
+          try {
+            const { error: signOutError } =
+              await supabase.auth.signOut({ scope: 'local' });
+
+            cleanupFailed = Boolean(signOutError);
+          } catch {
+            cleanupFailed = true;
+          }
+
+          if (isMountedRef.current) {
+            setRole(null);
+
+            if (cleanupFailed) {
+              setErrorMessage(SIGNOUT_ERROR_MESSAGE);
+            } else {
+              setStatus('signed-out');
+              setErrorMessage(null);
+            }
+          }
+
+          const resultMessage =
+            verdict === 'not-authorized'
+              ? NOT_AUTHORIZED_MESSAGE
+              : SESSION_ERROR_MESSAGE;
+
+          return {
+            ok: false,
+            authorized: false,
+            role: null,
+            error: cleanupFailed
+              ? resultMessage + ' ' + SIGNOUT_ERROR_MESSAGE
+              : resultMessage,
+          };
+        }
+
         case 'superseded':
-          return { ok: false, authorized: false, error: SESSION_ERROR_MESSAGE };
+          return {
+            ok: false,
+            authorized: false,
+            role: null,
+            error: SESSION_ERROR_MESSAGE,
+          };
       }
     },
     [verifyAuthorization],
@@ -233,6 +341,7 @@ export function useAdminAuth(): AdminAuthState {
       // explicitly when the server session was not revoked.
       if (isMountedRef.current) {
         setStatus('signed-out');
+        setRole(null);
         setErrorMessage(revoked ? null : SIGNOUT_ERROR_MESSAGE);
       }
     }
@@ -259,5 +368,5 @@ export function useAdminAuth(): AdminAuthState {
     })();
   }, [verifyAuthorization]);
 
-  return { status, errorMessage, signIn, signOut, retryAuthorization };
+  return { status, role, errorMessage, signIn, signOut, retryAuthorization };
 }

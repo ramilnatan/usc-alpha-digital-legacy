@@ -1,19 +1,21 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronDown, FileCheck2, LayoutDashboard, UsersRound } from 'lucide-react';
 import MemberNavbar from '@/components/MemberNavbar';
 import AdminMemberManagementSection from '@/components/AdminMemberManagementSection';
 import AdminCertificateManagementSection from '@/components/AdminCertificateManagementSection';
+import type { AdminRole } from '@/hooks/useAdminAuth';
 
 type DashboardModule = 'home' | 'member-management' | 'certificate-management';
 
 interface AdminDashboardPageProps {
   onSignOut: () => Promise<void>;
   onBackToCommunity: () => void;
+  role: AdminRole | null;
 }
 
 const FUTURE_MODULE_NAMES = ['USC Alpha Residence', 'Alumni Management', 'Announcements'] as const;
 
-function AdminDashboardPage({ onSignOut, onBackToCommunity }: AdminDashboardPageProps) {
+function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboardPageProps) {
   const [activeModule, setActiveModule] = useState<DashboardModule>('home');
   const [isModuleMenuOpen, setIsModuleMenuOpen] = useState(false);
   const moduleMenuRef = useRef<HTMLDivElement | null>(null);
@@ -186,7 +188,7 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity }: AdminDashboardPage
               </button>
             </div>
 
-            <AdminMemberManagementSection />
+            <AdminMemberManagementSection role={role} />
           </div>
         </section>
       ) : (
@@ -202,7 +204,7 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity }: AdminDashboardPage
               </button>
             </div>
 
-            <AdminCertificateManagementSection />
+            <AdminCertificateManagementSection role={role} />
           </div>
         </section>
       )}

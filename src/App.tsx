@@ -57,7 +57,7 @@ function PublicLandingPage({ onNavigateToLogin }: { onNavigateToLogin: () => voi
 }
 
 function AdminArea() {
-  const { status, errorMessage, signIn, signOut, retryAuthorization } = useAdminAuth();
+  const { status, role, errorMessage, signIn, signOut, retryAuthorization } = useAdminAuth();
   const navigateToSite = () => {
     window.location.hash = '';
   };
@@ -67,7 +67,7 @@ function AdminArea() {
     case 'checking-authorization':
       return <AdminGateScreen kind="loading" onBackToSite={navigateToSite} />;
     case 'authorized':
-      return <AdminPrivateView onSignOut={signOut} isAuthorizedAdmin />;
+      return <AdminPrivateView onSignOut={signOut} isAuthorizedAdmin role={role} />;
     case 'not-authorized':
       return <AdminGateScreen kind="denied" onBackToSite={navigateToSite} />;
     case 'session-error':

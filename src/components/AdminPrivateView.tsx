@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Loader2, RefreshCw, ShieldAlert } from 'lucide-react';
 import CommunityPage from '@/components/CommunityPage';
 import AdminDashboardPage from '@/components/AdminDashboardPage';
+import type { AdminRole } from '@/hooks/useAdminAuth';
 
 type AdminAreaRoute = 'community' | 'dashboard';
 
@@ -13,9 +14,10 @@ function getAdminAreaRouteFromHash(): AdminAreaRoute {
 interface AdminPrivateViewProps {
   onSignOut: () => Promise<void>;
   isAuthorizedAdmin: boolean;
+  role: AdminRole | null;
 }
 
-function AdminPrivateView({ onSignOut, isAuthorizedAdmin }: AdminPrivateViewProps) {
+function AdminPrivateView({ onSignOut, isAuthorizedAdmin, role }: AdminPrivateViewProps) {
   const [adminRoute, setAdminRoute] = useState<AdminAreaRoute>(getAdminAreaRouteFromHash);
 
   useEffect(() => {
@@ -28,6 +30,7 @@ function AdminPrivateView({ onSignOut, isAuthorizedAdmin }: AdminPrivateViewProp
     return (
       <AdminDashboardPage
         onSignOut={onSignOut}
+        role={role}
         onBackToCommunity={() => {
           window.location.hash = '#private';
         }}

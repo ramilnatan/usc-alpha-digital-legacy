@@ -918,6 +918,61 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   outline: 3px solid #967600;
   outline-offset: 3px;
 }
+.admin-administrator-role-card {
+  background: rgba(150,118,0,.045);
+  border-color: rgba(150,118,0,.22);
+}
+.admin-role-change-confirmation {
+  align-items: flex-start;
+  background: rgba(150,118,0,.065);
+  border: 1px solid rgba(150,118,0,.24);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding: 15px;
+}
+.admin-role-change-confirmation h4 {
+  color: #083f2b;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 0;
+}
+.admin-role-change-confirmation p {
+  color: rgba(8,63,43,.78);
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 6px 0 0;
+  max-width: 580px;
+}
+.admin-role-change-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-role-change-actions button { min-height: 40px; }
+.admin-role-change-actions button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+.admin-role-change-actions button:focus-visible {
+  outline: 3px solid #967600;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .admin-role-change-confirmation {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .admin-role-change-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+  .admin-role-change-actions button { width: 100%; }
+}
 .admin-claim-revoke-confirmation { align-items: flex-start; background: rgba(237,28,36,.045); border: 1px solid rgba(237,28,36,.23); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; margin-top: 16px; padding: 15px; }
 .admin-claim-revoke-confirmation h4 { color: #8d242b; font-size: 12px; font-weight: 700; margin: 0; }
 .admin-claim-revoke-confirmation p { color: rgba(87,31,35,.85); font-size: 11px; line-height: 1.6; margin: 6px 0 0; max-width: 580px; }
@@ -1015,6 +1070,50 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .certificate-status-label { color: #967600; font-size: 10px; font-weight: 700; letter-spacing: .14em; margin: 0 0 6px; text-transform: uppercase; }
 .certificate-status-card h3 { color: #083f2b; font-family: 'Playfair Display', serif; font-size: 25px; font-weight: 600; letter-spacing: -.025em; line-height: 1.1; margin: 0; }
 .certificate-status-copy { color: rgba(8,63,43,.62); font-size: 13px; line-height: 1.65; margin: 9px 0 0; max-width: 530px; }
+.certificate-member-status-details {
+  display: grid;
+  gap: 13px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  margin-top: 17px;
+  max-width: 100%;
+}
+.certificate-member-status-details p {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  min-width: 0;
+}
+.certificate-member-status-details p > span {
+  color: #967600;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.certificate-member-status-details code {
+  background: rgba(8,63,43,.045);
+  border: 1px solid rgba(8,63,43,.12);
+  border-radius: 7px;
+  color: #083f2b;
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  padding: 6px 9px;
+}
+.certificate-member-status-details strong {
+  color: #083f2b;
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
 .certificate-status-actions { align-items: stretch; display: flex; flex-direction: column; gap: 9px; min-width: 205px; }
 .certificate-preview-button, .certificate-inactive-button { align-items: center; border-radius: 999px; cursor: pointer; display: inline-flex; font-size: 12px; font-weight: 600; gap: 8px; justify-content: center; padding: 11px 15px; transition: background 180ms ease, border-color 180ms ease, transform 180ms ease; }
 .certificate-preview-button { background: #083f2b; border: 1px solid #083f2b; color: #fff; }

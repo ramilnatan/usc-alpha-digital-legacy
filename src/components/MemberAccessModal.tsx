@@ -9,6 +9,7 @@ import {
   UserRoundPlus,
   X,
 } from 'lucide-react';
+import type { AdminSignInResult } from '@/hooks/useAdminAuth';
 import type {
   MemberAuthResult,
   MemberRegistrationResult,
@@ -16,7 +17,9 @@ import type {
 
 interface MemberAccessModalProps {
   onClose: () => void;
-  onAdministratorAccess: () => Promise<MemberAuthResult>;
+  onAdminModeChange: (active: boolean) => void;
+  onAdminSignIn: (email: string, password: string) => Promise<AdminSignInResult>;
+  onAdminAuthenticated: () => void;
   onAuthenticated: () => void;
   onSignIn: (email: string, password: string) => Promise<MemberAuthResult>;
   onRequestPasswordReset: (email: string) => Promise<MemberAuthResult>;
@@ -29,7 +32,7 @@ interface MemberAccessModalProps {
   ) => Promise<MemberRegistrationResult>;
 }
 
-type AccessMode = 'login' | 'register' | 'forgot-password';
+type AccessMode = 'login' | 'admin-login' | 'register' | 'forgot-password';
 
 function isValidEmail(email: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -37,11 +40,13 @@ function isValidEmail(email: string): boolean {
 
 function MemberAccessModal({
   onClose,
+  onAdminModeChange,
+  onAdminSignIn,
+  onAdminAuthenticated,
   onAuthenticated,
   onSignIn,
   onRequestPasswordReset,
   onRegister,
-  onAdministratorAccess,
 }: MemberAccessModalProps) {
   const [mode, setMode] = useState<AccessMode>('login');
 
@@ -60,33 +65,11 @@ function MemberAccessModal({
   const [error, setError] = useState<string | null>(null);
   const [registrationComplete, setRegistrationComplete] = useState(false);
   const [resetEmailSent, setResetEmailSent] = useState(false);
-  const [administratorAccessError, setAdministratorAccessError] = useState<string | null>(null);
 
   const handleClose = () => {
-    if (!isSubmitting) onClose();
-  };
-
-  const handleAdministratorAccess = async () => {
-    if (isSubmitting) return;
-
-    setError(null);
-    setAdministratorAccessError(null);
-    setIsSubmitting(true);
-
-    try {
-      const result = await onAdministratorAccess();
-
-      if (!result.ok) {
-        setAdministratorAccessError(
-          result.error ?? 'Administrator access could not be opened. Please try again.',
-        );
-      }
-    } catch {
-      setAdministratorAccessError(
-        'We could not switch to administrator access. Please try again.',
-      );
-    } finally {
-      setIsSubmitting(false);
+    if (!isSubmitting) {
+      onAdminModeChange(false);
+      onClose();
     }
   };
 
@@ -94,8 +77,8 @@ function MemberAccessModal({
     if (isSubmitting) return;
 
     setMode(nextMode);
+    onAdminModeChange(nextMode === 'admin-login');
     setError(null);
-    setAdministratorAccessError(null);
     setRegistrationComplete(false);
     setResetEmailSent(false);
     setPassword('');
@@ -165,16 +148,33 @@ function MemberAccessModal({
     setError(null);
     setIsSubmitting(true);
 
+    const isAdminLogin = mode === 'admin-login';
+
     try {
-      const result = await onSignIn(trimmedEmail, password);
+      const result = isAdminLogin
+        ? await onAdminSignIn(trimmedEmail, password)
+        : await onSignIn(trimmedEmail, password);
 
       if (result.ok) {
-        onAuthenticated();
+        if (isAdminLogin) {
+          onAdminAuthenticated();
+        } else {
+          onAuthenticated();
+        }
       } else {
-        setError(result.error ?? 'Member sign-in failed. Please try again.');
+        setError(
+          result.error ??
+            (isAdminLogin
+              ? 'Administrator sign-in failed. Please try again.'
+              : 'Member sign-in failed. Please try again.'),
+        );
       }
     } catch {
-      setError('Member sign-in failed. Please try again.');
+      setError(
+        isAdminLogin
+          ? 'Administrator sign-in failed. Please try again.'
+          : 'Member sign-in failed. Please try again.',
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -273,7 +273,7 @@ function MemberAccessModal({
 
         <div className="member-access-heading">
           <span className="member-access-crest" aria-hidden="true">
-            {mode === 'login' ? (
+            {mode === 'login' || mode === 'admin-login' ? (
               <LockKeyhole size={22} strokeWidth={1.8} />
             ) : (
               <UserRoundPlus size={22} strokeWidth={1.8} />
@@ -281,13 +281,17 @@ function MemberAccessModal({
           </span>
 
           <p className="member-access-kicker">USC Alpha Brotherhood</p>
-          <h2 id="member-access-title">Member Access</h2>
-          <p className="member-access-subtitle">
-            Your connection to the USC Alpha brotherhood and its digital legacy.
+                    <h2 id="member-access-title">
+            {mode === 'admin-login' ? 'Administrator Access' : 'Member Access'}
+          </h2>
+                    <p className="member-access-subtitle">
+            {mode === 'admin-login'
+              ? 'Sign in with your existing authorized administrator account.'
+              : 'Your connection to the USC Alpha brotherhood and its digital legacy.'}
           </p>
         </div>
 
-        {mode !== 'forgot-password' && (
+        {(mode === 'login' || mode === 'register') && (
           <div className="member-access-tabs" role="tablist" aria-label="Member access options">
             <button
               type="button"
@@ -338,14 +342,14 @@ function MemberAccessModal({
               Back to Member Login
             </button>
           </div>
-        ) : mode === 'login' ? (
+        ) : (mode === 'login' || mode === 'admin-login') ? (
           <form onSubmit={handleSignIn} noValidate>
-            <label className="member-access-label" htmlFor="member-login-email">
-              Email Address
+                        <label className="member-access-label" htmlFor={mode === 'admin-login' ? 'admin-login-email' : 'member-login-email'}>
+              {mode === 'admin-login' ? 'Administrator Email Address' : 'Email Address'}
             </label>
 
             <input
-              id="member-login-email"
+              id={mode === 'admin-login' ? 'admin-login-email' : 'member-login-email'}
               className="member-access-input"
               type="email"
               autoComplete="email"
@@ -358,13 +362,13 @@ function MemberAccessModal({
               aria-describedby={error ? 'member-access-error' : undefined}
             />
 
-            <label className="member-access-label" htmlFor="member-login-password">
-              Password
+                        <label className="member-access-label" htmlFor={mode === 'admin-login' ? 'admin-login-password' : 'member-login-password'}>
+              {mode === 'admin-login' ? 'Administrator Password' : 'Password'}
             </label>
 
             <div className="password-input-wrapper member-access-password-wrapper">
               <input
-                id="member-login-password"
+                id={mode === 'admin-login' ? 'admin-login-password' : 'member-login-password'}
                 className="member-access-input"
                 type={showLoginPassword ? 'text' : 'password'}
                 autoComplete="current-password"
@@ -382,7 +386,7 @@ function MemberAccessModal({
                 onClick={() => setShowLoginPassword((visible) => !visible)}
                 aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
                 aria-pressed={showLoginPassword}
-                aria-controls="member-login-password"
+                aria-controls={mode === 'admin-login' ? 'admin-login-password' : 'member-login-password'}
                 disabled={isSubmitting}
               >
                 {showLoginPassword ? (
@@ -393,15 +397,17 @@ function MemberAccessModal({
               </button>
             </div>
 
-            <p className="member-access-switch">
-              <button
-                type="button"
-                onClick={() => changeMode('forgot-password')}
-                disabled={isSubmitting}
-              >
-                Forgot Password?
-              </button>
-            </p>
+            {mode === 'login' && (
+              <p className="member-access-switch">
+                <button
+                  type="button"
+                  onClick={() => changeMode('forgot-password')}
+                  disabled={isSubmitting}
+                >
+                  Forgot Password?
+                </button>
+              </p>
+            )}
 
             {error && (
               <p className="member-access-error" id="member-access-error" role="alert">
@@ -421,16 +427,18 @@ function MemberAccessModal({
                   Verifying...
                 </>
               ) : (
-                'Sign In'
+                mode === 'admin-login' ? 'Admin Sign In' : 'Sign In'
               )}
             </button>
 
-            <p className="member-access-switch">
-              Not registered yet?{' '}
-              <button type="button" onClick={() => changeMode('register')}>
-                Create your account
-              </button>
-            </p>
+            {mode === 'login' && (
+              <p className="member-access-switch">
+                Not registered yet?{' '}
+                <button type="button" onClick={() => changeMode('register')}>
+                  Create your account
+                </button>
+              </p>
+            )}
           </form>
         ) : mode === 'forgot-password' ? (
           resetEmailSent ? (
@@ -684,29 +692,27 @@ function MemberAccessModal({
           </form>
         )}
 
-        <button
-          type="button"
-          className="member-access-admin-link"
-          onClick={() => void handleAdministratorAccess()}
-          disabled={isSubmitting}
-        >
-          {isSubmitting ? (
-            <>
-              <Loader2 className="member-access-spinner" size={15} />
-              Opening administrator access...
-            </>
-          ) : (
-            'Administrator Access'
-          )}
-        </button>
-
-        {administratorAccessError && (
-          <p className="member-access-admin-error" role="alert">
-            <ShieldAlert size={14} />
-            {administratorAccessError}
-          </p>
+        {mode === 'login' && (
+          <button
+            type="button"
+            className="member-access-admin-link"
+            onClick={() => changeMode('admin-login')}
+            disabled={isSubmitting}
+          >
+            Admin Only
+          </button>
         )}
 
+        {mode === 'admin-login' && (
+          <button
+            type="button"
+            className="member-access-admin-link"
+            onClick={() => changeMode('login')}
+            disabled={isSubmitting}
+          >
+            Back to Member Login
+          </button>
+        )}
         <p className="member-access-footer">
           USC Alpha - A Digital Legacy
         </p>
