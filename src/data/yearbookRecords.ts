@@ -5,6 +5,7 @@ export interface YearbookMemberPhoto {
 
 export interface YearbookMember {
   id: string;
+  member_id: string;
   first_name: string;
   middle_name: string | null;
   last_name: string;

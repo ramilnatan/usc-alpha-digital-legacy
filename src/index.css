@@ -674,6 +674,91 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .yearbook-filter-select:disabled { opacity: .5; }
 .yearbook-filter-select option { background: #083f2b; color: #fff; }
 .yearbook-grid { display: grid; gap: 22px; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 40px; }
+.yearbook-collections { display: flex; flex-direction: column; gap: 42px; margin-top: 40px; }
+.yearbook-collection { min-width: 0; }
+.yearbook-collection + .yearbook-collection { border-top: 1px solid rgba(255,213,0,.28); padding-top: 34px; }
+.yearbook-collection-heading { color: #ffd500; font-family: 'Playfair Display', serif; font-size: clamp(1.7rem, 3vw, 2.2rem); font-weight: 600; letter-spacing: -.02em; line-height: 1.15; margin: 0; }
+.yearbook-collection .yearbook-grid { margin-top: 24px; }
+.yearbook-pagination {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+
+.yearbook-pagination-summary {
+  color: rgba(255,255,255,.58);
+  font-size: 12px;
+  margin: 0;
+}
+
+.yearbook-pagination-controls {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.yearbook-pagination-button {
+  align-items: center;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 9px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 600;
+  justify-content: center;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 7px 10px;
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.yearbook-pagination-button:hover:not(:disabled) {
+  background: rgba(255,213,0,.1);
+  border-color: rgba(255,213,0,.65);
+}
+
+.yearbook-pagination-button:focus-visible {
+  outline: 2px solid #ffd500;
+  outline-offset: 2px;
+}
+
+.yearbook-pagination-button.is-current {
+  background: #ffd500;
+  border-color: #ffd500;
+  color: #083f2b;
+  font-weight: 700;
+}
+
+.yearbook-pagination-button:disabled {
+  cursor: not-allowed;
+  opacity: .35;
+}
+
+.yearbook-pagination-ellipsis {
+  color: rgba(255,255,255,.55);
+  font-size: 13px;
+  padding: 0 2px;
+}
+
+@media (max-width: 480px) {
+  .yearbook-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .yearbook-pagination-controls {
+    justify-content: flex-start;
+  }
+}
+
 .yearbook-card { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; cursor: pointer; overflow: hidden; padding: 0; text-align: left; transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
 .yearbook-card:hover, .yearbook-card:focus-visible { border-color: #ffd500; box-shadow: 0 18px 38px rgba(0,0,0,.22); outline: none; transform: translateY(-4px); }
 .yearbook-card-portrait { aspect-ratio: 3 / 4; background: rgba(255,255,255,.04); overflow: hidden; }
@@ -696,12 +781,23 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .yearbook-filter-reset { background: transparent; border: 1px solid rgba(255,213,0,.5); border-radius: 999px; color: #ffd500; cursor: pointer; font-size: 12px; font-weight: 600; margin-top: 18px; padding: 9px 18px; transition: background 180ms ease; }
 .yearbook-filter-reset:hover, .yearbook-filter-reset:focus-visible { background: rgba(255,213,0,.1); outline: none; }
 .yearbook-spread-overlay { align-items: center; background: rgba(2,18,11,.88); backdrop-filter: blur(6px); display: flex; inset: 0; justify-content: center; padding: 20px; position: fixed; z-index: 70; }
-.yearbook-spread { background: #f7f7f2; border-radius: 20px; box-shadow: 0 30px 90px rgba(0,0,0,.5); display: grid; grid-template-columns: minmax(280px, 1fr) minmax(0, 1.3fr); max-height: 92vh; max-width: 1040px; overflow-y: auto; position: relative; width: 100%; }
+.yearbook-spread { background: #f7f7f2; border-radius: 20px; box-shadow: 0 30px 90px rgba(0,0,0,.5); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); max-height: 92vh; max-width: 1136px; overflow-x: hidden; overflow-y: auto; position: relative; width: 100%; }
 .yearbook-spread-close { align-items: center; background: rgba(8,63,43,.85); border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: #fff; cursor: pointer; display: flex; justify-content: center; padding: 8px; position: absolute; right: 18px; top: 18px; transition: background 180ms ease, border-color 180ms ease; z-index: 2; }
 .yearbook-spread-close:hover, .yearbook-spread-close:focus-visible { background: #ed1c24; border-color: #ed1c24; outline: none; }
 .yearbook-spread-page { padding: 36px 34px 34px; }
 .yearbook-spread-left { background: #083f2b; border-radius: 20px 0 0 20px; color: #fff; display: flex; flex-direction: column; }
-.yearbook-spread-portrait { aspect-ratio: 2 / 3; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; margin-bottom: 22px; overflow: hidden; }
+.yearbook-spread-portrait {
+  align-self: center;
+  aspect-ratio: 3 / 4;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 14px;
+  flex: 0 0 auto;
+  margin-bottom: 22px;
+  max-width: 300px;
+  overflow: hidden;
+  width: 100%;
+}
 .yearbook-spread-portrait img { display: block; height: 100%; object-fit: cover; width: 100%; }
 .yearbook-spread-portrait-empty { align-items: center; color: rgba(255,255,255,.3); display: flex; flex-direction: column; gap: 10px; height: 100%; justify-content: center; }
 .yearbook-spread-portrait-empty small { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
@@ -718,6 +814,12 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .yearbook-spread-message section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
 .yearbook-spread-message h5 { color: #967600; font-size: 11px; font-weight: 700; letter-spacing: .12em; margin: 0 0 10px; text-transform: uppercase; }
 .yearbook-spread-message p { color: rgba(8,63,43,.72); font-size: 14px; line-height: 1.75; margin: 0; }
+.yearbook-spread-message .yearbook-story-empty {
+  color: rgba(8,63,43,.48);
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.65;
+}
 .yearbook-spread-message-placeholder { align-items: center; border: 1px dashed rgba(8,63,43,.18); border-radius: 14px; color: rgba(8,63,43,.5); display: flex; flex-direction: column; gap: 12px; margin-top: 24px; padding: 34px 24px; text-align: center; }
 .yearbook-spread-message-placeholder p { color: rgba(8,63,43,.6); font-size: 13px; line-height: 1.7; margin: 0; max-width: 460px; }
 .yearbook-spread-message-placeholder span { color: #967600; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
@@ -763,6 +865,243 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 
 @media (max-width: 480px) {
   .yearbook-grid { grid-template-columns: 1fr; }
+}
+
+/* ---------- USC Alpha Yearbook: 3D page-turn experience ---------- */
+
+.yearbook-spread-close { z-index: 5; }
+
+.yearbook-spread-navigation {
+  align-items: center;
+  background: linear-gradient(180deg, #f7f7f2, #eeede4);
+  border-top: 1px solid rgba(8,63,43,.14);
+  bottom: 0;
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 26px 17px;
+  position: sticky;
+  z-index: 4;
+}
+
+.yearbook-spread-position {
+  color: #967600;
+  font-size: 11px;
+  font-weight: 700;
+  left: calc(50% - 12px);
+  letter-spacing: .12em;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  text-align: right;
+  top: 50%;
+  transform: translate(-100%, -50%);
+  white-space: nowrap;
+  z-index: 5;
+}
+
+.yearbook-spread-nav-button {
+  align-items: center;
+  background: #083f2b;
+  border: 1px solid rgba(150,118,0,.45);
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 9px;
+  justify-content: center;
+  min-height: 40px;
+  padding: 10px 18px;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+
+.yearbook-spread-nav-button:hover:not(:disabled) {
+  background: #0b5038;
+  border-color: #ffd500;
+  transform: translateY(-1px);
+}
+
+.yearbook-spread-nav-button:focus-visible {
+  outline: 3px solid #ffd500;
+  outline-offset: 3px;
+}
+
+.yearbook-spread-nav-button:disabled {
+  cursor: not-allowed;
+  opacity: .35;
+}
+
+.yearbook-turn-sheet {
+  animation-duration: 1500ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(.68,.02,.35,1);
+  bottom: 72px;
+  top: 0;
+  pointer-events: none;
+  position: absolute;
+  transform-style: preserve-3d;
+  width: 50%;
+  will-change: transform;
+  z-index: 3;
+}
+
+.yearbook-turn-sheet-next {
+  animation-name: yearbook-turn-next;
+  left: 50%;
+  transform-origin: left center;
+  width: 50%;
+}
+
+.yearbook-turn-sheet-previous {
+  animation-name: yearbook-turn-previous;
+  left: 0;
+  transform-origin: right center;
+  width: 50%;
+}
+
+.yearbook-turn-sheet-face {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  justify-content: center;
+  overflow: hidden;
+  padding: clamp(22px, 4vw, 44px);
+  position: absolute;
+  text-align: center;
+}
+
+.yearbook-turn-sheet-face::after {
+  border: 1px solid rgba(255,213,0,.32);
+  border-radius: inherit;
+  content: "";
+  inset: 15px;
+  pointer-events: none;
+  position: absolute;
+}
+
+.yearbook-turn-sheet-next .yearbook-turn-sheet-face {
+  border-radius: 0 15px 15px 0;
+}
+
+.yearbook-turn-sheet-previous .yearbook-turn-sheet-face {
+  border-radius: 15px 0 0 15px;
+}
+
+.yearbook-turn-sheet-front {
+  align-items: center;
+  background:
+    radial-gradient(circle at 78% 18%, rgba(255,213,0,.16), transparent 30%),
+    linear-gradient(145deg, #0b5038, #083f2b 58%, #052d20);
+  border: 1px solid rgba(255,213,0,.42);
+  box-shadow: inset 10px 0 24px rgba(0,0,0,.12);
+  color: #fff;
+}
+
+.yearbook-turn-sheet-mark {
+  color: #ffd500;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .32em;
+  position: relative;
+  z-index: 1;
+}
+
+.yearbook-turn-sheet-rule {
+  background: linear-gradient(90deg, transparent, #ffd500, transparent);
+  height: 1px;
+  margin: 22px 0;
+  position: relative;
+  width: 46px;
+  z-index: 1;
+}
+
+.yearbook-turn-sheet-word {
+  color: #fff;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(22px, 3vw, 34px);
+  position: relative;
+  z-index: 1;
+}
+
+.yearbook-turn-sheet-back {
+  align-items: center;
+  background: linear-gradient(145deg, #fffef8, #eeede4);
+  border: 1px solid rgba(8,63,43,.18);
+  color: #083f2b;
+  gap: 13px;
+  transform: rotateY(180deg);
+}
+
+.yearbook-turn-sheet-kicker {
+  color: #967600;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .19em;
+  line-height: 1.5;
+}
+
+.yearbook-turn-sheet-back strong {
+  color: #083f2b;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(21px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.12;
+  max-width: 90%;
+}
+
+.yearbook-turn-sheet-back small {
+  color: rgba(8,63,43,.62);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+@keyframes yearbook-turn-next {
+  0% { box-shadow: 0 8px 16px rgba(0,0,0,.12); transform: rotateY(0deg); }
+  42% { box-shadow: 18px 18px 34px rgba(0,0,0,.28); }
+  100% { box-shadow: 0 4px 12px rgba(0,0,0,.12); transform: rotateY(-180deg); }
+}
+
+@keyframes yearbook-turn-previous {
+  0% { box-shadow: 0 8px 16px rgba(0,0,0,.12); transform: rotateY(0deg); }
+  42% { box-shadow: -18px 18px 34px rgba(0,0,0,.28); }
+  100% { box-shadow: 0 4px 12px rgba(0,0,0,.12); transform: rotateY(180deg); }
+}
+
+@media (max-width: 760px) {
+  .yearbook-spread { perspective: 1400px; transform-style: preserve-3d; }
+  .yearbook-turn-sheet { left: 0; width: 100%; }
+  .yearbook-turn-sheet-next { animation-name: yearbook-turn-next-mobile; transform-origin: center top; left: 0; width: 100%; }
+  .yearbook-turn-sheet-previous { animation-name: yearbook-turn-previous-mobile; transform-origin: center bottom; left: 0; width: 100%; }
+  .yearbook-turn-sheet-back { transform: rotateX(180deg); }
+  .yearbook-spread-navigation { padding: 14px 18px 16px; }
+  .yearbook-spread-nav-button { min-width: 116px; }
+}
+
+@keyframes yearbook-turn-next-mobile {
+  0% { box-shadow: 0 8px 16px rgba(0,0,0,.12); transform: rotateX(0deg); }
+  45% { box-shadow: 0 20px 34px rgba(0,0,0,.26); }
+  100% { box-shadow: 0 4px 12px rgba(0,0,0,.12); transform: rotateX(-180deg); }
+}
+
+@keyframes yearbook-turn-previous-mobile {
+  0% { box-shadow: 0 8px 16px rgba(0,0,0,.12); transform: rotateX(0deg); }
+  45% { box-shadow: 0 -20px 34px rgba(0,0,0,.26); }
+  100% { box-shadow: 0 4px 12px rgba(0,0,0,.12); transform: rotateX(180deg); }
+}
+
+@media (max-width: 480px) {
+  .yearbook-spread-navigation { gap: 10px; padding: 12px 12px 14px; flex-wrap: wrap; }
+  .yearbook-spread-position { flex: 0 0 100%; left: auto; order: 3; padding: 0; position: static; text-align: center; transform: none; }
+  .yearbook-spread-nav-button { flex: 1; min-width: 0; padding: 10px 12px; }
+  .yearbook-turn-sheet-face { padding: 20px; }
 }
 
 /* ---------- Private member events ---------- */
