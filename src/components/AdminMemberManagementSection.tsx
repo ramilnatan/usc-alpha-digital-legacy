@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Copy, Loader2, LockKeyhole, PencilLine, RefreshCw, Search, UserCheck, UserPlus, UserX, X } from 'lucide-react';
+import AdminMemberPhotoEditor from '@/components/AdminMemberPhotoEditor';
 import MemberEncodingForm, {
   applyOutcomeToSession,
   isMembershipType,
@@ -1471,6 +1472,14 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
               Close
             </button>
           </div>
+
+          {isAdmin1 && (
+            <AdminMemberPhotoEditor
+              key={selectedMember.member_id}
+              memberId={selectedMember.member_id}
+              memberName={getFullMemberName(selectedMember)}
+            />
+          )}
 
           <div className="admin-selected-member-status-heading">
             <h4>Membership and Account Status</h4>

@@ -38,9 +38,12 @@ function toYearbookMember(record: PrivateYearbookRpcRecord): YearbookMember {
     membership_type: record.membership_type,
     membership_year: record.membership_year,
     membership_month: record.membership_month,
-    // Private storage paths are not browser image URLs.
-    // Portraits remain on the designed placeholder until secure access is implemented.
-    photo: null,
+    photo: record.photo_storage_path
+      ? {
+          storage_path: record.photo_storage_path,
+          alt_text: null,
+        }
+      : null,
     biography: record.biography,
     personal_reflections: record.personal_reflections,
     message_to_future_generations: record.message_to_future_generations,

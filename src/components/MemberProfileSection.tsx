@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
+  Camera,
   BriefcaseBusiness,
   CheckCircle2,
   Loader2,
@@ -16,6 +17,8 @@ import {
   type MemberProfileFormValues,
   type MemberProfessionalProfileFormValues,
 } from '@/hooks/useMemberProfile';
+import { useMemberPhotoUrl } from '@/hooks/useMemberPhotoUrl';
+import { uploadMemberPhoto } from '@/lib/memberPhotos';
 
 interface MemberProfileSectionProps {
   onBack: () => void;
@@ -97,6 +100,16 @@ function MemberProfileSection({ onBack }: MemberProfileSectionProps) {
   const [professionalValues, setProfessionalValues] = useState<MemberProfessionalProfileFormValues | null>(null);
   const [personalSaveSuccess, setPersonalSaveSuccess] = useState(false);
   const [professionalSaveSuccess, setProfessionalSaveSuccess] = useState(false);
+  const [photoStoragePath, setPhotoStoragePath] = useState<string | null>(null);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+  const [photoUploadError, setPhotoUploadError] = useState<string | null>(null);
+  const [photoUploadNotice, setPhotoUploadNotice] = useState<string | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
+  const {
+    photoUrl,
+    isLoading: isPhotoLoading,
+    loadError: photoLoadError,
+  } = useMemberPhotoUrl(photoStoragePath);
 
   useEffect(() => {
     if (profile) setPersonalValues(toMemberProfileFormValues(profile));
@@ -105,6 +118,10 @@ function MemberProfileSection({ onBack }: MemberProfileSectionProps) {
   useEffect(() => {
     setProfessionalValues(toMemberProfessionalProfileFormValues(professionalProfile));
   }, [professionalProfile]);
+
+  useEffect(() => {
+    setPhotoStoragePath(profile?.current_photo_storage_path ?? null);
+  }, [profile?.current_photo_storage_path]);
 
   const updatePersonalValue = <K extends keyof MemberProfileFormValues>(key: K, value: MemberProfileFormValues[K]) => {
     setPersonalValues((current) => current ? { ...current, [key]: value } : current);
@@ -124,6 +141,34 @@ function MemberProfileSection({ onBack }: MemberProfileSectionProps) {
   const handleProfessionalSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (professionalValues) setProfessionalSaveSuccess(await saveProfessionalProfile(professionalValues));
+  };
+
+  const handlePhotoUpload = async (file: File): Promise<void> => {
+    if (!profile || isUploadingPhoto) return;
+
+    setIsUploadingPhoto(true);
+    setPhotoUploadError(null);
+    setPhotoUploadNotice(null);
+
+    try {
+      const result = await uploadMemberPhoto(profile.member_id, file);
+
+      setPhotoStoragePath(result.storagePath);
+
+      setPhotoUploadNotice(
+        result.previousPhotoCleanupFailed
+          ? 'Your new photo is saved, but the previous image could not be removed automatically.'
+          : 'Your member photo has been updated successfully.',
+      );
+    } catch (error) {
+      setPhotoUploadError(
+        error instanceof Error
+          ? error.message
+          : 'Unable to upload your member photo. Please try again.',
+      );
+    } finally {
+      setIsUploadingPhoto(false);
+    }
   };
 
   const fullName = profile
@@ -215,6 +260,77 @@ function MemberProfileSection({ onBack }: MemberProfileSectionProps) {
                 <span>{membershipLabel}</span>
                 <span>Survival Year {profile.membership_year}</span>
                 <span>Original Chapter: {originalChapter}</span>
+              </div>
+              <div
+                className="member-profile-photo-column"
+                aria-busy={isPhotoLoading || isUploadingPhoto}
+              >
+                <div className="member-profile-photo-frame">
+                  {photoUrl ? (
+                    <img src={photoUrl} alt={`${fullName} member portrait`} />
+                  ) : isPhotoLoading ? (
+                    <Loader2 className="member-profile-photo-loading" size={28} aria-label="Loading member portrait" />
+                  ) : (
+                    <div className="member-profile-photo-placeholder">
+                      <UserRound size={36} strokeWidth={1.3} aria-hidden="true" />
+                      <span>USC ALPHA</span>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className="member-profile-photo-button"
+                  onClick={() => photoInputRef.current?.click()}
+                  disabled={isUploadingPhoto}
+                >
+                  {isUploadingPhoto ? (
+                    <Loader2 size={15} className="member-profile-spinner" aria-hidden="true" />
+                  ) : (
+                    <Camera size={15} aria-hidden="true" />
+                  )}
+                  {isUploadingPhoto
+                    ? 'Uploading...'
+                    : photoStoragePath
+                      ? 'Change Photo'
+                      : 'Upload Photo'}
+                </button>
+
+                <input
+                  ref={photoInputRef}
+                  className="member-profile-photo-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-label="Choose your member portrait"
+                  disabled={isUploadingPhoto}
+                  onChange={(event) => {
+                    const selectedFile = event.currentTarget.files?.[0];
+                    event.currentTarget.value = '';
+                    if (selectedFile) void handlePhotoUpload(selectedFile);
+                  }}
+                />
+
+                <p className="member-profile-photo-help">
+                  JPEG, PNG or WebP · Max 5 MB
+                </p>
+
+                {photoLoadError && photoStoragePath && (
+                  <p className="member-profile-photo-error" role="alert">
+                    Portrait preview unavailable: {photoLoadError}
+                  </p>
+                )}
+
+                {photoUploadError && (
+                  <p className="member-profile-photo-error" role="alert">
+                    {photoUploadError}
+                  </p>
+                )}
+
+                {photoUploadNotice && (
+                  <p className="member-profile-photo-notice" role="status">
+                    {photoUploadNotice}
+                  </p>
+                )}
               </div>
               <p className="member-profile-readonly-note">
                 Your name, Member ID, membership classification, and survival year are maintained in the Master Member record and cannot be changed here.

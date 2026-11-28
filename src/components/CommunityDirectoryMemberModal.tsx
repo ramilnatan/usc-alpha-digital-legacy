@@ -25,6 +25,8 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+import { getMemberPhotoStoragePath } from '@/lib/memberPhotos';
+import { useMemberPhotoUrl } from '@/hooks/useMemberPhotoUrl';
 
 export type CommunityDirectoryClassification =
   | 'FOUNDER_ORGANIZER'
@@ -285,6 +287,28 @@ function CommunityDirectoryMemberModal({
   const careerTitleId = useId();
 
   const memberId = member?.member_id ?? null;
+
+  const [photoStoragePath, setPhotoStoragePath] = useState<string | null>(null);
+  const { photoUrl } = useMemberPhotoUrl(photoStoragePath);
+
+  useEffect(() => {
+    let isCurrent = true;
+    setPhotoStoragePath(null);
+
+    if (!memberId) return;
+
+    void getMemberPhotoStoragePath(memberId)
+      .then((path) => {
+        if (isCurrent) setPhotoStoragePath(path);
+      })
+      .catch(() => {
+        if (isCurrent) setPhotoStoragePath(null);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [memberId]);
 
   const [directoryProfile, setDirectoryProfile] =
     useState<DirectoryMemberProfile | null>(null);
@@ -692,13 +716,28 @@ function CommunityDirectoryMemberModal({
           <div className="community-directory-modal-portrait-wrap">
             <div
               className="community-directory-modal-portrait"
-              role="img"
-              aria-label="Member portrait placeholder"
+              role={photoUrl ? undefined : 'img'}
+              aria-label={photoUrl ? undefined : 'Member portrait placeholder'}
             >
-              <div className="community-directory-modal-portrait-mark">
-                <UserRound size={42} strokeWidth={1.2} aria-hidden="true" />
-              </div>
-              <span>USC ALPHA</span>
+              {photoUrl ? (
+                <img
+                  src={photoUrl}
+                  alt={fullName}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
+                    display: 'block',
+                  }}
+                />
+              ) : (
+                <>
+                  <div className="community-directory-modal-portrait-mark">
+                    <UserRound size={42} strokeWidth={1.2} aria-hidden="true" />
+                  </div>
+                  <span>USC ALPHA</span>
+                </>
+              )}
             </div>
             <span className="community-directory-modal-portrait-caption">
               Member portrait

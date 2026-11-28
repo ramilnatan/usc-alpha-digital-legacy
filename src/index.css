@@ -1225,6 +1225,53 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .admin-manage-btn-selected:hover, .admin-manage-btn-selected:focus-visible { background: #0b5238; color: #fff; }
 .admin-selected-member-panel { background: #fff; border: 1px solid rgba(8,63,43,.16); border-top: 3px solid #967600; border-radius: 16px; box-shadow: 0 12px 32px rgba(8,63,43,.07); margin-top: 24px; padding: 24px; }
 .admin-selected-member-head { align-items: flex-start; display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; }
+
+.admin-member-photo-editor {
+  align-items: center;
+  background: rgba(8,63,43,.035);
+  border: 1px solid rgba(8,63,43,.12);
+  border-radius: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 20px;
+  padding: 18px;
+}
+
+.admin-member-photo-editor-preview {
+  align-items: center;
+  display: flex;
+  flex: 0 0 180px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-member-photo-editor-copy {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.admin-member-photo-editor-copy .directory-kicker {
+  margin: 0 0 8px;
+}
+
+.admin-member-photo-editor-copy h4 {
+  color: #083f2b;
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.admin-member-photo-editor-copy > p:last-child {
+  color: rgba(8,63,43,.68);
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 9px 0 0;
+  max-width: 520px;
+}
 .admin-selected-member-title { color: #083f2b; font-family: 'Playfair Display', serif; font-size: 23px; font-weight: 600; line-height: 1.2; margin: 7px 0 5px; }
 .admin-selected-member-id { color: rgba(8,63,43,.65); display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; overflow-wrap: anywhere; }
 .admin-selected-member-close, .admin-status-refresh { align-items: center; background: #fff; border: 1px solid rgba(8,63,43,.22); border-radius: 999px; color: #083f2b; cursor: pointer; display: inline-flex; font-size: 11px; font-weight: 600; gap: 7px; justify-content: center; min-height: 34px; padding: 7px 12px; }
@@ -1327,6 +1374,22 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 @media (max-width: 760px) {
   .admin-selected-member-panel { padding: 18px; }
   .admin-selected-member-status-grid { grid-template-columns: 1fr; }
+  .admin-member-photo-editor {
+    align-items: center;
+    flex-direction: column;
+    gap: 14px;
+    text-align: center;
+  }
+
+  .admin-member-photo-editor-copy {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  .admin-member-photo-editor-copy > p:last-child {
+    margin-left: auto;
+    margin-right: auto;
+  }
   .admin-selected-member-status-card { display: grid; gap: 7px 12px; grid-template-columns: minmax(100px, .8fr) minmax(0, 1.2fr); align-items: center; }
   .admin-selected-member-status-hint { grid-column: 1 / -1; }
   .admin-selected-member-actions { align-items: stretch; flex-direction: column; }
@@ -3080,6 +3143,118 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   padding: 23px 25px;
 }
 
+.member-profile-photo-column {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  min-width: 0;
+}
+
+.member-profile-photo-frame {
+  align-items: center;
+  aspect-ratio: 1;
+  background: linear-gradient(145deg, #f7f7f2, #eeede4);
+  border: 1px solid rgba(8,63,43,.14);
+  border-radius: 15px;
+  color: #967600;
+  display: flex;
+  height: 128px;
+  justify-content: center;
+  overflow: hidden;
+  width: 128px;
+}
+
+.member-profile-photo-frame img {
+  height: 100%;
+  object-fit: cover;
+  width: 100%;
+}
+
+.member-profile-photo-placeholder {
+  align-items: center;
+  color: rgba(8,63,43,.55);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: center;
+}
+
+.member-profile-photo-placeholder span {
+  color: #967600;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .12em;
+}
+
+.member-profile-photo-loading {
+  animation: member-profile-photo-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes member-profile-photo-pulse {
+  50% { opacity: .4; }
+}
+
+.member-profile-photo-button {
+  align-items: center;
+  background: #083f2b;
+  border: 1px solid #083f2b;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-size: 11px;
+  font-weight: 700;
+  gap: 7px;
+  justify-content: center;
+  max-width: 100%;
+  padding: 9px 13px;
+  transition: background .18s ease, transform .18s ease;
+}
+
+.member-profile-photo-button:hover:not(:disabled) {
+  background: #10553b;
+  transform: translateY(-1px);
+}
+
+.member-profile-photo-button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.member-profile-photo-button:focus-visible {
+  outline: 3px solid rgba(255,213,0,.65);
+  outline-offset: 3px;
+}
+
+.member-profile-photo-input {
+  display: none;
+}
+
+.member-profile-photo-help,
+.member-profile-photo-error,
+.member-profile-photo-notice {
+  font-size: 10px;
+  line-height: 1.45;
+  margin: 0;
+  max-width: 180px;
+  text-align: center;
+}
+
+.member-profile-photo-help {
+  color: rgba(8,63,43,.55);
+}
+
+.member-profile-photo-error {
+  color: #a12b22;
+}
+
+.member-profile-photo-notice {
+  color: #17633f;
+}
+
 .member-profile-identity-icon {
   align-items: center;
   background: rgba(8,63,43,.07);
@@ -3496,7 +3671,28 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 
   .member-profile-identity-card {
     gap: 10px 12px;
+    grid-template-columns: auto minmax(0, 1fr);
     padding: 18px;
+  }
+
+  .member-profile-photo-column {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-content: flex-start;
+  }
+
+  .member-profile-photo-frame {
+    height: 92px;
+    width: 92px;
+  }
+
+  .member-profile-photo-help,
+  .member-profile-photo-error,
+  .member-profile-photo-notice {
+    text-align: left;
   }
 
   .member-profile-identity-icon {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpenText, CalendarDays, ImageOff, Search, UserRound, X } from 'lucide-react';
+import { useMemberPhotoUrl } from '@/hooks/useMemberPhotoUrl';
 import { usePrivateYearbook } from '@/hooks/usePrivateYearbook';
 import {
   buildYearbookFullName,
@@ -294,6 +295,45 @@ interface YearbookMemberCollectionProps {
   onPageChange: (page: number) => void;
 }
 
+interface YearbookMemberCardProps {
+  member: YearbookMember;
+  onSelect: (member: YearbookMember) => void;
+}
+
+function YearbookMemberCard({ member, onSelect }: YearbookMemberCardProps) {
+  const { photoUrl } = useMemberPhotoUrl(member.photo?.storage_path ?? null);
+  const fullName = buildYearbookFullName(member);
+  const membershipDate = formatYearbookMembershipDate(member.membership_year, member.membership_month);
+  const membershipTypeLabel = formatYearbookMembershipType(member.membership_type);
+
+  return (
+    <button
+      type="button"
+      className="yearbook-card"
+      onClick={() => onSelect(member)}
+      aria-label={`Open the yearbook spread for ${fullName}`}
+    >
+      <div className="yearbook-card-portrait">
+        {photoUrl ? (
+          <img
+            src={photoUrl}
+            alt={member.photo?.alt_text?.trim() || fullName}
+          />
+        ) : (
+          <span className="yearbook-card-portrait-empty" aria-hidden="true">
+            <UserRound size={30} strokeWidth={1.2} />
+          </span>
+        )}
+      </div>
+      <div className="yearbook-card-copy">
+        <h3>{fullName}</h3>
+        {membershipDate && <p><CalendarDays size={12} strokeWidth={1.6} aria-hidden="true" /> {membershipDate}</p>}
+        {membershipTypeLabel && <span>{membershipTypeLabel}</span>}
+      </div>
+    </button>
+  );
+}
+
 function YearbookMemberCollection({
   title,
   members,
@@ -364,32 +404,13 @@ function YearbookMemberCollection({
       </div>
 
       <div className="yearbook-grid">
-        {visibleMembers.map((member) => {
-          const fullName = buildYearbookFullName(member);
-          const membershipDate = formatYearbookMembershipDate(member.membership_year, member.membership_month);
-          const membershipTypeLabel = formatYearbookMembershipType(member.membership_type);
-
-          return (
-            <button
-              key={member.id}
-              type="button"
-              className="yearbook-card"
-              onClick={() => onSelect(member)}
-              aria-label={`Open the yearbook spread for ${fullName}`}
-            >
-              <div className="yearbook-card-portrait">
-                <span className="yearbook-card-portrait-empty" aria-hidden="true">
-                  <UserRound size={30} strokeWidth={1.2} />
-                </span>
-              </div>
-              <div className="yearbook-card-copy">
-                <h3>{fullName}</h3>
-                {membershipDate && <p><CalendarDays size={12} strokeWidth={1.6} aria-hidden="true" /> {membershipDate}</p>}
-                {membershipTypeLabel && <span>{membershipTypeLabel}</span>}
-              </div>
-            </button>
-          );
-        })}
+        {visibleMembers.map((member) => (
+          <YearbookMemberCard
+            key={member.id}
+            member={member}
+            onSelect={onSelect}
+          />
+        ))}
       </div>
     </section>
   );
@@ -405,6 +426,7 @@ interface YearbookSpreadProps {
 }
 
 function YearbookSpread({ member, members, activeIndex, totalMembers, onNavigate, onClose, closeButtonRef }: YearbookSpreadProps) {
+  const { photoUrl } = useMemberPhotoUrl(member.photo?.storage_path ?? null);
   const previousMember = activeIndex > 0 ? members[activeIndex - 1] ?? null : null;
   const nextMember = activeIndex < members.length - 1 ? members[activeIndex + 1] ?? null : null;
   const fullName = buildYearbookFullName(member);
@@ -458,11 +480,18 @@ function YearbookSpread({ member, members, activeIndex, totalMembers, onNavigate
 
         <div className={`yearbook-spread-page yearbook-spread-left ${isAnimating ? 'yearbook-page-turned' : ''}`}>
           <div className="yearbook-spread-portrait">
-  <span className="yearbook-spread-portrait-empty" aria-hidden="true">
-    <ImageOff size={28} strokeWidth={1.2} />
-    <small>Portrait will appear when secure member photo viewing is available</small>
-  </span>
-</div>
+            {photoUrl ? (
+              <img
+                src={photoUrl}
+                alt={member.photo?.alt_text?.trim() || fullName}
+              />
+            ) : (
+              <span className="yearbook-spread-portrait-empty" aria-hidden="true">
+                <ImageOff size={28} strokeWidth={1.2} />
+                <small>Portrait not available yet</small>
+              </span>
+            )}
+          </div>
           <h3 id="yearbook-spread-title">{fullName}</h3>
           <dl className="yearbook-spread-details">
             {membershipDate && (
