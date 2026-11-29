@@ -1,6 +1,14 @@
 export type OrganizationalContext = 'RESIDENCE' | 'ALUMNI';
 
-export type ResidenceOfficerPosition = 'GS' | 'VGS-TC' | 'VGS-Main' | 'Scroll' | 'Purser' | 'M.I.';
+export type ResidenceOfficerPosition =
+  | 'GS'
+  | 'VGS-TC'
+  | 'VGS-Main'
+  | 'Scroll'
+  | 'Purser'
+  | 'Auditor'
+  | 'M.I. Alpha'
+  | 'M.I. Kappa';
 export type AlumniOfficerPosition = 'GS' | 'VGS-Internal' | 'VGS-External' | 'Scroll' | 'Treasurer' | 'Auditor';
 export type BoardPosition = 'CHAIRMAN' | 'MEMBER';
 

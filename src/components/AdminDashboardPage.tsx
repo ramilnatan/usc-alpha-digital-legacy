@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, FileCheck2, LayoutDashboard, UsersRound } from 'lucide-react';
+import { ArrowRight, ChevronDown, Crown, FileCheck2, LayoutDashboard, UsersRound } from 'lucide-react';
 import MemberNavbar from '@/components/MemberNavbar';
 import AdminMemberManagementSection from '@/components/AdminMemberManagementSection';
 import AdminCertificateManagementSection from '@/components/AdminCertificateManagementSection';
+import AdminLeadershipManagementSection from '@/components/AdminLeadershipManagementSection';
 import type { AdminRole } from '@/hooks/useAdminAuth';
 
-type DashboardModule = 'home' | 'member-management' | 'certificate-management';
+type DashboardModule = 'home' | 'member-management' | 'certificate-management' | 'leadership-management';
 
 interface AdminDashboardPageProps {
   onSignOut: () => Promise<void>;
@@ -13,7 +14,7 @@ interface AdminDashboardPageProps {
   role: AdminRole | null;
 }
 
-const FUTURE_MODULE_NAMES = ['USC Alpha Residence', 'Alumni Management', 'Announcements'] as const;
+const FUTURE_MODULE_NAMES = ['Announcements'] as const;
 
 function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboardPageProps) {
   const [activeModule, setActiveModule] = useState<DashboardModule>('home');
@@ -50,6 +51,11 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openLeadershipManagement = (): void => {
+    setActiveModule('leadership-management');
+    setIsModuleMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const backToHome = (): void => {
     setActiveModule('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -119,6 +125,15 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
                       <FileCheck2 size={15} strokeWidth={1.8} aria-hidden="true" />
                       Certificate Management
                     </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="dashboard-picker-item"
+                      onClick={openLeadershipManagement}
+                    >
+                      <Crown size={15} strokeWidth={1.8} aria-hidden="true" />
+                      Leadership Management
+                    </button>
                     {FUTURE_MODULE_NAMES.map((name) => (
                       <button
                         type="button"
@@ -169,6 +184,22 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
               </button>
             </div>
 
+              <button
+                type="button"
+                className="dashboard-module-card"
+                onClick={openLeadershipManagement}
+              >
+                <span className="dashboard-module-icon">
+                  <Crown size={26} strokeWidth={1.5} aria-hidden="true" />
+                </span>
+                <span className="dashboard-module-copy">
+                  <span className="dashboard-module-name">Leadership Management</span>
+                  <span className="dashboard-module-desc">
+                    Manage Residents and Alumni yearly leadership and maintain the separate Alumni Board of Trustees archive.
+                  </span>
+                </span>
+                <ArrowRight className="dashboard-module-arrow" size={18} strokeWidth={1.8} aria-hidden="true" />
+              </button>
             <p className="directory-note">
               Additional administrative modules will appear here as they are approved. Each module keeps
               its own dedicated view inside this workspace.
@@ -191,7 +222,7 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
             <AdminMemberManagementSection role={role} />
           </div>
         </section>
-      ) : (
+      ) : activeModule === 'certificate-management' ? (
         <section className="dashboard-section" aria-label="Certificate Management module">
           <div className="directory-card">
             <div className="admin-view-header dashboard-subheader">
@@ -205,6 +236,22 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
             </div>
 
             <AdminCertificateManagementSection role={role} />
+          </div>
+        </section>
+      ) : (
+        <section className="dashboard-section" aria-label="Leadership Management module">
+          <div className="directory-card">
+            <div className="admin-view-header dashboard-subheader">
+              <div>
+                <p className="directory-kicker">Admin Dashboard</p>
+                <p className="admin-management-title">Leadership Management</p>
+              </div>
+              <button type="button" className="admin-view-secondary" onClick={backToHome}>
+                &larr; Back to Dashboard
+              </button>
+            </div>
+
+            <AdminLeadershipManagementSection role={role} />
           </div>
         </section>
       )}

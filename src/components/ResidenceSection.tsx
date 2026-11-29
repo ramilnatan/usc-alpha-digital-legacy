@@ -23,8 +23,8 @@ function ResidenceSection({ records = residenceOfficerRecords }: ResidenceSectio
       <div className="organization-inner">
         <header className="organization-heading">
           <p className="organization-kicker">USC Alpha Organization</p>
-          <h2 id="residence-title">USC Alpha Residence</h2>
-          <p>Honoring the history, leadership and brotherhood of our Residence community.</p>
+          <h2 id="residence-title">USC Alpha Residents</h2>
+          <p>Honoring the history, leadership and brotherhood of the USC Alpha Residents.</p>
         </header>
 
         <div className="organization-intro-row">

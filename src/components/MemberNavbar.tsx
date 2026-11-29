@@ -150,7 +150,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard, home
                     scrollToResidence();
                   }}
                 >
-                  USC Alpha Residence
+                  USC Alpha Residents
                 </button>
                 <button
                   type="button"
@@ -268,7 +268,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard, home
                 scrollToResidence();
               }}
             >
-              USC Alpha Residence
+              USC Alpha Residents
             </button>
             <button
               type="button"

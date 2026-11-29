@@ -5719,3 +5719,170 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
     transform: translateX(-0.80in) translateY(calc(-8px - 0.5in));
   }
 }
+/* USC ALPHA LEADERSHIP MANAGEMENT */
+
+.admin-leadership-section {
+  display: grid;
+  gap: 24px;
+  margin-top: 22px;
+}
+
+.admin-leadership-area-picker {
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 0;
+}
+
+.admin-leadership-area-picker .dashboard-module-card {
+  height: 100%;
+  min-width: 0;
+}
+
+.admin-leadership-workspace {
+  background: linear-gradient(180deg, #fff 0%, #fcfbf7 100%);
+  border: 1px solid rgba(8,63,43,.12);
+  border-radius: 16px;
+  border-top: 3px solid #967600;
+  padding: 26px 28px 28px;
+}
+
+.admin-leadership-workspace .directory-copy {
+  max-width: 760px;
+}
+
+.admin-leadership-policy {
+  background: rgba(255,213,0,.08);
+  border: 1px solid rgba(150,118,0,.18);
+  border-left: 3px solid #967600;
+  border-radius: 12px;
+  margin-top: 22px;
+  padding: 16px 18px;
+}
+
+.admin-leadership-policy-heading {
+  align-items: center;
+  color: #083f2b;
+  display: flex;
+  font-size: 13px;
+  gap: 9px;
+}
+
+.admin-leadership-policy-heading svg {
+  color: #967600;
+  flex: 0 0 auto;
+}
+
+.admin-leadership-policy p {
+  color: rgba(8,63,43,.7);
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 8px 0 0;
+  max-width: 760px;
+}
+
+.admin-leadership-positions {
+  margin-top: 24px;
+}
+
+.admin-leadership-positions > .directory-label {
+  margin-bottom: 12px;
+}
+
+.admin-leadership-position-list {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.admin-leadership-position {
+  align-items: center;
+  background: #fff;
+  border: 1px solid rgba(8,63,43,.12);
+  border-radius: 12px;
+  color: rgba(8,63,43,.8);
+  display: flex;
+  gap: 12px;
+  min-height: 54px;
+  padding: 11px 13px;
+}
+
+.admin-leadership-position strong {
+  align-items: center;
+  background: rgba(8,63,43,.07);
+  border: 1px solid rgba(8,63,43,.1);
+  border-radius: 8px;
+  color: #083f2b;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 11px;
+  justify-content: center;
+  padding: 6px 9px;
+}
+
+.admin-leadership-position span {
+  color: rgba(8,63,43,.72);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.admin-leadership-pending {
+  align-items: center;
+  background: rgba(8,63,43,.035);
+  border: 1px dashed rgba(8,63,43,.2);
+  border-radius: 14px;
+  color: rgba(8,63,43,.65);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 28px;
+  padding: 28px 22px;
+  text-align: center;
+}
+
+.admin-leadership-pending svg {
+  color: #967600;
+}
+
+.admin-leadership-pending h4 {
+  color: #083f2b;
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+
+.admin-leadership-pending p {
+  color: rgba(8,63,43,.62);
+  font-size: 12.5px;
+  line-height: 1.65;
+  margin: 0;
+  max-width: 540px;
+}
+
+@media (max-width: 900px) {
+  .admin-leadership-area-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-leadership-section {
+    gap: 20px;
+  }
+
+  .admin-leadership-area-picker {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-leadership-workspace {
+    padding: 20px 16px;
+  }
+
+  .admin-leadership-position-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-leadership-pending {
+    padding: 24px 16px;
+  }
+}
