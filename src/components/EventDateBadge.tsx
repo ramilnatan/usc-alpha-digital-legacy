@@ -1,4 +1,4 @@
-import { getMemberEventDateParts } from '@/lib/memberEvents';
+import { getEventDateParts } from '@/lib/events';
 
 interface EventDateBadgeProps {
   startsAt: string;
@@ -6,7 +6,7 @@ interface EventDateBadgeProps {
 }
 
 function EventDateBadge({ startsAt, variant }: EventDateBadgeProps) {
-  const { month, day, year } = getMemberEventDateParts(startsAt);
+  const { month, day, year } = getEventDateParts(startsAt);
 
   return (
     <div className={`event-date-badge event-date-badge-${variant}`} aria-hidden="true">

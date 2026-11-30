@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import EventMeta from '@/components/EventMeta';
-import { MEMBER_EVENTS_SAMPLE_NOTICE, type MemberEvent } from '@/data/memberEvents';
+import type { PrivateEvent } from '@/data/events';
 
 interface EventDetailModalProps {
-  event: MemberEvent;
+  event: PrivateEvent;
   onClose: () => void;
 }
 
@@ -29,7 +29,13 @@ function EventDetailModal({ event, onClose }: EventDetailModalProps) {
     };
   }, [onClose]);
 
-  const paragraphs = event.description.split('\n\n');
+  const paragraphs = [
+    ...(event.summary.trim() ? [event.summary.trim()] : []),
+    ...event.description
+      .split(/\n\s*\n/)
+      .map((paragraph) => paragraph.trim())
+      .filter(Boolean),
+  ];
 
   return (
     <div
@@ -55,39 +61,42 @@ function EventDetailModal({ event, onClose }: EventDetailModalProps) {
           <X size={18} />
         </button>
 
-        <img
-          src={event.coverImage.src}
-          alt={event.coverImage.alt}
-          decoding="async"
-          className="event-modal-cover"
-        />
+        {event.poster_url && (
+          <img
+            src={event.poster_url}
+            alt={`${event.title} event poster`}
+            decoding="async"
+            className="event-modal-cover"
+          />
+        )}
 
         <div className="event-modal-content">
-          <p className="event-card-category">{event.category}</p>
+          <p className="event-card-category">{event.event_type}</p>
           <h3 id="event-detail-title" className="event-modal-title">{event.title}</h3>
 
           <div className="event-modal-meta">
             <EventMeta event={event} />
           </div>
 
-          <div className="event-modal-description">
-            {paragraphs.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
-            ))}
-          </div>
 
-          {event.additionalDetails.length > 0 && (
+          {paragraphs.length > 0 && (
+            <div className="event-modal-description">
+              {paragraphs.map((paragraph, index) => (
+                <p key={`${index}-${paragraph}`}>{paragraph}</p>
+              ))}
+            </div>
+          )}
+
+          {event.additional_details.length > 0 && (
             <dl className="event-modal-details">
-              {event.additionalDetails.map((detail) => (
-                <div key={detail.label} className="event-modal-detail">
+              {event.additional_details.map((detail, index) => (
+                <div key={`${index}-${detail.label}`} className="event-modal-detail">
                   <dt className="event-modal-detail-label">{detail.label}</dt>
                   <dd className="event-modal-detail-value">{detail.value}</dd>
                 </div>
               ))}
             </dl>
           )}
-
-          <p className="event-modal-foot-note">{MEMBER_EVENTS_SAMPLE_NOTICE}</p>
         </div>
       </div>
     </div>

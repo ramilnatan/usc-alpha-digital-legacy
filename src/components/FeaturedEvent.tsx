@@ -1,23 +1,25 @@
 import { ArrowRight, Sparkles } from 'lucide-react';
 import EventMeta from '@/components/EventMeta';
-import type { MemberEvent } from '@/data/memberEvents';
+import type { PrivateEvent } from '@/data/events';
 
 interface FeaturedEventProps {
-  event: MemberEvent;
-  onSelect: (event: MemberEvent) => void;
+  event: PrivateEvent;
+  onSelect: (event: PrivateEvent) => void;
 }
 
 function FeaturedEvent({ event, onSelect }: FeaturedEventProps) {
   return (
     <article className="featured-event" aria-labelledby="featured-event-title">
       <div className="featured-event-media">
-        <img
-          src={event.coverImage.src}
-          alt={event.coverImage.alt}
-          loading="lazy"
-          decoding="async"
-          className="featured-event-image"
-        />
+        {event.poster_url && (
+          <img
+            src={event.poster_url}
+            alt={`${event.title} event poster`}
+            loading="lazy"
+            decoding="async"
+            className="featured-event-image"
+          />
+        )}
         <span className="featured-event-label">
           <Sparkles size={12} strokeWidth={2} aria-hidden="true" />
           Featured Event
@@ -25,10 +27,10 @@ function FeaturedEvent({ event, onSelect }: FeaturedEventProps) {
       </div>
 
       <div className="featured-event-body">
-        <p className="event-card-category">{event.category}</p>
+        <p className="event-card-category">{event.event_type}</p>
         <h3 id="featured-event-title" className="featured-event-title">{event.title}</h3>
         <EventMeta event={event} />
-        <p className="featured-event-summary">{event.summary}</p>
+        {event.summary && <p className="featured-event-summary">{event.summary}</p>}
         <button type="button" className="featured-event-action" onClick={() => onSelect(event)}>
           View Event Details
           <ArrowRight size={15} strokeWidth={1.8} aria-hidden="true" />
