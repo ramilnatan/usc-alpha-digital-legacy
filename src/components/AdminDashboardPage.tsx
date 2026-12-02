@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarDays, ChevronDown, Crown, FileCheck2, LayoutDashboard, UsersRound } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronDown, Crown, FileCheck2, Images, LayoutDashboard, UsersRound } from 'lucide-react';
 import MemberNavbar from '@/components/MemberNavbar';
 import AdminMemberManagementSection from '@/components/AdminMemberManagementSection';
 import AdminCertificateManagementSection from '@/components/AdminCertificateManagementSection';
 import AdminLeadershipManagementSection from '@/components/AdminLeadershipManagementSection';
 import AdminEventsManagementSection from '@/components/AdminEventsManagementSection';
+import AdminGalleryManagementSection from '@/components/AdminGalleryManagementSection';
+
 import type { AdminRole } from '@/hooks/useAdminAuth';
 
-type DashboardModule = 'home' | 'member-management' | 'certificate-management' | 'leadership-management' | 'events-management';
+type DashboardModule = 'home' | 'member-management' | 'certificate-management' | 'leadership-management' | 'events-management' | 'gallery-management';
 
 interface AdminDashboardPageProps {
   onSignOut: () => Promise<void>;
@@ -61,6 +63,12 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
     setIsModuleMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+  const openGalleryManagement = (): void => {
+    setActiveModule('gallery-management');
+    setIsModuleMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const backToHome = (): void => {
     setActiveModule('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -147,7 +155,16 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
                     >
                       <CalendarDays size={15} strokeWidth={1.8} aria-hidden="true" />
                       Events Management
-                    </button>                    {FUTURE_MODULE_NAMES.map((name) => (
+                    </button>                    <button
+                      type="button"
+                      role="menuitem"
+                      className="dashboard-picker-item"
+                      onClick={openGalleryManagement}
+                    >
+                      <Images size={15} strokeWidth={1.8} aria-hidden="true" />
+                      Gallery Management
+                    </button>
+                    {FUTURE_MODULE_NAMES.map((name) => (
                       <button
                         type="button"
                         key={name}
@@ -195,7 +212,7 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
                 </span>
                 <ArrowRight className="dashboard-module-arrow" size={18} strokeWidth={1.8} aria-hidden="true" />
               </button>
-            </div>
+
 
               <button
                 type="button"
@@ -224,7 +241,26 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
                 </span>
               </span>
               <ArrowRight className="dashboard-module-arrow" size={18} strokeWidth={1.8} aria-hidden="true" />
-            </button>            <p className="directory-note">
+            </button>
+              <button
+                type="button"
+                className="dashboard-module-card"
+                onClick={openGalleryManagement}
+              >
+                <span className="dashboard-module-icon">
+                  <Images size={26} strokeWidth={1.5} aria-hidden="true" />
+                </span>
+                <span className="dashboard-module-copy">
+                  <span className="dashboard-module-name">Gallery Management</span>
+                  <span className="dashboard-module-desc">
+                    Preserve chapter photographs, organize albums, and welcome brothers' contributions.
+                  </span>
+                </span>
+                <ArrowRight className="dashboard-module-arrow" size={18} strokeWidth={1.8} aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="directory-note">
               Additional administrative modules will appear here as they are approved. Each module keeps
               its own dedicated view inside this workspace.
             </p>
@@ -278,7 +314,7 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
             <AdminLeadershipManagementSection role={role} />
           </div>
         </section>
-      ) : (
+      ) : activeModule === 'events-management' ? (
         <section className="dashboard-section" aria-label="Events Management module">
           <div className="directory-card">
             <div className="admin-view-header dashboard-subheader">
@@ -293,7 +329,22 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
             <AdminEventsManagementSection role={role} />
           </div>
         </section>
-      )}
+      ) : activeModule === 'gallery-management' ? (
+        <section className="dashboard-section" aria-label="Gallery Management module">
+          <div className="directory-card">
+            <div className="admin-view-header dashboard-subheader">
+              <div>
+                <p className="directory-kicker">Admin Dashboard</p>
+                <p className="admin-management-title">Gallery Management</p>
+              </div>
+              <button type="button" className="admin-view-secondary" onClick={backToHome}>
+                &larr; Back to Dashboard
+              </button>
+            </div>
+            <AdminGalleryManagementSection role={role} />
+          </div>
+        </section>
+      ) : null}
     </section>
   );
 }

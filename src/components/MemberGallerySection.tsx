@@ -1,38 +1,145 @@
-import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, ImageIcon, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  BookOpen,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  ImageIcon,
+  X,
+} from 'lucide-react';
 
-interface GalleryRecord {
-  title: string;
-  description: string;
-  storage_path: string;
-  display_order: number;
-  published: boolean;
-}
-
-const galleryRecords: readonly GalleryRecord[] = [];
-const publishedGalleryRecords = galleryRecords
-  .filter((record) => record.published)
-  .sort((a, b) => a.display_order - b.display_order);
+import { usePrivateGallery } from '@/hooks/usePrivateGallery';
+import { useGallerySignedUrls } from '@/hooks/useGallerySignedUrls';
+import MemberGalleryContributionSection from '@/components/MemberGalleryContributionSection';
 
 function MemberGallerySection() {
+  const {
+    albums,
+    items,
+    isLoading,
+    loadError,
+    refresh,
+  } = usePrivateGallery();
+
+  const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
+
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const activeImage = activeImageIndex === null ? null : publishedGalleryRecords[activeImageIndex];
+
+  // The member-facing archive always presents published photographs,
+  // including when an administrator previews the community as a member.
+  const publishedItems = useMemo(
+    () => items.filter((item) => item.published),
+    [items],
+  );
+
+  const visibleAlbums = useMemo(
+    () => albums.filter((album) =>
+      publishedItems.some((item) => item.album_id === album.id),
+    ),
+    [albums, publishedItems],
+  );
+
+  const albumCards = useMemo(
+    () => visibleAlbums.map((album) => {
+      const albumItems = publishedItems.filter(
+        (item) => item.album_id === album.id,
+      );
+
+      const coverItem =
+        albumItems.find((item) => item.is_cover) ?? albumItems[0];
+
+      return {
+        album,
+        items: albumItems,
+        coverItem,
+      };
+    }),
+    [visibleAlbums, publishedItems],
+  );
+
+  const selectedAlbum = selectedAlbumId
+    ? visibleAlbums.find((album) => album.id === selectedAlbumId) ?? null
+    : null;
+
+  const selectedAlbumItems = useMemo(
+    () => selectedAlbum
+      ? publishedItems.filter((item) => item.album_id === selectedAlbum.id)
+      : [],
+    [publishedItems, selectedAlbum],
+  );
+
+  const requestedStoragePaths = useMemo(() => {
+    const coverPaths = albumCards.flatMap(({ coverItem }) =>
+      coverItem ? [coverItem.storage_path] : [],
+    );
+
+    return Array.from(new Set([
+      ...coverPaths,
+      ...selectedAlbumItems.map((item) => item.storage_path),
+    ]));
+  }, [albumCards, selectedAlbumItems]);
+
+  const {
+    results: signedUrls,
+    loadError: signedUrlLoadError,
+  } = useGallerySignedUrls(requestedStoragePaths);
+
+  const activeImage = activeImageIndex === null
+    ? null
+    : selectedAlbumItems[activeImageIndex] ?? null;
+
+  const activeImageUrl = activeImage
+    ? signedUrls.get(activeImage.storage_path)?.signedUrl ?? null
+    : null;
+
+  const isLightboxOpen = activeImage !== null;
 
   useEffect(() => {
-    if (activeImageIndex === null) return;
+    if (
+      selectedAlbumId
+      && !visibleAlbums.some((album) => album.id === selectedAlbumId)
+    ) {
+      setSelectedAlbumId(null);
+      setActiveImageIndex(null);
+    }
+  }, [selectedAlbumId, visibleAlbums]);
+
+  useEffect(() => {
+    if (
+      activeImageIndex !== null
+      && !selectedAlbumItems[activeImageIndex]
+    ) {
+      setActiveImageIndex(null);
+    }
+  }, [activeImageIndex, selectedAlbumItems]);
+
+  useEffect(() => {
+    if (!isLightboxOpen) return;
 
     const handleKeyDown = (keyboardEvent: KeyboardEvent) => {
-      if (keyboardEvent.key === 'Escape') setActiveImageIndex(null);
-      if (keyboardEvent.key === 'ArrowLeft' && activeImageIndex > 0) {
-        setActiveImageIndex(activeImageIndex - 1);
+      if (keyboardEvent.key === 'Escape') {
+        setActiveImageIndex(null);
       }
-      if (keyboardEvent.key === 'ArrowRight' && activeImageIndex < publishedGalleryRecords.length - 1) {
-        setActiveImageIndex(activeImageIndex + 1);
+
+      if (keyboardEvent.key === 'ArrowLeft') {
+        setActiveImageIndex((index) =>
+          index === null || index <= 0 ? index : index - 1,
+        );
+      }
+
+      if (keyboardEvent.key === 'ArrowRight') {
+        setActiveImageIndex((index) =>
+          index === null || index >= selectedAlbumItems.length - 1
+            ? index
+            : index + 1,
+        );
       }
     };
 
     const previousBodyOverflow = document.body.style.overflow;
+
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', handleKeyDown);
     closeButtonRef.current?.focus();
@@ -41,42 +148,231 @@ function MemberGallerySection() {
       document.body.style.overflow = previousBodyOverflow;
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [activeImageIndex]);
+  }, [isLightboxOpen, selectedAlbumItems.length]);
 
-  const openImage = (index: number) => setActiveImageIndex(index);
-  const closeImage = () => setActiveImageIndex(null);
+  function openAlbum(albumId: string): void {
+    setActiveImageIndex(null);
+    setSelectedAlbumId(albumId);
+  }
+
+  function closeAlbum(): void {
+    setActiveImageIndex(null);
+    setSelectedAlbumId(null);
+  }
+
+  function closeImage(): void {
+    setActiveImageIndex(null);
+  }
 
   return (
-    <section id="gallery" className="member-gallery-section" aria-labelledby="member-gallery-title">
+    <section
+      id="gallery"
+      className="member-gallery-section"
+      aria-labelledby="member-gallery-title"
+    >
       <div className="member-gallery-inner">
         <header className="member-gallery-heading">
           <p className="member-gallery-kicker">Private Heritage Archive</p>
           <h2 id="member-gallery-title">Our Memories, Our Legacy</h2>
-          <p>Every photograph tells a story. Every memory connects generations.</p>
+          <p>
+            Every photograph tells a story. Every memory connects generations.
+          </p>
         </header>
 
-        {publishedGalleryRecords.length > 0 ? (
-          <div className="member-gallery-grid">
-            {publishedGalleryRecords.map((record, index) => (
+        {loadError && (
+          <div
+            className="member-gallery-feedback member-gallery-feedback-error"
+            role="alert"
+          >
+            <span>{loadError}</span>
+            <button
+              type="button"
+              className="admin-action-btn"
+              onClick={() => void refresh()}
+              disabled={isLoading}
+            >
+              Try again
+            </button>
+          </div>
+        )}
+
+        {signedUrlLoadError && (
+          <p
+            className="member-gallery-feedback member-gallery-feedback-error"
+            role="status"
+          >
+            Some photographs could not be loaded securely. You can refresh the
+            archive to try again.
+          </p>
+        )}
+
+        {isLoading && albums.length === 0 && !loadError ? (
+          <div className="member-gallery-empty" role="status">
+            <div className="member-gallery-empty-icon" aria-hidden="true">
+              <ImageIcon size={24} strokeWidth={1.3} />
+            </div>
+            <h3>Preparing our heritage archive.</h3>
+            <p>
+              Please wait while we gather the photographs and memories
+              preserved by our brothers.
+            </p>
+          </div>
+        ) : selectedAlbum ? (
+          <div className="member-gallery-album-view">
+            <div className="member-gallery-browse-header">
               <button
-                key={`${record.storage_path}-${record.display_order}`}
                 type="button"
-                className="member-gallery-card"
-                onClick={() => openImage(index)}
-                aria-label={`Open ${record.title}`}
+                className="member-gallery-back"
+                onClick={closeAlbum}
               >
-                <div className="member-gallery-image-wrap">
-                  <img src={record.storage_path} alt={record.title} className="member-gallery-image" loading="lazy" />
-                </div>
-                <div className="member-gallery-card-copy">
-                  <ImageIcon size={16} strokeWidth={1.6} aria-hidden="true" />
-                  <span>
-                    <strong>{record.title}</strong>
-                    <small>{record.description}</small>
-                  </span>
-                </div>
+                <ArrowLeft size={16} aria-hidden="true" />
+                All collections
               </button>
-            ))}
+
+              <div className="member-gallery-album-intro">
+                <p className="member-gallery-album-type">
+                  {selectedAlbum.album_type === 'EVENT'
+                    ? 'Event Album'
+                    : 'Historical Collection'}
+                </p>
+                <h3>{selectedAlbum.title}</h3>
+
+                {selectedAlbum.description && (
+                  <p>{selectedAlbum.description}</p>
+                )}
+              </div>
+
+              <span className="member-gallery-album-count">
+                {selectedAlbumItems.length}
+                {' '}
+                {selectedAlbumItems.length === 1
+                  ? 'photograph'
+                  : 'photographs'}
+              </span>
+            </div>
+
+            <div className="member-gallery-grid">
+              {selectedAlbumItems.map((record, index) => {
+                const imageUrl =
+                  signedUrls.get(record.storage_path)?.signedUrl ?? null;
+
+                return (
+                  <button
+                    key={record.id}
+                    type="button"
+                    className="member-gallery-card"
+                    onClick={() => setActiveImageIndex(index)}
+                    aria-label={`Open ${record.title}`}
+                  >
+                    <div className="member-gallery-image-wrap">
+                      {imageUrl ? (
+                        <img
+                          src={imageUrl}
+                          alt={record.title}
+                          className="member-gallery-image"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <div
+                          className="member-gallery-photo-placeholder"
+                          aria-hidden="true"
+                        >
+                          <ImageIcon size={25} strokeWidth={1.3} />
+                          <span>Photo preview unavailable</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="member-gallery-card-copy">
+                      <ImageIcon
+                        size={16}
+                        strokeWidth={1.6}
+                        aria-hidden="true"
+                      />
+                      <span>
+                        <strong>{record.title}</strong>
+                        {record.description && (
+                          <small>{record.description}</small>
+                        )}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ) : visibleAlbums.length > 0 ? (
+          <div className="member-gallery-album-grid">
+            {albumCards.map(({ album, items: albumItems, coverItem }) => {
+              const coverUrl = coverItem
+                ? signedUrls.get(coverItem.storage_path)?.signedUrl ?? null
+                : null;
+
+              return (
+                <button
+                  key={album.id}
+                  type="button"
+                  className="member-gallery-album-card"
+                  onClick={() => openAlbum(album.id)}
+                  aria-label={`Open ${album.title}, ${albumItems.length} photographs`}
+                >
+                  <div className="member-gallery-album-cover">
+                    {coverUrl ? (
+                      <img
+                        src={coverUrl}
+                        alt={album.title}
+                        className="member-gallery-album-cover-image"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div
+                        className="member-gallery-album-placeholder"
+                        aria-hidden="true"
+                      >
+                        <ImageIcon size={30} strokeWidth={1.3} />
+                      </div>
+                    )}
+
+                    <span className="member-gallery-album-open">
+                      Explore collection
+                      <ChevronRight size={15} aria-hidden="true" />
+                    </span>
+                  </div>
+
+                  <div className="member-gallery-album-copy">
+                    <p className="member-gallery-album-type">
+                      {album.album_type === 'EVENT' ? (
+                        <>
+                          <CalendarDays size={13} aria-hidden="true" />
+                          Event Album
+                        </>
+                      ) : (
+                        <>
+                          <BookOpen size={13} aria-hidden="true" />
+                          Historical Collection
+                        </>
+                      )}
+                    </p>
+
+                    <h3>{album.title}</h3>
+
+                    {album.description && (
+                      <p className="member-gallery-album-description">
+                        {album.description}
+                      </p>
+                    )}
+
+                    <span className="member-gallery-album-count">
+                      {albumItems.length}
+                      {' '}
+                      {albumItems.length === 1
+                        ? 'photograph'
+                        : 'photographs'}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         ) : (
           <div className="member-gallery-empty">
@@ -85,12 +381,13 @@ function MemberGallerySection() {
             </div>
             <h3>Memories are waiting to be preserved.</h3>
             <p>
-              Our USC Alpha photo archive will grow as members and administrators preserve the moments that
-              connect generations.
+              Our USC Alpha photo archive will grow as members and
+              administrators preserve the moments that connect generations.
             </p>
             <span>Approved gallery photographs will appear here.</span>
           </div>
         )}
+        <MemberGalleryContributionSection />
       </div>
 
       {activeImage && (
@@ -98,10 +395,17 @@ function MemberGallerySection() {
           className="member-gallery-lightbox"
           role="presentation"
           onMouseDown={(mouseEvent) => {
-            if (mouseEvent.target === mouseEvent.currentTarget) closeImage();
+            if (mouseEvent.target === mouseEvent.currentTarget) {
+              closeImage();
+            }
           }}
         >
-          <div className="member-gallery-dialog" role="dialog" aria-modal="true" aria-labelledby="gallery-image-title">
+          <div
+            className="member-gallery-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gallery-image-title"
+          >
             <button
               ref={closeButtonRef}
               type="button"
@@ -111,26 +415,65 @@ function MemberGallerySection() {
             >
               <X size={19} />
             </button>
-            <img src={activeImage.storage_path} alt={activeImage.title} className="member-gallery-dialog-image" />
+
+            {activeImageUrl ? (
+              <img
+                src={activeImageUrl}
+                alt={activeImage.title}
+                className="member-gallery-dialog-image"
+              />
+            ) : (
+              <div
+                className="member-gallery-dialog-image-placeholder"
+                role="img"
+                aria-label="Photograph preview unavailable"
+              >
+                <ImageIcon size={34} strokeWidth={1.3} />
+                <span>This photograph is temporarily unavailable.</span>
+              </div>
+            )}
+
             <div className="member-gallery-dialog-copy">
               <h3 id="gallery-image-title">{activeImage.title}</h3>
-              <p>{activeImage.description}</p>
+
+              {activeImage.description && (
+                <p>{activeImage.description}</p>
+              )}
+
+              <p className="member-gallery-photo-position">
+                Photograph {activeImageIndex! + 1}
+                {' '}of{' '}
+                {selectedAlbumItems.length}
+                {selectedAlbum ? ` · ${selectedAlbum.title}` : ''}
+              </p>
+
               <div className="member-gallery-dialog-actions">
                 <button
                   type="button"
-                  onClick={() => setActiveImageIndex((index) => (index === null || index === 0 ? index : index - 1))}
+                  onClick={() => setActiveImageIndex((index) =>
+                    index === null || index === 0 ? index : index - 1,
+                  )}
                   disabled={activeImageIndex === 0}
                   aria-label="Previous photo"
                 >
-                  <ChevronLeft size={16} /> Previous
+                  <ChevronLeft size={16} />
+                  Previous
                 </button>
+
                 <button
                   type="button"
-                  onClick={() => setActiveImageIndex((index) => (index === null || index === publishedGalleryRecords.length - 1 ? index : index + 1))}
-                  disabled={activeImageIndex === publishedGalleryRecords.length - 1}
+                  onClick={() => setActiveImageIndex((index) =>
+                    index === null || index >= selectedAlbumItems.length - 1
+                      ? index
+                      : index + 1,
+                  )}
+                  disabled={
+                    activeImageIndex === selectedAlbumItems.length - 1
+                  }
                   aria-label="Next photo"
                 >
-                  Next <ChevronRight size={16} />
+                  Next
+                  <ChevronRight size={16} />
                 </button>
               </div>
             </div>

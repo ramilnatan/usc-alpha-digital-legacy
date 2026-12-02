@@ -70,7 +70,7 @@ function HeroSection({ onLoginClick }: { onLoginClick: () => void }) {
               )}
             </div>
             {navigationItems.map((item) => (
-              <a href={`#${item.toLowerCase().replace(' ', '-')}`} className="nav-link" key={item}>{item}</a>
+              <a href={`#${item === 'Events' ? 'public-events' : item.toLowerCase().replace(' ', '-')}`} className="nav-link" key={item}>{item}</a>
             ))}
             <a href="#login" onClick={(clickEvent) => { clickEvent.preventDefault(); onLoginClick(); }} className="login-link">Member Login</a>
           </div>
@@ -99,7 +99,7 @@ function HeroSection({ onLoginClick }: { onLoginClick: () => void }) {
             </div>
           )}
           {navigationItems.map((item) => (
-            <a href={`#${item.toLowerCase().replace(' ', '-')}`} className="mobile-nav-link" key={item} onClick={() => setIsMenuOpen(false)}>{item}</a>
+            <a href={`#${item === 'Events' ? 'public-events' : item.toLowerCase().replace(' ', '-')}`} className="mobile-nav-link" key={item} onClick={() => setIsMenuOpen(false)}>{item}</a>
           ))}
           <a href="#login" className="mobile-login-link" onClick={(clickEvent) => { clickEvent.preventDefault(); onLoginClick(); setIsMenuOpen(false); }}>Member Login</a>
         </div>
