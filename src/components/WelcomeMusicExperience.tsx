@@ -14,8 +14,10 @@ const PLAYLIST: MusicTrack[] = [
     src: '/assets/audio/usc-alpha-welcome-music1.mp3',
   },
 
-  // Track 2 can be added here later.
-  // Upload its MP3 to public/assets/audio, then add its title and URL.
+  {
+    title: 'USC Alpha Welcome Music 2',
+    src: '/assets/audio/usc-alpha-welcome-music2.mp3',
+  },
 ];
 
 export default function WelcomeMusicExperience() {
