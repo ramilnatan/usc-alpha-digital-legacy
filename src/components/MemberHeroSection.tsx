@@ -14,11 +14,11 @@ function MemberHeroSection() {
           <span className="member-hero-eyebrow-rule" aria-hidden="true" />
           Private Member View
         </p>
-        <h1 id="member-hero-title">Welcome to Our Brotherhood and Sisterhood</h1>
+        <h1 id="member-hero-title">Welcome Home, Brothers and Sisters</h1>
         <p className="member-hero-subheading">Our History. Our Unity. Our Legacy.</p>
         <p className="member-hero-statement">
-          A place for our members to connect, preserve our history, and carry the USC Alpha legacy
-          forward.
+          You are home with your USC Alpha family — connected by shared memories, lasting bonds,
+          and one enduring legacy.
         </p>
         <div className="member-hero-actions">
           <button type="button" className="member-hero-primary" onClick={scrollToLegacySection}>

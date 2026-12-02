@@ -14,6 +14,7 @@ import { useAdminAuth } from '@/hooks/useAdminAuth';
 import MemberAccessFlow from '@/components/MemberAccessFlow';
 import MemberPrivateView from '@/components/MemberPrivateView';
 import MemberPasswordRecoveryPage from '@/components/MemberPasswordRecoveryPage';
+import WelcomeMusicExperience from '@/components/WelcomeMusicExperience';
 
 export type AppRoute = 'public' | 'login' | 'member' | 'private' | 'certificate-verification' | 'password-recovery';
 
@@ -117,11 +118,12 @@ function App() {
     return <MemberPrivateView />;
   }
 
-  if (route === 'login') {
+  if (route === 'public' || route === 'login') {
     return (
       <>
         <PublicLandingPage onNavigateToLogin={() => { window.location.hash = 'login'; }} />
-        <MemberAccessFlow />
+        <WelcomeMusicExperience />
+        {route === 'login' && <MemberAccessFlow />}
       </>
     );
   }

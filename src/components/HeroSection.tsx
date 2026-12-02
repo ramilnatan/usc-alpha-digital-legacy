@@ -109,7 +109,7 @@ function HeroSection({ onLoginClick }: { onLoginClick: () => void }) {
         <div className="mx-auto w-full max-w-[1440px]">
           <div className="hero-copy max-w-4xl">
             <p className="eyebrow"><span className="eyebrow-rule" />Mother Chapter of AKRHO Cebu</p>
-            <h1>USC Alpha <span>— A Digital Legacy</span></h1>
+            <h1>USC Alpha <span>— A Digital Directory & Legacy</span></h1>
             <p className="hero-statement">Preserving the people, generations, leadership, events, memories, and history of USC Alpha from September 12, 1990 onward.</p>
             <div className="legacy-years" aria-label={`${completedYears} Years of Brotherhood, Sisterhood, Service and Legacy`}>
               <span className="legacy-years-number">{completedYears}</span>
