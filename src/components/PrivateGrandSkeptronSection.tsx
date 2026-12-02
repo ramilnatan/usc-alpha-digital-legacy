@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { ArrowUpRight, CalendarDays, FileText, UserRound, X } from 'lucide-react';
+import { CalendarDays, FileText, UserRound, X } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { approvedGrandSkeptronList } from '@/data/grandSkeptronDirectory';
 
@@ -148,23 +148,18 @@ function PrivateGrandSkeptronSection() {
             <button
               type="button"
               key={record.id}
-              className="group flex w-full items-center justify-between gap-4 border-b border-white/10 px-3 py-3 text-left text-white transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ffd500] sm:px-5"
+              className="group flex w-full items-center justify-center gap-3 border-b border-white/10 px-3 py-3 text-center text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/[0.06] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ffd500] sm:px-5"
               onClick={() => handleDirectoryClick(record)}
               aria-haspopup="dialog"
             >
-              <span className="flex min-w-0 items-baseline gap-3 sm:gap-5">
-                <span className="w-12 shrink-0 font-semibold tabular-nums text-[#ffd500]">
+              <span className="grid w-full max-w-[34rem] grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-x-4 text-left lg:translate-x-[1in]">
+                <span className="text-right font-semibold tabular-nums text-[#ffd500]">
                   {record.year}
                 </span>
-                <span className="text-sm leading-6 sm:text-base">
+                <span className="min-w-0 text-left text-sm leading-6 sm:text-base">
                   {record.fullName}
                 </span>
               </span>
-              <ArrowUpRight
-                size={17}
-                className="shrink-0 text-[#ed1c24] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
-                aria-hidden="true"
-              />
             </button>
           ))}
         </div>
@@ -175,23 +170,18 @@ function PrivateGrandSkeptronSection() {
       <button
         type="button"
         key={record.id}
-        className="group flex w-full items-center justify-between gap-4 border-b border-white/10 px-3 py-3 text-left text-white transition-colors hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ffd500] sm:px-5"
+        className="group flex w-full items-center justify-center gap-3 border-b border-white/10 px-3 py-3 text-center text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-white/[0.06] hover:shadow-[0_8px_24px_rgba(0,0,0,0.12)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#ffd500] sm:px-5"
         onClick={() => handleDirectoryClick(record)}
         aria-haspopup="dialog"
       >
-        <span className="flex min-w-0 items-baseline gap-3 sm:gap-5">
-          <span className="w-12 shrink-0 font-semibold tabular-nums text-[#ffd500]">
+        <span className="grid w-full max-w-[34rem] grid-cols-[4rem_minmax(0,1fr)] items-baseline gap-x-4 text-left lg:translate-x-[1in]">
+          <span className="text-right font-semibold tabular-nums text-[#ffd500]">
             {record.year}
           </span>
-          <span className="text-sm leading-6 sm:text-base">
+          <span className="min-w-0 text-left text-sm leading-6 sm:text-base">
             {record.fullName}
           </span>
         </span>
-        <ArrowUpRight
-          size={17}
-          className="shrink-0 text-[#ed1c24] transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
-          aria-hidden="true"
-        />
       </button>
     ));
   };
@@ -318,7 +308,7 @@ function PrivateGrandSkeptronSection() {
           onMouseDown={handleOverlayClick}
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#ffd500]/40 bg-gradient-to-b from-[#0d5c3a]/95 via-[#08402a]/95 to-[#04281a]/95 text-white shadow-[0_30px_90px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+            className="relative grand-skeptron-modal-scroll max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-[#ffd500]/40 bg-gradient-to-b from-[#0d5c3a]/95 via-[#08402a]/95 to-[#04281a]/95 text-white shadow-[0_30px_90px_rgba(0,0,0,0.55)] backdrop-blur-xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="private-record-dialog-title"

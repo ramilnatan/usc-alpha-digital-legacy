@@ -106,7 +106,7 @@ function PublicGallerySection() {
                   src={galleryImage.src}
                   alt={galleryImage.alt}
                   loading="lazy"
-                  className="h-full w-full object-cover object-center transition duration-500 ease-out motion-safe:group-hover:scale-105"
+                  className="h-full w-full object-contain object-center transition duration-500 ease-out motion-safe:group-hover:scale-105"
                 />
               </div>
 
