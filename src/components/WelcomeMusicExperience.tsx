@@ -6,7 +6,7 @@ type MusicTrack = {
   src: string;
 };
 
-const INITIAL_VOLUME = 0.18;
+const INITIAL_VOLUME = 0.15;
 
 const PLAYLIST: MusicTrack[] = [
   {

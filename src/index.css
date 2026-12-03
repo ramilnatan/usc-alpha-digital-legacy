@@ -9347,3 +9347,528 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
     transform: none;
   }
 }
+
+
+/* ==========================================================================
+   USC ALPHA - MASTER MEMBER MONITORING REPORT
+   Dedicated screen and A4 landscape print presentation
+   ========================================================================== */
+
+.admin-member-monitoring-print-overlay {
+  align-items: flex-start;
+  background: rgba(5, 24, 17, 0.78);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  overflow: auto;
+  padding: 28px 20px;
+  position: fixed;
+  z-index: 10000;
+}
+
+.admin-member-monitoring-dialog {
+  background: #f5f2e9;
+  border: 1px solid rgba(8, 63, 43, 0.16);
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+  margin: auto;
+  max-width: 1260px;
+  padding: 20px;
+  width: 100%;
+}
+
+.admin-member-monitoring-actions {
+  align-items: center;
+  border-bottom: 1px solid rgba(8, 63, 43, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  padding-bottom: 15px;
+}
+
+.admin-member-monitoring-action-status {
+  align-items: center;
+  color: #315b48;
+  display: inline-flex;
+  font-size: 0.83rem;
+  font-weight: 650;
+  gap: 8px;
+}
+
+.admin-member-monitoring-action-buttons {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.admin-member-monitoring-close {
+  align-items: center;
+  background: #fff;
+  border: 1px solid rgba(8, 63, 43, 0.18);
+  border-radius: 9px;
+  color: #315b48;
+  cursor: pointer;
+  display: inline-flex;
+  height: 38px;
+  justify-content: center;
+  width: 38px;
+}
+
+.admin-member-monitoring-close:hover {
+  background: #edf2ed;
+}
+
+.admin-member-monitoring-report {
+  background: #fff;
+  border: 1px solid rgba(8, 63, 43, 0.12);
+  box-shadow: 0 5px 22px rgba(8, 63, 43, 0.07);
+  box-sizing: border-box;
+  color: #24352c;
+  padding: 34px;
+  width: 100%;
+}
+
+.admin-member-monitoring-header {
+  border-bottom: 2px solid #083f2b;
+  margin-bottom: 19px;
+  padding-bottom: 18px;
+  text-align: center;
+}
+
+.admin-member-monitoring-kicker {
+  color: #967600;
+  font-size: 0.69rem;
+  font-weight: 800;
+  letter-spacing: 0.19em;
+  margin: 0 0 9px;
+  text-transform: uppercase;
+}
+
+.admin-member-monitoring-header h2 {
+  color: #083f2b;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.65rem, 3vw, 2.35rem);
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.admin-member-monitoring-header h3 {
+  color: #315b48;
+  font-size: clamp(0.98rem, 2vw, 1.2rem);
+  font-weight: 750;
+  letter-spacing: 0.025em;
+  margin: 8px 0 5px;
+}
+
+.admin-member-monitoring-description {
+  color: #64736a;
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.admin-member-monitoring-generated {
+  color: #967600;
+  font-size: 0.76rem;
+  font-weight: 650;
+  margin: 9px 0 0;
+}
+
+.admin-member-monitoring-summary {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 19px;
+}
+
+.admin-member-monitoring-summary > div {
+  background: #f1f5f0;
+  border: 1px solid rgba(8, 63, 43, 0.13);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 15px;
+}
+
+.admin-member-monitoring-summary > div:nth-child(2) {
+  background: #edf5ef;
+  border-color: rgba(35, 111, 67, 0.2);
+}
+
+.admin-member-monitoring-summary > div:nth-child(3) {
+  background: #faf3e5;
+  border-color: rgba(150, 118, 0, 0.2);
+}
+
+.admin-member-monitoring-summary span {
+  color: #5d6e63;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+
+.admin-member-monitoring-summary strong {
+  color: #083f2b;
+  font-size: 1.55rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.admin-member-monitoring-table-wrap {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.admin-member-monitoring-table {
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  min-width: 720px;
+  width: 100%;
+}
+
+.admin-member-monitoring-table thead {
+  background: #083f2b;
+  color: #fff;
+}
+
+.admin-member-monitoring-table th {
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.035em;
+  padding: 11px 9px;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.admin-member-monitoring-table td {
+  border-bottom: 1px solid #e3e9e3;
+  color: #33443a;
+  padding: 10px 9px;
+  vertical-align: middle;
+}
+
+.admin-member-monitoring-table tbody tr:nth-child(even) {
+  background: #f7f9f6;
+}
+
+.admin-member-monitoring-table th:first-child,
+.admin-member-monitoring-table td:first-child {
+  text-align: center;
+  width: 42px;
+}
+
+.admin-member-monitoring-name {
+  color: #173f2d !important;
+  font-weight: 700;
+  min-width: 190px;
+}
+
+.admin-member-monitoring-status {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.025em;
+  padding: 5px 9px;
+  white-space: nowrap;
+}
+
+.admin-member-monitoring-status.is-linked {
+  background: #e7f3e9;
+  border-color: #b8d8bf;
+  color: #176234;
+}
+
+.admin-member-monitoring-status.is-not-linked {
+  background: #fbf1df;
+  border-color: #e8d3a7;
+  color: #795b0a;
+}
+
+.admin-member-monitoring-footer {
+  border-top: 1px solid #dce5dc;
+  color: #718076;
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.68rem;
+  gap: 8px 20px;
+  justify-content: space-between;
+  margin-top: 18px;
+  padding-top: 11px;
+}
+
+.admin-member-monitoring-message {
+  align-items: center;
+  background: #f1f5f0;
+  border: 1px solid #d9e5d9;
+  border-radius: 12px;
+  color: #315b48;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 28px auto;
+  max-width: 580px;
+  padding: 35px 24px;
+  text-align: center;
+}
+
+.admin-member-monitoring-message strong {
+  color: #083f2b;
+  font-size: 1rem;
+}
+
+.admin-member-monitoring-message span {
+  font-size: 0.83rem;
+  line-height: 1.6;
+}
+
+.admin-member-monitoring-error {
+  background: #fbf1e9;
+  border-color: #e6c9b5;
+  color: #8a4829;
+}
+
+.admin-member-monitoring-error strong {
+  color: #7c321d;
+}
+
+/* Screen responsiveness */
+@media (max-width: 700px) {
+  .admin-member-monitoring-print-overlay {
+    padding: 10px;
+  }
+
+  .admin-member-monitoring-dialog {
+    border-radius: 13px;
+    padding: 12px;
+  }
+
+  .admin-member-monitoring-report {
+    padding: 20px 15px;
+  }
+
+  .admin-member-monitoring-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-member-monitoring-action-buttons {
+    width: 100%;
+  }
+
+  .admin-member-monitoring-summary {
+    gap: 7px;
+  }
+
+  .admin-member-monitoring-summary > div {
+    padding: 10px 8px;
+  }
+
+  .admin-member-monitoring-summary span {
+    font-size: 0.59rem;
+  }
+
+  .admin-member-monitoring-summary strong {
+    font-size: 1.2rem;
+  }
+}
+
+/* Dedicated report print surface. Certificate print rules remain unchanged. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    box-sizing: border-box !important;
+    height: auto !important;
+    margin: 0 !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  body > #root {
+    display: none !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  body > .admin-member-monitoring-print-overlay,
+  body > .admin-member-monitoring-print-overlay * {
+    visibility: visible !important;
+  }
+
+  body > .admin-member-monitoring-print-overlay {
+    background: #fff !important;
+    display: block !important;
+    height: auto !important;
+    inset: auto !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    position: static !important;
+    width: 100% !important;
+  }
+
+  .admin-member-monitoring-dialog {
+    background: #fff !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .admin-member-monitoring-actions {
+    display: none !important;
+  }
+
+  .admin-member-monitoring-report {
+    border: 0 !important;
+    box-shadow: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .admin-member-monitoring-header {
+    margin-bottom: 12px !important;
+    padding-bottom: 11px !important;
+  }
+
+  .admin-member-monitoring-header h2 {
+    font-size: 23pt !important;
+  }
+
+  .admin-member-monitoring-header h3 {
+    font-size: 12pt !important;
+  }
+
+  .admin-member-monitoring-description,
+  .admin-member-monitoring-generated {
+    font-size: 8pt !important;
+  }
+
+  .admin-member-monitoring-summary {
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .admin-member-monitoring-summary > div {
+    border-radius: 0 !important;
+    padding: 8px 10px !important;
+  }
+
+  .admin-member-monitoring-summary span {
+    font-size: 7pt !important;
+  }
+
+  .admin-member-monitoring-summary strong {
+    font-size: 15pt !important;
+  }
+
+  .admin-member-monitoring-table-wrap {
+    overflow: visible !important;
+  }
+
+  .admin-member-monitoring-table {
+    font-size: 8pt !important;
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .admin-member-monitoring-table thead {
+    display: table-header-group !important;
+  }
+
+  .admin-member-monitoring-table tfoot {
+    display: table-footer-group !important;
+  }
+
+  .admin-member-monitoring-table tr {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .admin-member-monitoring-table th {
+    background: #083f2b !important;
+    color: #fff !important;
+    font-size: 7pt !important;
+    padding: 7px 6px !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .admin-member-monitoring-table td {
+    font-size: 8pt !important;
+    padding: 7px 6px !important;
+  }
+
+  .admin-member-monitoring-table tbody tr:nth-child(even) {
+    background: #f7f9f6 !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .admin-member-monitoring-status {
+    font-size: 6.5pt !important;
+    padding: 4px 7px !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+
+  .admin-member-monitoring-status.is-linked {
+    background: #e7f3e9 !important;
+    color: #176234 !important;
+  }
+
+  .admin-member-monitoring-status.is-not-linked {
+    background: #fbf1df !important;
+    color: #795b0a !important;
+  }
+
+  .admin-member-monitoring-footer {
+    font-size: 7pt !important;
+    margin-top: 12px !important;
+    padding-top: 8px !important;
+  }
+
+  .admin-member-monitoring-message {
+    display: none !important;
+  }
+}
+
+
+/* Master Member Monitoring Report - Member ID column */
+.admin-member-monitoring-member-id {
+  color: #083f2b !important;
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 0.73rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media print {
+  .admin-member-monitoring-member-id {
+    font-size: 7.2pt !important;
+    white-space: nowrap !important;
+  }
+}

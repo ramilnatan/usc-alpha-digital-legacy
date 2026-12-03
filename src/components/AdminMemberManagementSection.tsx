@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Copy, Loader2, LockKeyhole, PencilLine, RefreshCw, Search, UserCheck, UserPlus, UserX, X } from 'lucide-react';
+import { AlertTriangle, Copy, Loader2, LockKeyhole, PencilLine, Printer, RefreshCw, Search, UserCheck, UserPlus, UserX, X } from 'lucide-react';
+import AdminMemberMonitoringReport from '@/components/AdminMemberMonitoringReport';
 import AdminMemberPhotoEditor from '@/components/AdminMemberPhotoEditor';
 import MemberEncodingForm, {
   applyOutcomeToSession,
@@ -85,6 +86,7 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
   const isAdmin1 = role === 'ADMIN_1';
   const [records, setRecords] = useState<AdminMasterMemberRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMonitoringReportOpen, setIsMonitoringReportOpen] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isEncodingFormOpen, setIsEncodingFormOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<AdminMemberEditRecord | null>(null);
@@ -1341,7 +1343,32 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
           <RefreshCw size={13} aria-hidden="true" />
           Refresh
         </button>
+        <button
+          type="button"
+          className="admin-action-btn"
+          onClick={() => setIsMonitoringReportOpen(true)}
+          disabled={
+            isLoading ||
+            isEncodingFormOpen ||
+            loadingEditMemberId !== null ||
+            lifecycleBusyMemberId !== null ||
+            lifecycleTarget !== null ||
+            registrationActionBusy !== null ||
+            adminRoleChangeTarget !== null ||
+            adminRoleChangeBusy
+          }
+          title="Prepare and print the verified Master Member account report"
+        >
+          <Printer size={14} aria-hidden="true" />
+          Print Monitoring Report
+        </button>
       </div>
+
+      {isMonitoringReportOpen && (
+        <AdminMemberMonitoringReport
+          onClose={() => setIsMonitoringReportOpen(false)}
+        />
+      )}
 
       {loadError && (
         <p className="encoding-banner encoding-banner-error" role="alert">
