@@ -8,6 +8,7 @@ import ResidenceSection from '@/components/ResidenceSection';
 import AlumniSection from '@/components/AlumniSection';
 import FounderPioneersSection from '@/components/FounderPioneersSection';
 import PrivateGrandSkeptronSection from '@/components/PrivateGrandSkeptronSection';
+import { SHOW_PRIVATE_GRAND_SKEPTRON } from '@/lib/featureFlags';
 import EventsSection from '@/components/EventsSection';
 import MemberDirectorySection from '@/components/MemberDirectorySection';
 import DigitalYearbookSection from '@/components/DigitalYearbookSection';
@@ -82,7 +83,7 @@ function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin, hom
 
       <FounderPioneersSection />
 
-      <PrivateGrandSkeptronSection />
+      {SHOW_PRIVATE_GRAND_SKEPTRON && <PrivateGrandSkeptronSection />}
 
       <ResidenceSection />
 

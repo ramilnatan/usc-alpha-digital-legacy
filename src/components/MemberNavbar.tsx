@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ChevronDown, LayoutDashboard, LogOut, Menu, X } from 'lucide-react';
+import { SHOW_PRIVATE_GRAND_SKEPTRON } from '@/lib/featureFlags';
 import { scrollToEvents } from '@/lib/scrollToEvents';
 import { scrollToAlumni } from '@/lib/scrollToAlumni';
 import { scrollToGallery } from '@/lib/scrollToGallery';
@@ -61,6 +62,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard, home
     setIsMenuOpen(false);
     setIsCommunityOpen(false);
     onNavigateHome();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   useEffect(() => {
@@ -115,13 +117,15 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard, home
           >
             Our Legacy
           </button>
-          <button
-            type="button"
-            className="member-nav-link"
-            onClick={scrollToPrivateGrandSkeptron}
-          >
-            Grand Skeptron
-          </button>
+          {SHOW_PRIVATE_GRAND_SKEPTRON && (
+            <button
+              type="button"
+              className="member-nav-link"
+              onClick={scrollToPrivateGrandSkeptron}
+            >
+              Grand Skeptron
+            </button>
+          )}
           <button type="button" className="member-nav-link" onClick={scrollToEvents}>Events</button>
           <button type="button" className="member-nav-link" onClick={scrollToGallery}>Gallery</button>
           <div className="relative" ref={communityRef}>
@@ -212,16 +216,18 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard, home
         >
           Our Legacy
         </button>
-        <button
-          type="button"
-          className="mobile-nav-link"
-          onClick={() => {
-            setIsMenuOpen(false);
-            scrollToPrivateGrandSkeptron();
-          }}
-        >
-          Grand Skeptron
-        </button>
+        {SHOW_PRIVATE_GRAND_SKEPTRON && (
+          <button
+            type="button"
+            className="mobile-nav-link"
+            onClick={() => {
+              setIsMenuOpen(false);
+              scrollToPrivateGrandSkeptron();
+            }}
+          >
+            Grand Skeptron
+          </button>
+        )}
         <button
           type="button"
           className="mobile-nav-link"

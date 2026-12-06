@@ -1,4 +1,5 @@
 import { ArrowUpRight, BookOpen, Crown, FileText } from 'lucide-react';
+import { SHOW_PRIVATE_GRAND_SKEPTRON } from '@/lib/featureFlags';
 import { residenceOfficerRecords, type ResidenceOfficerDisplayRecord } from '@/data/organizationalRecords';
 import { scrollToPrivateGrandSkeptron } from '@/lib/scrollToPrivateGrandSkeptron';
 
@@ -32,9 +33,11 @@ function ResidenceSection({ records = residenceOfficerRecords }: ResidenceSectio
             <p className="organization-section-label">Residence Leadership Archive</p>
             <h3 className="organization-subheading">Leadership recorded through service.</h3>
           </div>
-          <button type="button" className="organization-link" onClick={scrollToPrivateGrandSkeptron}>
-            Explore Grand Skeptron history <ArrowUpRight size={15} aria-hidden="true" />
-          </button>
+          {SHOW_PRIVATE_GRAND_SKEPTRON && (
+            <button type="button" className="organization-link" onClick={scrollToPrivateGrandSkeptron}>
+              Explore Grand Skeptron history <ArrowUpRight size={15} aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {yearGroups.length > 0 ? (
