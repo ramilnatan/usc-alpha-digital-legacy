@@ -1177,16 +1177,18 @@ function AdminHistoricalDocumentsManagementSection({
                             </div>
 
                             <div className="admin-history-document-actions">
-                              <button
-                                type="button"
-                                className="admin-action-btn"
-                                onClick={() => void viewPdf(document)}
-                                disabled={busyDocumentId !== null}
-                                title="Open the secure PDF document"
-                              >
-                                <Eye size={13} aria-hidden="true" />
-                                {busyDocumentId === document.id && readerGenerationDocumentId !== document.id ? 'Opening…' : 'View PDF'}
-                              </button>
+                              {canView && (
+                                <button
+                                  type="button"
+                                  className="admin-action-btn"
+                                  onClick={() => void viewPdf(document)}
+                                  disabled={busyDocumentId !== null}
+                                  title="Open the secure PDF document"
+                                >
+                                  <Eye size={13} aria-hidden="true" />
+                                  {busyDocumentId === document.id && readerGenerationDocumentId !== document.id ? 'Opening…' : 'View PDF'}
+                                </button>
+                              )}
 
                               {isAdmin1 && document.publication_status !== 'DRAFT' && (
                                 <button

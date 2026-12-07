@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Archive, FileText, ImageIcon } from 'lucide-react';
 import PublicHistoricalDocumentReader from '@/components/PublicHistoricalDocumentReader';
 import { getPublicHistoricalDocuments, type PublicHistoricalDocumentCard } from '@/lib/historicalDocumentManagement';
-import { getHistoricalDocumentSignedUrl } from '@/lib/historicalDocumentStorage';
 import type { HistoricalDocumentSeriesKey } from '@/data/historicalDocuments';
 import pioneer1Portrait from '@/assets/images/Pioneer_1.jpeg';
 import pioneer2Portrait from '@/assets/images/Pioneer_2A.jpeg';
@@ -42,8 +41,6 @@ function OurLegacySection() {
   >(() => new Map());
   const [isLoadingPublicDocuments, setIsLoadingPublicDocuments] = useState(true);
   const [hasPublicDocumentsError, setHasPublicDocumentsError] = useState(false);
-  const [openingDocumentKey, setOpeningDocumentKey] = useState<HistoricalDocumentSeriesKey | null>(null);
-  const [documentOpenError, setDocumentOpenError] = useState<string | null>(null);
   const [readerCard, setReaderCard] = useState<PublicHistoricalDocumentCard | null>(null);
 
   useEffect(() => {
@@ -71,32 +68,6 @@ function OurLegacySection() {
     };
   }, []);
 
-  const handleOpenDocument = async (
-    seriesKey: HistoricalDocumentSeriesKey,
-    storagePath: string,
-  ): Promise<void> => {
-    const pdfWindow = window.open('about:blank', '_blank');
-
-    if (!pdfWindow) {
-      setDocumentOpenError('Please allow pop-ups to open the historical PDF.');
-      return;
-    }
-
-    pdfWindow.opener = null;
-    setOpeningDocumentKey(seriesKey);
-    setDocumentOpenError(null);
-
-    try {
-      const signedUrl = await getHistoricalDocumentSignedUrl(storagePath, 'public');
-      pdfWindow.location.replace(signedUrl);
-    } catch {
-      pdfWindow.close();
-      setDocumentOpenError('The historical document could not be opened. Please try again later.');
-    } finally {
-      setOpeningDocumentKey(null);
-    }
-  };
-
   const renderHistoryCard = (
     seriesKey: HistoricalDocumentSeriesKey,
     anchorId: string,
@@ -105,7 +76,6 @@ function OurLegacySection() {
   ) => {
     const publicDocumentCard = publicDocuments.get(seriesKey);
     const document = publicDocumentCard?.document;
-    const isOpening = openingDocumentKey === seriesKey;
 
     const statusMessage = isLoadingPublicDocuments
       ? 'Checking the public archive...'
@@ -142,18 +112,13 @@ function OurLegacySection() {
                 type="button"
                 className="document-history-button"
                 onClick={() => {
-                  if (import.meta.env.DEV && publicDocumentCard) {
+                  if (publicDocumentCard) {
                     setReaderCard(publicDocumentCard);
-                    return;
                   }
-
-                  void handleOpenDocument(seriesKey, document.storage_path);
                 }}
-                disabled={openingDocumentKey !== null}
-                aria-label={import.meta.env.DEV ? `Preview ${title} reader` : `Read ${title} PDF`}
-                aria-busy={isOpening}
+                aria-label={`Read ${title} history`}
               >
-                {import.meta.env.DEV ? 'Preview Reader' : isOpening ? 'Preparing PDF...' : 'Read History'}
+                Read History
               </button>
             </>
           ) : (
@@ -191,9 +156,6 @@ function OurLegacySection() {
           {renderHistoryCard('akrho-cebu-history', 'akrho-history', 'AKRHO Cebu History', 'document-card document-card-blue scroll-mt-24')}
         </div>
 
-        {documentOpenError ? (
-          <p className="document-open-error" role="alert">{documentOpenError}</p>
-        ) : null}
 
         <div id="pioneers" className="pioneers-block scroll-mt-24">
           <div className="pioneers-heading">
@@ -231,7 +193,7 @@ function OurLegacySection() {
         </div>
       </div>
 
-      {import.meta.env.DEV && readerCard && (
+      {readerCard && (
         <PublicHistoricalDocumentReader
           historicalDocument={readerCard.document}
           series={readerCard.series}
