@@ -42,6 +42,7 @@ interface MemberAuthState {
     email: string,
     password: string,
   ) => Promise<MemberRegistrationResult>;
+  resendSignupConfirmation: (email: string) => Promise<void>;
   requestPasswordReset: (email: string) => Promise<MemberAuthResult>;
   signOut: () => Promise<boolean>;
   retryAuthorization: () => void;
@@ -329,6 +330,31 @@ export function useMemberAuth(): MemberAuthState {
     [verifyMembership],
   );
 
+  const resendSignupConfirmation = useCallback(
+    async (email: string): Promise<void> => {
+      const trimmedEmail = email.trim();
+
+      if (!trimmedEmail) return;
+
+      try {
+        const redirectTo = new URL(
+          '/auth/confirm',
+          window.location.origin,
+        ).toString();
+
+        await supabase.auth.resend({
+          type: 'signup',
+          email: trimmedEmail,
+          options: {
+            emailRedirectTo: redirectTo,
+          },
+        });
+      } catch {
+        // Keep the public response generic to avoid revealing account state.
+      }
+    },
+    [],
+  );
   const requestPasswordReset = useCallback(
     async (email: string): Promise<MemberAuthResult> => {
       try {
@@ -418,6 +444,7 @@ export function useMemberAuth(): MemberAuthState {
     errorMessage,
     signIn,
     register,
+    resendSignupConfirmation,
     requestPasswordReset,
     signOut,
     retryAuthorization,

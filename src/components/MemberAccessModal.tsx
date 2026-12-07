@@ -23,6 +23,7 @@ interface MemberAccessModalProps {
   onAuthenticated: () => void;
   onSignIn: (email: string, password: string) => Promise<MemberAuthResult>;
   onRequestPasswordReset: (email: string) => Promise<MemberAuthResult>;
+  onResendSignupConfirmation: (email: string) => Promise<void>;
   onRegister: (
     code: string,
     firstName: string,
@@ -46,6 +47,7 @@ function MemberAccessModal({
   onAuthenticated,
   onSignIn,
   onRequestPasswordReset,
+  onResendSignupConfirmation,
   onRegister,
 }: MemberAccessModalProps) {
   const [mode, setMode] = useState<AccessMode>('login');
@@ -65,6 +67,8 @@ function MemberAccessModal({
   const [error, setError] = useState<string | null>(null);
   const [registrationComplete, setRegistrationComplete] = useState(false);
   const [resetEmailSent, setResetEmailSent] = useState(false);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
 
   const handleClose = () => {
     if (!isSubmitting) {
@@ -81,6 +85,7 @@ function MemberAccessModal({
     setError(null);
     setRegistrationComplete(false);
     setResetEmailSent(false);
+    setResendMessage(null);
     setPassword('');
     setConfirmPassword('');
   };
@@ -124,6 +129,39 @@ function MemberAccessModal({
         'We could not process your password reset request. Please try again later.',
       );
     } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleResendSignupConfirmation = async () => {
+    if (isSubmitting) return;
+
+    const trimmedEmail = email.trim();
+
+    if (!trimmedEmail) {
+      setError('Please enter your email address.');
+      return;
+    }
+
+    if (!isValidEmail(trimmedEmail)) {
+      setError('Please enter a valid email address.');
+      return;
+    }
+
+    setError(null);
+    setResendMessage(null);
+    setIsSubmitting(true);
+    setIsResending(true);
+
+    try {
+      await onResendSignupConfirmation(trimmedEmail);
+    } catch {
+      // Keep the public response generic for every account state.
+    } finally {
+      setResendMessage(
+        'If an unconfirmed USC Alpha account is associated with this email, a confirmation email may be sent. Please check your inbox and spam folder.',
+      );
+      setIsResending(false);
       setIsSubmitting(false);
     }
   };
@@ -333,6 +371,24 @@ function MemberAccessModal({
               Your registration claim code is for one-time use and has
               already been processed.
             </p>
+            <button
+              type="button"
+              className="member-access-submit"
+              onClick={handleResendSignupConfirmation}
+              disabled={isSubmitting}
+            >
+              {isResending ? (
+                <>
+                  <Loader2 className="member-access-spinner" size={17} />
+                  Sending...
+                </>
+              ) : (
+                'Resend Confirmation Email'
+              )}
+            </button>
+
+            {resendMessage && <p role="status">{resendMessage}</p>}
+
 
             <button
               type="button"
@@ -408,6 +464,27 @@ function MemberAccessModal({
                 </button>
               </p>
             )}
+            {mode === 'login' && (
+              <>
+                <p className="member-access-switch">
+                  Didn't receive your confirmation email?{' '}
+                  <button
+                    type="button"
+                    onClick={handleResendSignupConfirmation}
+                    disabled={isSubmitting}
+                  >
+                    {isResending ? 'Sending...' : 'Resend confirmation email'}
+                  </button>
+                </p>
+
+                {resendMessage && (
+                  <p className="member-access-switch" role="status">
+                    {resendMessage}
+                  </p>
+                )}
+              </>
+            )}
+
 
             {error && (
               <p className="member-access-error" id="member-access-error" role="alert">

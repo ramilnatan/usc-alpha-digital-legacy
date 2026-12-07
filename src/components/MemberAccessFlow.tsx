@@ -4,7 +4,7 @@ import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useMemberAuth } from '@/hooks/useMemberAuth';
 
 function MemberAccessFlow() {
-  const { status, signIn, register, requestPasswordReset } = useMemberAuth();
+  const { status, signIn, register, resendSignupConfirmation, requestPasswordReset } = useMemberAuth();
   const { signIn: adminSignIn } = useAdminAuth();
   const [isAdministratorMode, setIsAdministratorMode] = useState(false);
 
@@ -38,6 +38,7 @@ function MemberAccessFlow() {
       }}
       onSignIn={signIn}
       onRequestPasswordReset={requestPasswordReset}
+      onResendSignupConfirmation={resendSignupConfirmation}
       onRegister={register}
     />
   );
