@@ -84,6 +84,7 @@ interface AdminMemberManagementSectionProps {
 
 function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProps) {
   const isAdmin1 = role === 'ADMIN_1';
+  const canEditMemberRecords = isAdmin1 || role === 'ADMIN_2';
   const [records, setRecords] = useState<AdminMasterMemberRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isMonitoringReportOpen, setIsMonitoringReportOpen] = useState(false);
@@ -1114,7 +1115,7 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
 
   const handleOpenEditMember = async (memberId: string): Promise<void> => {
     if (
-      !isAdmin1 ||
+      !canEditMemberRecords ||
       editLoadInFlightRef.current ||
       registrationActionInFlightRef.current ||
       isEncodingFormOpen ||
@@ -1805,10 +1806,10 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
               type="button"
               className="admin-action-btn"
               onClick={() => void handleOpenEditMember(selectedMember.member_id)}
-              title={!isAdmin1 ? 'Admin #1 only' : 'Edit this Master Member'}
-              disabled={!isAdmin1 || loadingEditMemberId !== null || isEncodingFormOpen || lifecycleTarget !== null || lifecycleBusyMemberId !== null || registrationActionBusy !== null || adminRoleChangeTarget !== null || adminRoleChangeBusy}
+              title={!canEditMemberRecords ? 'Admin #1 or Admin #2 only' : 'Edit this Master Member'}
+              disabled={!canEditMemberRecords || loadingEditMemberId !== null || isEncodingFormOpen || lifecycleTarget !== null || lifecycleBusyMemberId !== null || registrationActionBusy !== null || adminRoleChangeTarget !== null || adminRoleChangeBusy}
             >
-              {isAdmin1 ? (
+              {canEditMemberRecords ? (
                 <PencilLine size={14} aria-hidden="true" />
               ) : (
                 <LockKeyhole size={14} aria-hidden="true" />
