@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, CalendarDays, ChevronDown, Crown, FileCheck2, Images, LayoutDashboard, ScrollText, UsersRound } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronDown, Crown, FileCheck2, Flag, Images, LayoutDashboard, ScrollText, UsersRound } from 'lucide-react';
 import MemberNavbar from '@/components/MemberNavbar';
 import AdminMemberManagementSection from '@/components/AdminMemberManagementSection';
 import AdminCertificateManagementSection from '@/components/AdminCertificateManagementSection';
@@ -7,10 +7,11 @@ import AdminLeadershipManagementSection from '@/components/AdminLeadershipManage
 import AdminEventsManagementSection from '@/components/AdminEventsManagementSection';
 import AdminGalleryManagementSection from '@/components/AdminGalleryManagementSection';
 import AdminHistoricalDocumentsManagementSection from '@/components/AdminHistoricalDocumentsManagementSection';
+import AdminMilestonesManagementSection from '@/components/AdminMilestonesManagementSection';
 
 import type { AdminRole } from '@/hooks/useAdminAuth';
 
-type DashboardModule = 'home' | 'member-management' | 'certificate-management' | 'leadership-management' | 'events-management' | 'gallery-management' | 'historical-documents-management';
+type DashboardModule = 'home' | 'member-management' | 'certificate-management' | 'leadership-management' | 'events-management' | 'gallery-management' | 'historical-documents-management' | 'milestones-management';
 
 interface AdminDashboardPageProps {
   onSignOut: () => Promise<void>;
@@ -76,6 +77,11 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const openMilestonesManagement = (): void => {
+    setActiveModule('milestones-management');
+    setIsModuleMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const backToHome = (): void => {
     setActiveModule('home');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -179,6 +185,15 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
                     >
                       <ScrollText size={15} strokeWidth={1.8} aria-hidden="true" />
                       Historical Documents Management
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="dashboard-picker-item"
+                      onClick={openMilestonesManagement}
+                    >
+                      <Flag size={15} strokeWidth={1.8} aria-hidden="true" />
+                      Milestones Management
                     </button>
                     {FUTURE_MODULE_NAMES.map((name) => (
                       <button
@@ -290,6 +305,22 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
                 </span>
                 <ArrowRight className="dashboard-module-arrow" size={18} strokeWidth={1.8} aria-hidden="true" />
               </button>
+              <button
+                type="button"
+                className="dashboard-module-card"
+                onClick={openMilestonesManagement}
+              >
+                <span className="dashboard-module-icon">
+                  <Flag size={26} strokeWidth={1.5} aria-hidden="true" />
+                </span>
+                <span className="dashboard-module-copy">
+                  <span className="dashboard-module-name">Milestones Management</span>
+                  <span className="dashboard-module-desc">
+                    Preserve verified chapter milestones, publish historical records, and archive important moments.
+                  </span>
+                </span>
+                <ArrowRight className="dashboard-module-arrow" size={18} strokeWidth={1.8} aria-hidden="true" />
+              </button>
             </div>
 
             <p className="directory-note">
@@ -389,6 +420,21 @@ function AdminDashboardPage({ onSignOut, onBackToCommunity, role }: AdminDashboa
               </button>
             </div>
             <AdminHistoricalDocumentsManagementSection role={role} />
+          </div>
+        </section>
+      ) : activeModule === 'milestones-management' ? (
+        <section className="dashboard-section" aria-label="Milestones Management module">
+          <div className="directory-card">
+            <div className="admin-view-header dashboard-subheader">
+              <div>
+                <p className="directory-kicker">Admin Dashboard</p>
+                <p className="admin-management-title">Milestones Management</p>
+              </div>
+              <button type="button" className="admin-view-secondary" onClick={backToHome}>
+                &larr; Back to Dashboard
+              </button>
+            </div>
+            <AdminMilestonesManagementSection role={role} />
           </div>
         </section>
       ) : null}
