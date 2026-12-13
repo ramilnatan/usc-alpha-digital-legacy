@@ -140,6 +140,17 @@ function GlobalFooter({ onLoginClick }: { onLoginClick: () => void }) {
               />
             </a>
 
+            <a
+              href="#memberID"
+              className="group inline-flex items-center gap-2 text-sm text-white/70 transition-colors duration-300 hover:text-[#ffd500] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd500] focus-visible:ring-offset-4 focus-visible:ring-offset-[#171918]"
+            >
+              <span>Member ID Verification</span>
+              <ArrowUpRight
+                size={13}
+                aria-hidden="true"
+                className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </a>
             <div className="mt-8 border-l border-[#ffd500]/50 pl-4">
               <p className="text-sm leading-6 text-white/65">
                 A lasting home for our chapter's history, leadership,

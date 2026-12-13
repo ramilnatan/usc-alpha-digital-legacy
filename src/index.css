@@ -13774,3 +13774,308 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 }
 
 /* ---------- End Public Foundation Documents Gallery and Reader ---------- */
+
+/* USC ALPHA - PUBLIC MEMBER ID VERIFICATION */
+
+.member-id-verification-page {
+  align-items: center;
+  background: radial-gradient(900px 520px at 16% 8%, rgba(255,213,0,.09), transparent 65%), #083f2b;
+  color: #fff;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 32px 20px;
+}
+
+.member-id-verification-shell {
+  max-width: 650px;
+  width: 100%;
+}
+
+.member-id-verification-back {
+  align-items: center;
+  color: rgba(255,255,255,.68);
+  display: inline-flex;
+  font-size: 12px;
+  gap: 7px;
+  transition: color 180ms ease;
+}
+
+.member-id-verification-back:hover,
+.member-id-verification-back:focus-visible {
+  color: #ffd500;
+  outline: none;
+}
+
+.member-id-verification-mark {
+  align-items: center;
+  background: rgba(255,213,0,.14);
+  border: 1px solid rgba(255,213,0,.4);
+  border-radius: 14px;
+  color: #ffd500;
+  display: flex;
+  height: 54px;
+  justify-content: center;
+  margin-top: 60px;
+  width: 54px;
+}
+
+.member-id-verification-kicker {
+  color: #ffd500;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  margin: 20px 0 8px;
+  text-transform: uppercase;
+}
+
+.member-id-verification-shell h1 {
+  color: #fff;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.7rem, 6vw, 4.8rem);
+  font-weight: 600;
+  letter-spacing: -.045em;
+  line-height: 1;
+  margin: 0;
+  max-width: none;
+}
+
+.member-id-verification-intro {
+  color: rgba(255,255,255,.7);
+  font-size: 16px;
+  line-height: 1.7;
+  margin: 20px 0 0;
+  max-width: 570px;
+}
+
+.member-id-verification-form {
+  margin-top: 38px;
+}
+
+.member-id-verification-form label {
+  color: rgba(255,255,255,.8);
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.member-id-verification-input-row {
+  display: flex;
+  gap: 10px;
+}
+
+.member-id-verification-input-row input {
+  background: rgba(255,255,255,.07);
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 11px;
+  color: #fff;
+  font-size: 15px;
+  min-width: 0;
+  padding: 14px 15px;
+  width: 100%;
+}
+
+.member-id-verification-input-row input::placeholder {
+  color: rgba(255,255,255,.4);
+}
+
+.member-id-verification-input-row input:focus {
+  border-color: #ffd500;
+  outline: 2px solid rgba(255,213,0,.2);
+  outline-offset: 2px;
+}
+
+.member-id-verification-input-row input:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
+.member-id-verification-input-row button {
+  align-items: center;
+  background: #ffd500;
+  border: 1px solid #ffd500;
+  border-radius: 11px;
+  color: #083f2b;
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 7px;
+  justify-content: center;
+  padding: 0 20px;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.member-id-verification-input-row button:hover,
+.member-id-verification-input-row button:focus-visible {
+  background: #ffe45b;
+  outline: none;
+  transform: translateY(-1px);
+}
+
+.member-id-verification-input-row button:disabled {
+  cursor: wait;
+  opacity: .7;
+  transform: none;
+}
+
+.member-id-verification-result {
+  align-items: flex-start;
+  border-radius: 14px;
+  display: flex;
+  gap: 13px;
+  line-height: 1.6;
+  margin-top: 22px;
+  padding: 18px;
+}
+
+.member-id-verification-result-neutral {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.16);
+  color: rgba(255,255,255,.68);
+}
+
+.member-id-verification-result-valid {
+  background: rgba(8,63,43,.35);
+  border: 1px solid rgba(255,213,0,.45);
+  color: #ffd500;
+}
+
+.member-id-verification-result-not_valid,
+.member-id-verification-result-error {
+  background: rgba(237,28,36,.12);
+  border: 1px solid rgba(255,120,120,.4);
+  color: #ffb7b7;
+}
+
+.member-id-verification-result-not_found {
+  background: rgba(255,213,0,.09);
+  border: 1px solid rgba(255,213,0,.28);
+  color: #ffd500;
+}
+
+.member-id-verification-result h2 {
+  color: #fff;
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.member-id-verification-result-valid .member-id-verification-result-content h2 {
+  text-align: center;
+}
+
+.member-id-verification-result p {
+  color: rgba(255,255,255,.65);
+  font-size: 13px;
+  margin: 7px 0 0;
+}
+
+.member-id-verification-result-content {
+  min-width: 0;
+  width: 100%;
+}
+
+.member-id-verification-details {
+  border-top: 1px solid rgba(255,255,255,.17);
+  display: grid;
+  gap: 13px;
+  margin: 20px 0 0;
+  padding-top: 16px;
+}
+
+.member-id-verification-details > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.member-id-verification-details dt {
+  color: rgba(255,255,255,.56);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+
+.member-id-verification-details dd {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.member-id-verification-details .member-id-verification-full-name {
+  color: #fff;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.member-id-verification-details code {
+  color: #ffd500;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.member-id-verification-input-error {
+  color: #ffb7b7;
+  font-size: 12px;
+  line-height: 1.55;
+  margin: 9px 0 0;
+}
+
+.member-id-verification-input-row input[aria-invalid="true"] {
+  border-color: #ff8585;
+}
+
+.member-id-verification-note {
+  color: rgba(255,255,255,.45);
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 26px 0 0;
+  max-width: 540px;
+}
+
+@media (max-width: 640px) {
+  .member-id-verification-page {
+    align-items: flex-start;
+    padding-top: 24px;
+  }
+
+  .member-id-verification-mark {
+    margin-top: 52px;
+  }
+
+  .member-id-verification-input-row {
+    flex-direction: column;
+  }
+
+  .member-id-verification-input-row button {
+    min-height: 46px;
+  }
+
+  .member-id-verification-details {
+    gap: 11px;
+  }
+
+  .member-id-verification-details dd {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .member-id-verification-back,
+  .member-id-verification-input-row button {
+    transition: none;
+  }
+}

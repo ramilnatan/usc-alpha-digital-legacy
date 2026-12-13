@@ -11,25 +11,46 @@ import GrandSkeptronSection from '@/components/GrandSkeptronSection';
 import OurLegacySection from '@/components/OurLegacySection';
 import PublicEventsSection from '@/components/PublicEventsSection';
 import CertificateVerificationPage from '@/components/CertificateVerificationPage';
+import MemberIdVerificationPage from '@/components/MemberIdVerificationPage';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import MemberAccessFlow from '@/components/MemberAccessFlow';
 import MemberPrivateView from '@/components/MemberPrivateView';
 import MemberPasswordRecoveryPage from '@/components/MemberPasswordRecoveryPage';
 import WelcomeMusicExperience from '@/components/WelcomeMusicExperience';
 
-export type AppRoute = 'public' | 'login' | 'member' | 'private' | 'certificate-verification' | 'password-recovery' | 'milestones';
+export type AppRoute = 'public' | 'login' | 'member' | 'private' | 'certificate-verification' | 'member-id-verification' | 'password-recovery' | 'milestones';
 
-function getRouteFromLocation(): AppRoute {
+function getAppLocationFromLocation(): { route: AppRoute; memberId: string | null } {
   const query = new URLSearchParams(window.location.search);
 
   if (query.get('auth') === 'reset-password') {
-    return 'password-recovery';
+    return { route: 'password-recovery', memberId: null };
   }
 
-  const normalized = window.location.hash
+  const hashPath = window.location.hash
     .replace(/^#/, '')
-    .split('?')[0]
-    .split('/')[0];
+    .split('?')[0];
+
+  const segments = hashPath.split('/');
+  const normalized = segments[0] ?? '';
+
+  if (normalized.toLowerCase() === 'memberid') {
+    const rawMemberId = segments.length > 1
+      ? segments.slice(1).join('/')
+      : '';
+
+    let memberId: string | null = null;
+
+    if (rawMemberId.length > 0) {
+      try {
+        memberId = decodeURIComponent(rawMemberId);
+      } catch {
+        memberId = rawMemberId;
+      }
+    }
+
+    return { route: 'member-id-verification', memberId };
+  }
 
   if (
     normalized === 'login' ||
@@ -38,10 +59,10 @@ function getRouteFromLocation(): AppRoute {
     normalized === 'certificate-verification' ||
     normalized === 'milestones'
   ) {
-    return normalized;
+    return { route: normalized, memberId: null };
   }
 
-  return 'public';
+  return { route: 'public', memberId: null };
 }
 
 function PublicLandingPage({ onNavigateToLogin }: { onNavigateToLogin: () => void }) {
@@ -148,10 +169,11 @@ function AdminArea() {
 }
 
 function App() {
-  const [route, setRoute] = useState<AppRoute>(() => getRouteFromLocation());
+  const [location, setLocation] = useState(() => getAppLocationFromLocation());
+  const { route, memberId } = location;
 
   useEffect(() => {
-    const handleLocationChange = () => setRoute(getRouteFromLocation());
+    const handleLocationChange = () => setLocation(getAppLocationFromLocation());
 
     window.addEventListener('hashchange', handleLocationChange);
     window.addEventListener('popstate', handleLocationChange);
@@ -172,6 +194,15 @@ function App() {
 
   if (route === 'certificate-verification') {
     return <CertificateVerificationPage />;
+  }
+
+  if (route === 'member-id-verification') {
+    return (
+      <MemberIdVerificationPage
+        key={memberId ?? 'manual'}
+        memberId={memberId}
+      />
+    );
   }
 
   if (route === 'member') {
