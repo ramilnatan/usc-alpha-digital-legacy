@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertTriangle, Copy, Loader2, LockKeyhole, PencilLine, Printer, RefreshCw, Search, UserCheck, UserPlus, UserX, X } from 'lucide-react';
 import AdminMemberMonitoringReport from '@/components/AdminMemberMonitoringReport';
 import AdminMemberPhotoEditor from '@/components/AdminMemberPhotoEditor';
@@ -33,6 +34,12 @@ type LifecycleChangeTarget = {
   nextActive: boolean;
 };
 type RegistrationClaimStatus = 'NONE' | 'ACTIVE' | 'CONSUMED' | 'REVOKED';
+
+type MemberActionMenuState = {
+  memberId: string;
+  top: number;
+  left: number;
+} | null;
 
 type AdminMemberRegistrationStatus = {
   member_id: string;
@@ -98,6 +105,7 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
     useState<EncodingSession | null>(null);
   const submissionRef = useRef<RegisteredSubmission | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
+  const [memberActionMenu, setMemberActionMenu] = useState<MemberActionMenuState>(null);
   const [lifecycleTarget, setLifecycleTarget] = useState<LifecycleChangeTarget | null>(null);
   const [lifecycleBusyMemberId, setLifecycleBusyMemberId] = useState<string | null>(null);
   const [lifecycleError, setLifecycleError] = useState<string | null>(null);
@@ -130,6 +138,14 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
   const registrationStatusRequestRef = useRef(0);
   const registrationActionInFlightRef = useRef(false);
   const selectedMemberManageTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const memberActionMenuTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const memberActionMenuRef = useRef<HTMLDivElement | null>(null);
+  const memberActionMenuFirstItemRef = useRef<HTMLButtonElement | null>(null);
+  const selectedMemberDialogRef = useRef<HTMLElement | null>(null);
+  const selectedMemberDialogCloseRef = useRef<HTMLButtonElement | null>(null);
+  const closeSelectedMemberRef = useRef<() => void>(() => undefined);
+  const editMemberDialogRef = useRef<HTMLDivElement | null>(null);
+  const editFormTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const refreshMembers = useCallback(async (): Promise<AdminMasterMemberRow[] | null> => {
     setIsLoading(true);
@@ -865,6 +881,47 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
     }
     selectedMemberManageTriggerRef.current = null;
   };
+  closeSelectedMemberRef.current = handleCloseSelectedMember;
+
+  const closeMemberActionMenu = (restoreFocus = false): void => {
+    setMemberActionMenu(null);
+    const trigger = memberActionMenuTriggerRef.current;
+    memberActionMenuTriggerRef.current = null;
+
+    if (restoreFocus && trigger?.isConnected) {
+      trigger.focus();
+    }
+  };
+
+  const handleToggleMemberActionMenu = (
+    record: AdminMasterMemberRow,
+    trigger: HTMLButtonElement,
+  ): void => {
+    if (memberActionMenu?.memberId === record.member_id) {
+      closeMemberActionMenu(true);
+      return;
+    }
+
+    const rect = trigger.getBoundingClientRect();
+    const menuWidth = 196;
+    const menuHeight = 100;
+    const viewportPadding = 12;
+    const left = Math.min(
+      Math.max(viewportPadding, rect.right - menuWidth),
+      Math.max(viewportPadding, window.innerWidth - menuWidth - viewportPadding),
+    );
+    const preferredTop = rect.bottom + 8;
+    const top = preferredTop + menuHeight <= window.innerHeight - viewportPadding
+      ? preferredTop
+      : Math.max(viewportPadding, rect.top - menuHeight - 8);
+
+    memberActionMenuTriggerRef.current = trigger;
+    setMemberActionMenu({
+      memberId: record.member_id,
+      top,
+      left,
+    });
+  };
 
   const handleGenerateRegistrationCode = async (): Promise<void> => {
     const memberId = selectedMemberId;
@@ -1113,7 +1170,10 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
     setRetainedSession(null);
   };
 
-  const handleOpenEditMember = async (memberId: string): Promise<void> => {
+  const handleOpenEditMember = async (
+    memberId: string,
+    trigger?: HTMLButtonElement,
+  ): Promise<void> => {
     if (
       !canEditMemberRecords ||
       editLoadInFlightRef.current ||
@@ -1128,6 +1188,7 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
       return;
     }
 
+    editFormTriggerRef.current = trigger ?? selectedMemberManageTriggerRef.current;
     editLoadInFlightRef.current = true;
     setLoadingEditMemberId(memberId);
     setEditLoadError(null);
@@ -1207,6 +1268,211 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
       setLoadingEditMemberId(null);
     }
   };
+  useEffect(() => {
+    if (!memberActionMenu) return;
+
+    memberActionMenuFirstItemRef.current?.focus();
+
+    const handlePointerDown = (event: PointerEvent): void => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+
+      if (
+        memberActionMenuRef.current?.contains(target) ||
+        memberActionMenuTriggerRef.current?.contains(target)
+      ) {
+        return;
+      }
+
+      setMemberActionMenu(null);
+      memberActionMenuTriggerRef.current = null;
+    };
+
+    const handleKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeMemberActionMenu(true);
+        return;
+      }
+
+      const menu = memberActionMenuRef.current;
+      if (!menu) return;
+
+      const items = Array.from(
+        menu.querySelectorAll<HTMLButtonElement>('[role="menuitem"]:not(:disabled)'),
+      );
+      if (items.length === 0) return;
+
+      const activeIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const direction = event.key === 'ArrowDown' ? 1 : -1;
+        const nextIndex = activeIndex < 0
+          ? 0
+          : (activeIndex + direction + items.length) % items.length;
+        items[nextIndex].focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        items[0].focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        items[items.length - 1].focus();
+      } else if (event.key === 'Tab') {
+        setMemberActionMenu(null);
+        memberActionMenuTriggerRef.current = null;
+      }
+    };
+
+    const closeForViewportChange = (): void => {
+      closeMemberActionMenu(true);
+    };
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', closeForViewportChange);
+    window.addEventListener('scroll', closeForViewportChange, true);
+
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', closeForViewportChange);
+      window.removeEventListener('scroll', closeForViewportChange, true);
+    };
+  }, [memberActionMenu]);
+
+  // The management dialog remains the active dialog unless Edit Member or
+  // the existing lifecycle confirmation dialog is displayed above it.
+  useEffect(() => {
+    if (
+      !selectedMemberId ||
+      (isEncodingFormOpen && editingMember !== null) ||
+      lifecycleTarget !== null
+    ) {
+      return;
+    }
+
+    const dialog = selectedMemberDialogRef.current;
+    if (!dialog) return;
+
+    if (!dialog.contains(document.activeElement)) {
+      selectedMemberDialogCloseRef.current?.focus();
+    }
+
+    const handleKeyDown = (keyboardEvent: KeyboardEvent): void => {
+      if (keyboardEvent.key === 'Escape') {
+        if (
+          registrationActionInFlightRef.current ||
+          adminRoleChangeInFlightRef.current ||
+          lifecycleInFlightRef.current
+        ) {
+          return;
+        }
+
+        keyboardEvent.preventDefault();
+        closeSelectedMemberRef.current();
+        return;
+      }
+
+      if (keyboardEvent.key !== 'Tab') return;
+
+      const focusableElements = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+
+      if (focusableElements.length === 0) {
+        keyboardEvent.preventDefault();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (
+        keyboardEvent.shiftKey &&
+        (document.activeElement === firstElement || !dialog.contains(document.activeElement))
+      ) {
+        keyboardEvent.preventDefault();
+        lastElement.focus();
+      } else if (
+        !keyboardEvent.shiftKey &&
+        (document.activeElement === lastElement || !dialog.contains(document.activeElement))
+      ) {
+        keyboardEvent.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [selectedMemberId, isEncodingFormOpen, editingMember, lifecycleTarget]);
+
+  // Edit Member has its own topmost dialog and focus trap. Escape is left to
+  // the form's outcome-aware Close/Cancel handlers.
+  useEffect(() => {
+    if (!isEncodingFormOpen || !editingMember) return;
+
+    const dialog = editMemberDialogRef.current;
+    if (!dialog) return;
+
+    dialog.querySelector<HTMLElement>('.encoding-close')?.focus();
+
+    const handleKeyDown = (keyboardEvent: KeyboardEvent): void => {
+      if (keyboardEvent.key !== 'Tab') return;
+
+      const focusableElements = Array.from(
+        dialog.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])',
+        ),
+      );
+
+      if (focusableElements.length === 0) {
+        keyboardEvent.preventDefault();
+        return;
+      }
+
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (
+        keyboardEvent.shiftKey &&
+        (document.activeElement === firstElement || !dialog.contains(document.activeElement))
+      ) {
+        keyboardEvent.preventDefault();
+        lastElement.focus();
+      } else if (
+        !keyboardEvent.shiftKey &&
+        (document.activeElement === lastElement || !dialog.contains(document.activeElement))
+      ) {
+        keyboardEvent.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isEncodingFormOpen, editingMember]);
+
+  // After the edit form closes, return focus to the control that opened it.
+  useEffect(() => {
+    if (isEncodingFormOpen) return;
+
+    const trigger = editFormTriggerRef.current;
+    if (trigger?.isConnected) trigger.focus();
+    editFormTriggerRef.current = null;
+  }, [isEncodingFormOpen]);
+
+  // On an edit-load failure, restore focus only after the row action is enabled.
+  useEffect(() => {
+    if (loadingEditMemberId !== null || !editLoadError || isEncodingFormOpen) return;
+
+    const trigger = editFormTriggerRef.current;
+    if (trigger?.isConnected) trigger.focus();
+    editFormTriggerRef.current = null;
+  }, [loadingEditMemberId, editLoadError, isEncodingFormOpen]);
+
   const filteredRecords = useMemo(() => {
     const needle = searchTerm.trim().toLowerCase();
 
@@ -1284,25 +1550,58 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
       </p>
 
       {isEncodingFormOpen && (
-        <MemberEncodingForm
-          retainedSession={retainedSession}
-          onRetainSession={setRetainedSession}
-          onReleaseSession={handleReleaseSession}
-          onRegisterSubmission={handleRegisterSubmission}
-          reattachableSubmission={submissionRef.current}
-          mode={editingMember ? 'edit' : 'create'}
-          initialMember={editingMember}
-          onEditSaved={() => {
-            void refreshMembers().then(() => {
-              if (selectedMemberId) void loadRegistrationStatus(selectedMemberId);
-            });
-          }}
-          onClose={() => {
-            setIsEncodingFormOpen(false);
-            setEditingMember(null);
-            setEditLoadError(null);
-          }}
-        />
+        editingMember ? createPortal(
+          <div className="admin-edit-member-overlay" role="presentation">
+            <div
+              ref={editMemberDialogRef}
+              className="admin-edit-member-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Edit Master Member"
+            >
+              <MemberEncodingForm
+                retainedSession={retainedSession}
+                onRetainSession={setRetainedSession}
+                onReleaseSession={handleReleaseSession}
+                onRegisterSubmission={handleRegisterSubmission}
+                reattachableSubmission={submissionRef.current}
+                mode="edit"
+                initialMember={editingMember}
+                onEditSaved={() => {
+                  void refreshMembers().then(() => {
+                    if (selectedMemberId) void loadRegistrationStatus(selectedMemberId);
+                  });
+                }}
+                onClose={() => {
+                  setIsEncodingFormOpen(false);
+                  setEditingMember(null);
+                  setEditLoadError(null);
+                }}
+              />
+            </div>
+          </div>,
+          document.body,
+        ) : (
+          <MemberEncodingForm
+            retainedSession={retainedSession}
+            onRetainSession={setRetainedSession}
+            onReleaseSession={handleReleaseSession}
+            onRegisterSubmission={handleRegisterSubmission}
+            reattachableSubmission={submissionRef.current}
+            mode="create"
+            initialMember={null}
+            onEditSaved={() => {
+              void refreshMembers().then(() => {
+                if (selectedMemberId) void loadRegistrationStatus(selectedMemberId);
+              });
+            }}
+            onClose={() => {
+              setIsEncodingFormOpen(false);
+              setEditingMember(null);
+              setEditLoadError(null);
+            }}
+          />
+        )
       )}
 
       <div className="admin-management-toolbar">
@@ -1447,15 +1746,15 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
                   <div className="admin-actions-cell">
                     <button
                       type="button"
-                      className={`admin-action-btn admin-manage-btn ${selectedMemberId === record.member_id ? 'admin-manage-btn-selected' : ''}`}
-                      onClick={(clickEvent) => handleSelectMember(record, clickEvent.currentTarget)}
+                      className={`admin-action-btn admin-manage-btn ${memberActionMenu?.memberId === record.member_id ? 'admin-manage-btn-selected' : ''}`}
+                      onClick={(clickEvent) => handleToggleMemberActionMenu(record, clickEvent.currentTarget)}
                       disabled={loadingEditMemberId !== null || isEncodingFormOpen || lifecycleTarget !== null || lifecycleBusyMemberId !== null || registrationActionBusy !== null || adminRoleChangeTarget !== null || adminRoleChangeBusy}
-                      aria-pressed={selectedMemberId === record.member_id}
-                      aria-expanded={selectedMemberId === record.member_id}
-                      aria-controls={selectedMemberId === record.member_id ? 'admin-selected-member-panel' : undefined}
-                      title={`Manage ${getFullMemberName(record)}`}
+                      aria-haspopup="menu"
+                      aria-expanded={memberActionMenu?.memberId === record.member_id}
+                      aria-controls={memberActionMenu?.memberId === record.member_id ? 'admin-member-action-menu' : undefined}
+                      title={`Actions for ${getFullMemberName(record)}`}
                     >
-                      {selectedMemberId === record.member_id ? 'Selected' : 'Manage'}
+                      Manage
                     </button>
                   </div>
                 </td>
@@ -1479,8 +1778,90 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
         </table>
       </div>
 
-      {selectedMember && (
-        <section id="admin-selected-member-panel" className="admin-selected-member-panel" aria-labelledby="admin-selected-member-title">
+      {memberActionMenu && (() => {
+        const record = records.find(
+          (candidate) => candidate.member_id === memberActionMenu.memberId,
+        );
+
+        if (!record) return null;
+
+        return createPortal(
+          <div
+            ref={memberActionMenuRef}
+            id="admin-member-action-menu"
+            className="admin-member-action-menu"
+            role="menu"
+            aria-label={`Actions for ${getFullMemberName(record)}`}
+            style={{ top: memberActionMenu.top, left: memberActionMenu.left }}
+          >
+            <button
+              ref={memberActionMenuFirstItemRef}
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                const trigger = memberActionMenuTriggerRef.current;
+                closeMemberActionMenu(false);
+                if (trigger) handleSelectMember(record, trigger);
+              }}
+            >
+              <UserCheck size={14} aria-hidden="true" />
+              Manage Member
+            </button>
+
+            <button
+              type="button"
+              role="menuitem"
+              disabled={
+                !canEditMemberRecords ||
+                loadingEditMemberId !== null ||
+                isEncodingFormOpen ||
+                lifecycleTarget !== null ||
+                lifecycleBusyMemberId !== null ||
+                registrationActionBusy !== null ||
+                adminRoleChangeTarget !== null ||
+                adminRoleChangeBusy
+              }
+              title={!canEditMemberRecords ? 'Admin #1 or Admin #2 only' : 'Edit this Master Member'}
+              onClick={() => {
+                const trigger = memberActionMenuTriggerRef.current;
+                closeMemberActionMenu(false);
+                void handleOpenEditMember(record.member_id, trigger ?? undefined);
+              }}
+            >
+              {canEditMemberRecords ? (
+                <PencilLine size={14} aria-hidden="true" />
+              ) : (
+                <LockKeyhole size={14} aria-hidden="true" />
+              )}
+              Edit Member
+            </button>
+          </div>,
+          document.body,
+        );
+      })()}
+
+      {selectedMember && createPortal(
+        <div
+          className="admin-selected-member-overlay"
+          role="presentation"
+          onMouseDown={(overlayEvent) => {
+            if (
+              overlayEvent.target === overlayEvent.currentTarget &&
+              !registrationActionInFlightRef.current &&
+              !adminRoleChangeInFlightRef.current &&
+              !lifecycleInFlightRef.current
+            ) {
+              handleCloseSelectedMember();
+            }
+          }}
+        >
+          <section
+            ref={selectedMemberDialogRef}
+            id="admin-selected-member-panel"
+            className="admin-selected-member-panel admin-selected-member-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="admin-selected-member-title">
           <div className="admin-selected-member-head">
             <div>
               <p className="directory-kicker">Selected Master Member</p>
@@ -1490,6 +1871,7 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
               <code className="admin-selected-member-id">{selectedMember.member_id}</code>
             </div>
             <button
+              ref={selectedMemberDialogCloseRef}
               type="button"
               className="admin-selected-member-close"
               onClick={handleCloseSelectedMember}
@@ -1914,7 +2296,9 @@ function AdminMemberManagementSection({ role }: AdminMemberManagementSectionProp
               </div>
             </div>
           )}
-        </section>
+          </section>
+        </div>,
+        document.body,
       )}
       {lifecycleTarget && (
         <div

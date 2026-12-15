@@ -14194,3 +14194,161 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .featured-event-media {
   min-height: 0;
 }
+
+
+/* USC ALPHA - ADMIN MEMBER CONTEXT MENU AND DIALOGS */
+
+.admin-member-action-menu {
+  background: #fff;
+  border: 1px solid rgba(8,63,43,.16);
+  border-radius: 13px;
+  box-shadow: 0 16px 42px rgba(2,18,11,.2);
+  display: grid;
+  gap: 4px;
+  min-width: 196px;
+  padding: 7px;
+  position: fixed;
+  z-index: 78;
+}
+
+.admin-member-action-menu button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: #083f2b;
+  cursor: pointer;
+  display: flex;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 10px;
+  min-height: 40px;
+  padding: 9px 11px;
+  text-align: left;
+  transition: background 160ms ease, color 160ms ease;
+  width: 100%;
+}
+
+.admin-member-action-menu button:hover,
+.admin-member-action-menu button:focus-visible {
+  background: rgba(8,63,43,.075);
+  color: #083f2b;
+  outline: 2px solid rgba(150,118,0,.6);
+  outline-offset: -2px;
+}
+
+.admin-member-action-menu button:disabled {
+  cursor: not-allowed;
+  opacity: .45;
+}
+
+.admin-selected-member-overlay,
+.admin-edit-member-overlay {
+  align-items: center;
+  backdrop-filter: blur(5px);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 20px;
+  position: fixed;
+}
+
+.admin-selected-member-overlay {
+  background: rgba(2,18,11,.74);
+  z-index: 70;
+}
+
+.admin-selected-member-dialog {
+  box-sizing: border-box;
+  margin: 0;
+  max-height: min(90vh, 900px);
+  max-width: 1040px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  width: 100%;
+}
+
+.admin-edit-member-overlay {
+  background: rgba(2,18,11,.58);
+  z-index: 76;
+}
+
+.admin-edit-member-dialog {
+  background: #fff;
+  border: 1px solid rgba(8,63,43,.16);
+  border-radius: 18px;
+  box-shadow: 0 28px 84px rgba(2,18,11,.38);
+  box-sizing: border-box;
+  max-height: min(92vh, 960px);
+  max-width: 980px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+  width: 100%;
+}
+
+.admin-edit-member-dialog .encoding-panel {
+  border-top: 0;
+  margin-top: 0;
+  padding-top: 4px;
+}
+
+.admin-edit-member-dialog .encoding-close {
+  right: 0;
+  top: 4px;
+}
+
+.admin-edit-member-dialog .encoding-title {
+  padding-right: 42px;
+}
+
+.admin-edit-member-dialog .encoding-actions {
+  padding-bottom: 4px;
+}
+
+.admin-selected-member-dialog:focus,
+.admin-edit-member-dialog:focus {
+  outline: none;
+}
+
+@media (max-width: 760px) {
+  .admin-selected-member-overlay,
+  .admin-edit-member-overlay {
+    padding: 12px;
+  }
+
+  .admin-selected-member-dialog {
+    max-height: 94vh;
+    padding: 18px;
+  }
+
+  .admin-edit-member-dialog {
+    border-radius: 14px;
+    max-height: 96vh;
+    padding: 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-selected-member-overlay,
+  .admin-edit-member-overlay {
+    padding: 8px;
+  }
+
+  .admin-selected-member-dialog {
+    max-height: 96vh;
+    padding: 15px;
+  }
+
+  .admin-edit-member-dialog {
+    max-height: 98vh;
+    padding: 15px;
+  }
+
+  .admin-member-action-menu {
+    min-width: 184px;
+  }
+}
