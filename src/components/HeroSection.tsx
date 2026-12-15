@@ -8,7 +8,7 @@ const navigationItems = [
   'Events',
   'Gallery',
   'Milestones',
-  'Anniversary',
+  'Lineage',
   'About',
 ];
 

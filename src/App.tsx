@@ -4,6 +4,7 @@ import AdminLoginSection from '@/components/AdminLoginSection';
 import AdminPrivateView, { AdminGateScreen } from '@/components/AdminPrivateView';
 import GlobalFooter from '@/components/GlobalFooter';
 import HeroSection from '@/components/HeroSection';
+import LineageSection from '@/components/LineageSection';
 import MilestonesSection from '@/components/MilestonesSection';
 import MilestonesPreviewSection from '@/components/MilestonesPreviewSection';
 import PublicGallerySection from '@/components/PublicGallerySection';
@@ -18,7 +19,7 @@ import MemberPrivateView from '@/components/MemberPrivateView';
 import MemberPasswordRecoveryPage from '@/components/MemberPasswordRecoveryPage';
 import WelcomeMusicExperience from '@/components/WelcomeMusicExperience';
 
-export type AppRoute = 'public' | 'login' | 'member' | 'private' | 'certificate-verification' | 'member-id-verification' | 'password-recovery' | 'milestones';
+export type AppRoute = 'public' | 'login' | 'member' | 'private' | 'certificate-verification' | 'member-id-verification' | 'password-recovery' | 'milestones' | 'lineage';
 
 function getAppLocationFromLocation(): { route: AppRoute; memberId: string | null } {
   const query = new URLSearchParams(window.location.search);
@@ -57,7 +58,8 @@ function getAppLocationFromLocation(): { route: AppRoute; memberId: string | nul
     normalized === 'member' ||
     normalized === 'private' ||
     normalized === 'certificate-verification' ||
-    normalized === 'milestones'
+    normalized === 'milestones' ||
+    normalized === 'lineage'
   ) {
     return { route: normalized, memberId: null };
   }
@@ -138,6 +140,64 @@ function MilestonesExhibitionPage({
     </>
   );
 }
+function LineageExhibitionPage({
+  onNavigateToLogin,
+}: {
+  onNavigateToLogin: () => void;
+}) {
+  const navigateHome = (clickEvent: React.MouseEvent<HTMLAnchorElement>) => {
+    clickEvent.preventDefault();
+    window.location.hash = '';
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  return (
+    <>
+      <main className="min-h-screen bg-[#f7f7f2] text-[#083f2b]">
+        <header className="sticky top-0 z-40 border-b border-[#083f2b]/10 bg-white/95 px-5 py-4 shadow-sm backdrop-blur">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4">
+            <a
+              href="#home"
+              onClick={navigateHome}
+              className="flex min-w-0 flex-col rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd500] focus-visible:ring-offset-4"
+              aria-label="Return to USC Alpha homepage"
+            >
+              <span className="font-['Playfair_Display',serif] text-lg font-semibold sm:text-xl">
+                USC Alpha
+              </span>
+              <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-[#083f2b]/65">
+                A Digital Legacy
+              </span>
+            </a>
+
+            <div className="flex shrink-0 items-center gap-3">
+              <a
+                href="#home"
+                onClick={navigateHome}
+                className="text-xs font-semibold text-[#083f2b]/75 transition-colors hover:text-[#083f2b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd500] focus-visible:ring-offset-4 sm:text-sm"
+              >
+                Back to USC Alpha
+              </a>
+
+              <button
+                type="button"
+                onClick={onNavigateToLogin}
+                className="rounded-full border border-[#083f2b] bg-[#083f2b] px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#12563d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffd500] focus-visible:ring-offset-4 sm:text-sm"
+              >
+                Member Login
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <LineageSection />
+      </main>
+
+      <GlobalFooter onLoginClick={onNavigateToLogin} />
+    </>
+  );
+}
+
 function AdminArea() {
   const { status, role, errorMessage, signIn, signOut, retryAuthorization } = useAdminAuth();
   const navigateToSite = () => {
@@ -209,6 +269,13 @@ function App() {
     return <MemberPrivateView />;
   }
 
+  if (route === 'lineage') {
+    return (
+      <LineageExhibitionPage
+        onNavigateToLogin={() => { window.location.hash = 'login'; }}
+      />
+    );
+  }
   if (route === 'milestones') {
     return (
       <MilestonesExhibitionPage
