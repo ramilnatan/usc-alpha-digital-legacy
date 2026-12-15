@@ -17,12 +17,12 @@ function PublicEventCard({ event }: { event: PublicEvent }) {
           decoding="async"
           className="event-card-image"
         />
-        {event.starts_at && (
-          <EventDateBadge startsAt={event.starts_at} variant="upcoming" />
-        )}
       </div>
 
       <div className="event-card-body">
+        {event.starts_at && (
+          <EventDateBadge startsAt={event.starts_at} variant="upcoming" />
+        )}
         <p className="event-card-category">{event.event_type}</p>
         <h3 className="event-card-title">{event.title}</h3>
 

@@ -20,13 +20,13 @@ function FeaturedEvent({ event, onSelect }: FeaturedEventProps) {
             className="featured-event-image"
           />
         )}
+      </div>
+
+      <div className="featured-event-body">
         <span className="featured-event-label">
           <Sparkles size={12} strokeWidth={2} aria-hidden="true" />
           Featured Event
         </span>
-      </div>
-
-      <div className="featured-event-body">
         <p className="event-card-category">{event.event_type}</p>
         <h3 id="featured-event-title" className="featured-event-title">{event.title}</h3>
         <EventMeta event={event} />

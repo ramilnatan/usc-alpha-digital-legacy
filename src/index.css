@@ -14079,3 +14079,118 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
     transition: none;
   }
 }
+
+/* USC ALPHA - COMPLETE EVENT POSTER DISPLAY */
+
+.event-card-media {
+  align-items: center;
+  background: #083f2b;
+  display: flex;
+  height: 218px;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+.event-card-image,
+.featured-event-image {
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
+.event-card-image {
+  transition: filter 300ms ease;
+}
+
+.event-card:hover .event-card-image {
+  transform: none;
+}
+
+.featured-event-media {
+  align-items: center;
+  background: rgba(2,18,11,.16);
+  display: flex;
+  justify-content: center;
+  min-height: 390px;
+  padding: 24px;
+  position: relative;
+}
+
+.featured-event-media::after {
+  display: none;
+}
+
+.featured-event-image {
+  height: auto;
+  max-height: 520px;
+  max-width: 100%;
+  min-height: 0;
+  object-fit: contain;
+  width: auto;
+}
+
+.event-modal-cover {
+  background: #083f2b;
+  display: block;
+  height: auto;
+  max-height: min(65vh, 520px);
+  object-fit: contain;
+  width: 100%;
+}
+
+@media (max-width: 980px) {
+  .featured-event-media {
+    min-height: 320px;
+  }
+}
+
+@media (max-width: 640px) {
+  .event-card-media {
+    height: 205px;
+  }
+
+  .featured-event-media {
+    min-height: 255px;
+  }
+
+  .event-modal-cover {
+    max-height: 60vh;
+  }
+}
+/* USC ALPHA - EVENT POSTER BADGE PLACEMENT */
+
+.event-card-body .event-date-badge {
+  align-self: flex-start;
+  bottom: auto;
+  left: auto;
+  margin-bottom: 14px;
+  position: static;
+}
+
+.featured-event-body .featured-event-label {
+  left: auto;
+  margin-bottom: 20px;
+  position: static;
+  top: auto;
+  z-index: auto;
+}
+
+/* USC ALPHA - NATURAL-SIZE EVENT POSTERS */
+
+.event-card-media {
+  height: auto;
+  min-height: 0;
+}
+
+.event-card-image {
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  width: 100%;
+}
+
+.featured-event-media {
+  min-height: 0;
+}

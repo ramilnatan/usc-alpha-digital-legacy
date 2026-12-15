@@ -22,10 +22,10 @@ function EventCard({ event, variant, onSelect }: EventCardProps) {
             className="event-card-image"
           />
         )}
-        {event.starts_at && <EventDateBadge startsAt={event.starts_at} variant={variant} />}
       </div>
 
       <div className="event-card-body">
+        {event.starts_at && <EventDateBadge startsAt={event.starts_at} variant={variant} />}
         <p className="event-card-category">{event.event_type}</p>
         <h3 className="event-card-title">{event.title}</h3>
         <EventMeta event={event} />
