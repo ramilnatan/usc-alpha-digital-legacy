@@ -18,6 +18,7 @@ import {
   type MemberProfessionalProfileFormValues,
 } from '@/hooks/useMemberProfile';
 import { useMemberPhotoUrl } from '@/hooks/useMemberPhotoUrl';
+import MemberYearbookStoryEditor from '@/components/MemberYearbookStoryEditor';
 import { uploadMemberPhoto } from '@/lib/memberPhotos';
 
 interface MemberProfileSectionProps {
@@ -468,6 +469,7 @@ function MemberProfileSection({ onBack }: MemberProfileSectionProps) {
                 </button>
               </div>
             </form>
+            <MemberYearbookStoryEditor />
           </div>
         )}
       </div>

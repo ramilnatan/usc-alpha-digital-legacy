@@ -857,7 +857,7 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 .yearbook-spread-message section { border-top: 1px solid rgba(8,63,43,.12); margin-top: 22px; padding-top: 20px; }
 .yearbook-spread-message section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
 .yearbook-spread-message h5 { color: #967600; font-size: 11px; font-weight: 700; letter-spacing: .12em; margin: 0 0 10px; text-transform: uppercase; }
-.yearbook-spread-message p { color: rgba(8,63,43,.72); font-size: 14px; line-height: 1.75; margin: 0; }
+.yearbook-spread-message p { color: rgba(8,63,43,.72); font-size: 14px; line-height: 1.75; margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .yearbook-spread-message .yearbook-story-empty {
   color: rgba(8,63,43,.48);
   font-size: 13px;
@@ -3787,6 +3787,7 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   }
 
   .member-profile-back,
+  .member-yearbook-story-textarea,
   .member-profile-input,
   .member-profile-consent-option,
   .member-profile-save-button {
@@ -3796,6 +3797,86 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
 
 
 
+/* ---------- USC Alpha Member Yearbook Story Editor ---------- */
+
+.member-yearbook-story-fields {
+  display: grid;
+  gap: 24px;
+}
+
+.member-yearbook-story-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.member-yearbook-story-guidance {
+  color: rgba(8,63,43,.58);
+  font-size: 12px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.member-yearbook-story-textarea {
+  background: #fff;
+  border: 1px solid rgba(8,63,43,.2);
+  border-radius: 12px;
+  box-sizing: border-box;
+  color: #083f2b;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.75;
+  min-height: 170px;
+  padding: 13px 14px;
+  resize: vertical;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+  width: 100%;
+}
+
+.member-yearbook-story-textarea::placeholder {
+  color: rgba(8,63,43,.38);
+}
+
+.member-yearbook-story-textarea:focus {
+  border-color: #967600;
+  box-shadow: 0 0 0 3px rgba(255,213,0,.14);
+  outline: none;
+}
+
+.member-yearbook-story-textarea:disabled {
+  background: rgba(8,63,43,.04);
+  cursor: not-allowed;
+  opacity: .65;
+}
+
+.member-yearbook-story-field-footer {
+  align-items: center;
+  color: rgba(8,63,43,.52);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 10px;
+  gap: 8px 14px;
+  justify-content: space-between;
+  line-height: 1.5;
+}
+
+.member-yearbook-story-field-footer span:last-child {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.member-yearbook-story-state {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 54px;
+}
+
+.member-yearbook-story-state .member-profile-inline-error {
+  margin: 0;
+}
 /* ---------- USC Alpha Member Directory Career Profile ---------- */
 
 .community-directory-career {
