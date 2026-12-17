@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import MemberNavbar from '@/components/MemberNavbar';
 import MemberProfileSection from '@/components/MemberProfileSection';
+import MemberBylawsPage from '@/components/MemberBylawsPage';
+import type { AdminRole } from '@/hooks/useAdminAuth';
 import MemberHeroSection from '@/components/MemberHeroSection';
 import MemberGallerySection from '@/components/MemberGallerySection';
 import ResidenceSection from '@/components/ResidenceSection';
@@ -19,15 +21,16 @@ interface CommunityPageProps {
   onOpenAdminDashboard?: () => void;
   homeHref?: string;
   isAuthorizedAdmin: boolean;
+  adminRole?: AdminRole | null;
 }
 
 /**
  * The ordinary member experience. Administrators may preview this page through
  * the toggle; the preview changes nothing about their actual role.
  */
-function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin, homeHref = '#private' }: CommunityPageProps) {
+function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin, homeHref = '#private', adminRole }: CommunityPageProps) {
   const [isPreviewing, setIsPreviewing] = useState(false);
-  const [activeView, setActiveView] = useState<'community' | 'profile'>('community');
+  const [activeView, setActiveView] = useState<'community' | 'profile' | 'bylaws'>('community');
 
   return (
     <section className="admin-view-section" aria-labelledby="admin-view-title">
@@ -36,11 +39,17 @@ function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin, hom
         isAuthorizedAdmin={isAuthorizedAdmin && !isPreviewing}
         homeHref={homeHref}
         onOpenMyProfile={() => setActiveView('profile')}
+        onOpenBylaws={() => setActiveView('bylaws')}
         onNavigateHome={() => setActiveView('community')}
       />
 
       {activeView === 'profile' ? (
         <MemberProfileSection onBack={() => setActiveView('community')} />
+      ) : activeView === 'bylaws' ? (
+        <MemberBylawsPage
+          onBack={() => setActiveView('community')}
+          canManage={Boolean(adminRole && !isPreviewing)}
+        />
       ) : (
         <>
 

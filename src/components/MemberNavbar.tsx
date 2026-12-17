@@ -17,6 +17,7 @@ interface MemberNavbarProps {
   onOpenAdminDashboard?: () => void;
   homeHref?: string;
   onOpenMyProfile?: () => void;
+  onOpenBylaws?: () => void;
   onNavigateHome?: () => void;
 }
 
@@ -44,7 +45,7 @@ function ProfileLink({ mobile = false, onNavigate }: { mobile?: boolean; onNavig
   );
 }
 
-function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard, homeHref = '#private', onOpenMyProfile, onNavigateHome }: MemberNavbarProps) {
+function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard, homeHref = '#private', onOpenMyProfile, onNavigateHome, onOpenBylaws }: MemberNavbarProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCommunityOpen, setIsCommunityOpen] = useState(false);
   const communityRef = useRef<HTMLDivElement | null>(null);
@@ -53,6 +54,12 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard, home
     setIsMenuOpen(false);
     setIsCommunityOpen(false);
     onOpenMyProfile?.();
+  };
+
+  const handleOpenBylaws = () => {
+    setIsMenuOpen(false);
+    setIsCommunityOpen(false);
+    onOpenBylaws?.();
   };
 
   const handleHomeNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -182,6 +189,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard, home
           </div>
           <button type="button" className="member-nav-link" onClick={scrollToDigitalYearbook}>Digital Yearbook</button>
           <button type="button" className="member-nav-link" onClick={scrollToCertificate}>Certificate</button>
+          <button type="button" className="member-nav-link" onClick={handleOpenBylaws}>By-Laws</button>
           <ProfileLink onNavigate={handleOpenMyProfile} />
           {isAuthorizedAdmin && onOpenAdminDashboard && (
             <button type="button" className="member-nav-admin" onClick={onOpenAdminDashboard}>
@@ -318,6 +326,7 @@ function MemberNavbar({ onSignOut, isAuthorizedAdmin, onOpenAdminDashboard, home
         >
           Certificate
         </button>
+        <button type="button" className="mobile-nav-link" onClick={handleOpenBylaws}>By-Laws</button>
         <ProfileLink mobile onNavigate={handleOpenMyProfile} />
         <div className="member-mobile-actions">
           {isAuthorizedAdmin && onOpenAdminDashboard && (

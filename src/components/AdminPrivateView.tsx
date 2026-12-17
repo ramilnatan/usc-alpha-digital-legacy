@@ -42,6 +42,7 @@ function AdminPrivateView({ onSignOut, isAuthorizedAdmin, role }: AdminPrivateVi
     <CommunityPage
       onSignOut={onSignOut}
       isAuthorizedAdmin={isAuthorizedAdmin}
+      adminRole={role}
       onOpenAdminDashboard={() => {
         window.location.hash = '#private/dashboard';
       }}
