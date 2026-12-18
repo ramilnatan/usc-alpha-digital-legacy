@@ -188,6 +188,11 @@ function GlobalFooter({ onLoginClick }: { onLoginClick: () => void }) {
             <p className="pt-1 text-[10px] tracking-wide text-white/55">
               © USC Alpha — A Digital Legacy
             </p>
+            {/* USC ALPHA OFFICIAL DIGITAL RELEASE DECEMBER 2026 */}
+            <p className="pt-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-[#ffd500]">
+              Digital Release <span aria-hidden="true">·</span> December 2026
+            </p>
+
           </div>
 
           <a

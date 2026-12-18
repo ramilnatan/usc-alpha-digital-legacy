@@ -14732,13 +14732,7 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   max-width: 700px;
 }
 
-.lineage-introduction {
-  margin: clamp(64px, 8vw, 100px) auto 0;
-  max-width: 850px;
-  text-align: center;
-}
 
-.lineage-introduction h3,
 .lineage-tree-heading h3 {
   color: var(--lineage-green);
   font-family: 'Playfair Display', serif;
@@ -14750,16 +14744,9 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   text-wrap: balance;
 }
 
-.lineage-introduction > p:not(.lineage-eyebrow) {
-  color: var(--lineage-muted);
-  font-size: 14px;
-  line-height: 1.9;
-  margin: 0 auto 15px;
-  max-width: 790px;
-}
 
 .lineage-tree-section {
-  margin: clamp(78px, 9vw, 112px) auto 0;
+  margin: clamp(32px, 3.5vw, 46px) auto 0;
   max-width: 1340px;
 }
 
@@ -15472,21 +15459,11 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
     line-height: 1.8;
   }
 
-  .lineage-introduction {
-    margin-top: 62px;
-  }
 
-  .lineage-introduction h3 {
-    font-size: 2rem;
-  }
 
-  .lineage-introduction > p:not(.lineage-eyebrow) {
-    font-size: 12px;
-    line-height: 1.85;
-  }
 
   .lineage-tree-section {
-    margin-top: 68px;
+    margin-top: 30px;
   }
 
   .lineage-tree-heading {
@@ -16220,4 +16197,794 @@ h1 span { color: rgba(255,255,255,.74); display: block; font-size: .63em; letter
   .member-bylaws-upload-actions > button {
     width: 100%;
   }
+}
+
+/* ============================================================
+   USC ALPHA ILLUMINATED HERITAGE TREE
+   Interactive SVG tree scene and responsive chapter markers.
+   ============================================================ */
+
+.lineage-tree-legend {
+  border-bottom-color: rgba(8, 63, 43, .12);
+}
+
+.lineage-tree-legend > span {
+  color: rgba(8, 63, 43, .76);
+}
+
+.lineage-legend-origin {
+  background: #ffd500;
+  box-shadow: 0 0 12px rgba(255, 213, 0, .38);
+}
+
+.lineage-legend-branch {
+  background: #083f2b;
+}
+
+.lineage-legend-descendant {
+  background: #fff8d8;
+  border-color: #967600;
+}
+
+.lineage-tree-scroll {
+  border-radius: 30px;
+  margin: 22px auto 0;
+  max-width: 1280px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-color: #967600 #e8e1cb;
+  scrollbar-width: thin;
+  width: 100%;
+}
+
+.lineage-tree-canvas {
+  aspect-ratio: 14 / 15;
+  background:
+    radial-gradient(ellipse at 50% 78%, rgba(176, 119, 43, .19), transparent 37%),
+    radial-gradient(ellipse at 50% 12%, rgba(255, 213, 0, .09), transparent 42%),
+    radial-gradient(circle at 14% 20%, rgba(255, 235, 174, .62) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 78% 29%, rgba(255, 213, 0, .5) 0 1px, transparent 1.8px),
+    linear-gradient(180deg, #071813 0%, #0b211a 47%, #101a13 100%);
+  border: 1px solid rgba(191, 151, 72, .48);
+  border-radius: 30px;
+  box-shadow:
+    inset 0 0 0 8px rgba(255, 213, 0, .035),
+    inset 0 0 90px rgba(0, 0, 0, .5),
+    0 28px 70px rgba(8, 35, 24, .2);
+  isolation: isolate;
+  margin: 0 auto;
+  max-width: 1280px;
+  min-width: 820px;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+.lineage-tree-canvas::before,
+.lineage-tree-canvas::after {
+  content: '';
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.lineage-tree-canvas::before {
+  background:
+    repeating-linear-gradient(7deg, transparent 0 17px, rgba(220, 183, 111, .025) 18px, transparent 19px 37px),
+    repeating-linear-gradient(97deg, transparent 0 29px, rgba(255, 235, 174, .018) 30px, transparent 31px 61px),
+    radial-gradient(ellipse at 50% 50%, transparent 34%, rgba(0, 0, 0, .36) 100%);
+  mix-blend-mode: screen;
+  opacity: .8;
+  z-index: 0;
+}
+
+.lineage-tree-canvas::after {
+  border: 1px solid rgba(232, 195, 119, .2);
+  border-radius: 22px;
+  inset: 12px;
+  z-index: 6;
+}
+
+.lineage-tree-art {
+  height: 100%;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  z-index: 1;
+}
+
+.heritage-roots,
+.heritage-branch-system,
+.heritage-trunk,
+.heritage-canopy {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.heritage-root-outline {
+  fill: none;
+  stroke: #21180f;
+  stroke-linecap: round;
+  stroke-width: 35;
+}
+
+.heritage-root-main {
+  fill: none;
+  filter: url(#heritage-soft-glow);
+  stroke: url(#heritage-branch-wood);
+  stroke-linecap: round;
+  stroke-width: 23;
+}
+
+.heritage-root-fine {
+  fill: none;
+  stroke: #b58a4c;
+  stroke-linecap: round;
+  stroke-width: 8;
+  opacity: .82;
+}
+
+.heritage-branch-outline {
+  fill: none;
+  stroke: #24180f;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 31;
+}
+
+.heritage-branch-main {
+  fill: none;
+  filter: url(#heritage-soft-glow);
+  stroke: url(#heritage-branch-wood);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 21;
+}
+
+.heritage-branch-light {
+  fill: none;
+  stroke: rgba(255, 213, 0, .58);
+  stroke-linecap: round;
+  stroke-width: 3.2;
+  opacity: .82;
+}
+
+.heritage-descendant-limb {
+  stroke-width: 16;
+}
+
+.heritage-upper-limb {
+  fill: none;
+  filter: url(#heritage-soft-glow);
+  stroke: url(#heritage-branch-wood);
+  stroke-linecap: round;
+  stroke-width: 22;
+}
+
+.heritage-fine-branch {
+  fill: none;
+  stroke: #b48443;
+  stroke-linecap: round;
+  stroke-width: 8;
+  opacity: .86;
+}
+
+.heritage-trunk-outline {
+  fill: none;
+  filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .55));
+  stroke: #21170f;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 142;
+}
+
+.heritage-trunk-main {
+  fill: none;
+  stroke: url(#heritage-bark);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 116;
+}
+
+.heritage-trunk-inner {
+  fill: none;
+  stroke: rgba(52, 31, 18, .55);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 82;
+}
+
+.heritage-trunk-highlight {
+  fill: none;
+  filter: url(#heritage-soft-glow);
+  stroke: rgba(235, 185, 99, .42);
+  stroke-linecap: round;
+  stroke-width: 19;
+}
+
+.heritage-bark-groove {
+  fill: none;
+  stroke: rgba(40, 24, 14, .72);
+  stroke-linecap: round;
+  stroke-width: 5;
+}
+
+.heritage-canopy-leaf {
+  fill: rgba(38, 67, 43, .62);
+  stroke: rgba(193, 151, 73, .44);
+  stroke-width: 4;
+}
+
+.heritage-leaf-sprays {
+  fill: url(#heritage-leaf-gold);
+  filter: url(#heritage-soft-glow);
+  opacity: .82;
+  stroke: rgba(238, 199, 113, .35);
+  stroke-width: 2;
+}
+
+.heritage-particles {
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
+.heritage-particle {
+  animation: heritage-particle-drift 15s ease-in-out infinite;
+  background: #ffe6a0;
+  border-radius: 50%;
+  box-shadow: 0 0 7px 2px rgba(255, 213, 0, .48), 0 0 19px rgba(255, 213, 0, .25);
+  opacity: .62;
+  position: absolute;
+}
+
+.heritage-node-layer {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 4;
+}
+
+.heritage-node-position,
+.heritage-descendant-position {
+  pointer-events: none;
+  position: absolute;
+  width: 330px;
+}
+
+.heritage-node-left,
+.heritage-descendant-position.heritage-node-left {
+  transform: translateY(-50%);
+}
+
+.heritage-node-right,
+.heritage-descendant-position.heritage-node-right {
+  transform: translate(-100%, -50%);
+}
+
+.heritage-node-entry {
+  align-items: center;
+  display: flex;
+  gap: 5px;
+  width: 100%;
+}
+
+.heritage-node-trigger {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: #fff4d5;
+  cursor: pointer;
+  display: flex;
+  flex: 1 1 auto;
+  gap: 9px;
+  min-width: 0;
+  padding: 4px;
+  text-align: left;
+  transition: transform 220ms ease, filter 220ms ease;
+}
+
+.heritage-node-right .heritage-node-trigger {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+
+.heritage-node-trigger:hover {
+  filter: brightness(1.18);
+  transform: scale(1.025);
+}
+
+.heritage-node-orb,
+.heritage-descendant-orb {
+  align-items: center;
+  background: radial-gradient(circle at 34% 28%, #fff9d8 0%, #ffe78a 17%, #ffd500 43%, #b77b20 72%, #54361b 100%);
+  border: 2px solid rgba(255, 239, 174, .9);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 5px rgba(255, 213, 0, .1),
+    0 0 17px 5px rgba(255, 213, 0, .5),
+    inset 0 0 8px rgba(255, 255, 226, .9);
+  display: inline-flex;
+  flex: 0 0 34px;
+  height: 34px;
+  justify-content: center;
+  position: relative;
+  transition: box-shadow 220ms ease, transform 220ms ease;
+  width: 34px;
+}
+
+.heritage-node-orb::before {
+  animation: heritage-node-halo 3.8s ease-in-out infinite;
+  border: 1px solid rgba(255, 213, 0, .68);
+  border-radius: 50%;
+  content: '';
+  inset: -7px;
+  pointer-events: none;
+  position: absolute;
+}
+
+.heritage-node-orb > span {
+  background: rgba(255, 255, 235, .95);
+  border-radius: 50%;
+  box-shadow: 0 0 8px 3px rgba(255, 255, 221, .85);
+  height: 7px;
+  width: 7px;
+}
+
+.heritage-node-trigger.heritage-node-selected .heritage-node-orb,
+.heritage-node-trigger:hover .heritage-node-orb {
+  box-shadow:
+    0 0 0 7px rgba(255, 213, 0, .16),
+    0 0 25px 9px rgba(255, 213, 0, .72),
+    inset 0 0 10px #fff;
+  transform: scale(1.1);
+}
+
+.heritage-node-copy {
+  background: linear-gradient(90deg, rgba(5, 19, 14, .88), rgba(5, 19, 14, .48));
+  border: 1px solid rgba(219, 177, 91, .2);
+  border-radius: 11px;
+  box-shadow: 0 5px 17px rgba(0, 0, 0, .18);
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 10px;
+}
+
+.heritage-node-right .heritage-node-copy {
+  background: linear-gradient(270deg, rgba(5, 19, 14, .88), rgba(5, 19, 14, .48));
+}
+
+.heritage-node-copy strong {
+  color: #fff3d1;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(10px, .9vw, 13px);
+  font-weight: 600;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+  text-shadow: 0 1px 7px rgba(0, 0, 0, .75);
+}
+
+.heritage-node-copy small {
+  color: rgba(255, 213, 0, .82);
+  font-size: clamp(7px, .62vw, 9px);
+  font-weight: 600;
+  letter-spacing: .015em;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.heritage-node-expand {
+  align-items: center;
+  background: rgba(8, 31, 22, .94);
+  border: 1px solid rgba(255, 213, 0, .58);
+  border-radius: 50%;
+  color: #ffe28a;
+  cursor: pointer;
+  display: inline-flex;
+  flex: 0 0 24px;
+  height: 24px;
+  justify-content: center;
+  padding: 0;
+  transition: background 180ms ease, transform 180ms ease;
+  width: 24px;
+}
+
+.heritage-node-expand:hover {
+  background: #967600;
+  color: #fff7d8;
+  transform: scale(1.1);
+}
+
+.heritage-descendant-position {
+  z-index: 5;
+}
+
+.heritage-descendant-trigger {
+  align-items: center;
+  background: rgba(6, 25, 18, .94);
+  border: 1px solid rgba(255, 213, 0, .48);
+  border-radius: 999px;
+  box-shadow: 0 7px 20px rgba(0, 0, 0, .3);
+  color: #fff1c8;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 8px;
+  max-width: 100%;
+  padding: 6px 12px 6px 7px;
+  text-align: left;
+}
+
+.heritage-descendant-position.heritage-node-right .heritage-descendant-trigger {
+  flex-direction: row-reverse;
+  padding: 6px 7px 6px 12px;
+  text-align: right;
+}
+
+.heritage-descendant-trigger.heritage-node-selected {
+  border-color: #ffe28a;
+  box-shadow: 0 0 0 4px rgba(255, 213, 0, .14), 0 0 20px rgba(255, 213, 0, .32);
+}
+
+.heritage-descendant-trigger > span:last-child {
+  font-family: 'Playfair Display', serif;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.heritage-descendant-orb {
+  background: radial-gradient(circle at 35% 28%, #fff8ce, #e4bd4f 58%, #80511e 100%);
+  border-color: rgba(255, 239, 174, .75);
+  box-shadow: 0 0 12px rgba(255, 213, 0, .32);
+  flex-basis: 25px;
+  height: 25px;
+  width: 25px;
+}
+
+.heritage-descendant-orb svg {
+  color: #493016;
+}
+
+.heritage-origin-node {
+  align-items: center;
+  background: radial-gradient(circle at 35% 25%, #17583d, #083f2b 57%, #041f16 100%);
+  border: 2px solid #f5d56b;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 7px rgba(255, 213, 0, .12),
+    0 0 35px 12px rgba(255, 193, 61, .34),
+    inset 0 0 0 5px rgba(255, 213, 0, .12),
+    0 15px 35px rgba(0, 0, 0, .48);
+  color: #fff4d1;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  height: 150px;
+  justify-content: center;
+  left: 50%;
+  padding: 15px 10px;
+  position: absolute;
+  text-align: center;
+  top: 88%;
+  transform: translate(-50%, -50%);
+  transition: box-shadow 220ms ease, transform 220ms ease;
+  width: 150px;
+  z-index: 7;
+}
+
+.heritage-origin-node:hover,
+.heritage-origin-selected {
+  box-shadow:
+    0 0 0 10px rgba(255, 213, 0, .2),
+    0 0 48px 17px rgba(255, 193, 61, .5),
+    inset 0 0 0 5px rgba(255, 213, 0, .18),
+    0 18px 40px rgba(0, 0, 0, .5);
+  transform: translate(-50%, -50%) scale(1.035);
+}
+
+.heritage-origin-ring {
+  border: 1px solid rgba(255, 213, 0, .35);
+  border-radius: 50%;
+  inset: 7px;
+  pointer-events: none;
+  position: absolute;
+}
+
+.heritage-origin-kicker {
+  color: #f7d96e;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .16em;
+}
+
+.heritage-origin-node strong {
+  color: #fff7df;
+  font-family: 'Playfair Display', serif;
+  font-size: 19px;
+  letter-spacing: .045em;
+  line-height: 1.1;
+}
+
+.heritage-origin-date {
+  color: #ffdf70;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.heritage-origin-location {
+  color: rgba(255, 245, 217, .72);
+  font-size: 8px;
+  letter-spacing: .12em;
+}
+
+.lineage-tree-scroll-hint {
+  color: rgba(8, 63, 43, .68);
+  display: none;
+  font-size: 10px;
+  margin: 14px 0 0;
+  text-align: center;
+}
+
+.lineage-section .heritage-node-trigger:focus-visible,
+.lineage-section .heritage-node-expand:focus-visible,
+.lineage-section .heritage-descendant-trigger:focus-visible,
+.lineage-section .heritage-origin-node:focus-visible {
+  outline: 3px solid #ffd500;
+  outline-offset: 5px;
+}
+
+@keyframes heritage-particle-drift {
+  0%, 100% { opacity: .2; transform: translate3d(0, 8px, 0) scale(.8); }
+  50% { opacity: .9; transform: translate3d(8px, -18px, 0) scale(1.25); }
+}
+
+@keyframes heritage-node-halo {
+  0%, 100% { opacity: .45; transform: scale(.92); }
+  50% { opacity: .95; transform: scale(1.15); }
+}
+
+@media (max-width: 900px) {
+  .lineage-tree-scroll {
+    border-radius: 22px;
+  }
+
+  .lineage-tree-canvas {
+    min-width: 820px;
+  }
+
+  .lineage-tree-scroll-hint {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  .lineage-tree-canvas {
+    border-radius: 20px;
+    min-width: 780px;
+  }
+
+  .lineage-tree-canvas::after {
+    border-radius: 13px;
+    inset: 9px;
+  }
+
+  .heritage-node-position,
+  .heritage-descendant-position {
+    width: 310px;
+  }
+
+  .heritage-node-copy strong {
+    font-size: 12px;
+  }
+
+  .heritage-node-copy small {
+    font-size: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heritage-particle,
+  .heritage-node-orb::before {
+    animation: none !important;
+  }
+}
+
+/* USC ALPHA HERITAGE TREE RESPONSIVE COMPATIBILITY */
+@media (max-width: 900px) {
+  .lineage-tree-canvas {
+    display: block;
+    height: auto;
+    padding: 0;
+  }
+
+  .lineage-tree-art {
+    display: block;
+  }
+}
+/* USC ALPHA HERITAGE TREE INTERACTION REPAIR */
+.lineage-section .heritage-node-position,
+.lineage-section .heritage-descendant-position,
+.lineage-section .heritage-node-entry,
+.lineage-section .heritage-node-trigger,
+.lineage-section .heritage-node-expand,
+.lineage-section .heritage-descendant-trigger,
+.lineage-section .heritage-origin-node {
+  pointer-events: auto;
+}
+/* USC ALPHA ORGANIC TREE FOLIAGE V2 */
+.heritage-secondary-outline {
+  fill: none;
+  stroke: #24180f;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 20;
+}
+
+.heritage-secondary-main {
+  fill: none;
+  filter: url(#heritage-soft-glow);
+  stroke: url(#heritage-branch-wood);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 12;
+}
+
+.heritage-secondary-highlight {
+  fill: none;
+  stroke: rgba(255, 220, 125, .52);
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+.heritage-twig {
+  fill: none;
+  stroke: #9a7040;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 5.5;
+  opacity: .92;
+}
+
+.heritage-canopy-leaf {
+  fill: rgba(34, 66, 39, .28);
+  stroke: rgba(193, 151, 73, .28);
+  stroke-width: 2.5;
+}
+
+.heritage-scattered-leaves {
+  pointer-events: none;
+}
+
+.heritage-leaf-cluster {
+  fill: url(#heritage-leaf-green);
+  filter: drop-shadow(0 0 5px rgba(255, 213, 0, .18));
+  opacity: .94;
+  stroke: rgba(231, 205, 139, .48);
+  stroke-width: 1.15;
+}
+
+.heritage-leaf-cluster:nth-child(3n + 1) {
+  fill: url(#heritage-leaf-gold);
+}
+
+.heritage-leaf-cluster:nth-child(4n + 2) {
+  opacity: .76;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heritage-leaf-cluster {
+    filter: none;
+  }
+}
+
+/* USC ALPHA NATURAL LEAF SHAPES V3 */
+.heritage-leaf-cluster {
+  fill: none;
+  stroke: none;
+}
+
+.heritage-leaf-blade {
+  fill: url(#heritage-leaf-green);
+  stroke: rgba(18, 43, 25, .82);
+  stroke-linejoin: round;
+  stroke-width: .85;
+}
+
+.heritage-leaf-cluster:nth-child(3n + 1) .heritage-leaf-blade {
+  fill: url(#heritage-leaf-gold);
+}
+
+.heritage-leaf-cluster:nth-child(5n + 2) .heritage-leaf-blade {
+  fill: url(#heritage-leaf-green);
+  opacity: .78;
+}
+
+.heritage-leaf-vein {
+  fill: none;
+  stroke: rgba(255, 239, 183, .72);
+  stroke-linecap: round;
+  stroke-width: .9;
+  opacity: .8;
+}
+/* USC ALPHA HERITAGE TREE NATURAL ROOTS AND BROWN WOOD V4 */
+.heritage-root-outline {
+  stroke: #21150e;
+  stroke-width: 42;
+}
+
+.heritage-root-main {
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, .38));
+  stroke-width: 28;
+}
+
+.heritage-root-fine {
+  stroke: #765032;
+  stroke-width: 5;
+  opacity: .88;
+}
+
+.heritage-secondary-outline {
+  stroke: #21150e;
+  stroke-width: 22;
+}
+
+.heritage-secondary-main {
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .34));
+  stroke-width: 13;
+}
+
+.heritage-secondary-highlight {
+  stroke: rgba(219, 174, 116, .38);
+  stroke-width: 2.2;
+}
+
+.heritage-twig {
+  stroke: #70472a;
+  stroke-width: 4.6;
+}
+
+.heritage-upper-limb {
+  stroke-width: 25;
+}
+
+.heritage-fine-branch {
+  stroke: #754b2c;
+  stroke-width: 7;
+  opacity: .92;
+}
+
+.heritage-branch-light {
+  stroke: rgba(224, 174, 112, .4);
+  stroke-width: 2.6;
+  opacity: .76;
+}
+
+/* USC ALPHA BARK FIBER REFINEMENT V1 */
+.heritage-bark-fiber {
+  fill: none;
+  stroke: rgba(29, 18, 11, .62);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.1;
+  opacity: .74;
+}
+
+.heritage-bark-ridge {
+  fill: none;
+  stroke: rgba(229, 181, 111, .32);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.4;
+  opacity: .8;
 }
