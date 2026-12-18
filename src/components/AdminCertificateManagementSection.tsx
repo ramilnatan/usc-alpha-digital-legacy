@@ -1511,8 +1511,8 @@ function AdminCertificateManagementSection({ role }: AdminCertificateManagementS
           aria-busy={isLoading}
           title="Refresh certificate requests"
         >
-          <RefreshCw size={13} aria-hidden="true" />
-          Refresh Queue
+          <RefreshCw size={13} className={isLoading ? "encoding-busy-icon" : undefined} aria-hidden="true" />
+          {isLoading ? "Refreshing..." : "Refresh Queue"}
         </button>
       </div>
 

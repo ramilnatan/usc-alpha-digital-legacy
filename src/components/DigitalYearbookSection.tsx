@@ -254,7 +254,7 @@ function formatYearbookMembershipType(membershipType: string | null): string | n
   }
 }
 
-const YEARBOOK_PAGE_SIZE = 12;
+const YEARBOOK_PAGE_SIZE = 8;
 
 type YearbookPageItem = number | 'ellipsis';
 

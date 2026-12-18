@@ -31,6 +31,7 @@ interface CommunityPageProps {
 function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin, homeHref = '#private', adminRole }: CommunityPageProps) {
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [activeView, setActiveView] = useState<'community' | 'profile' | 'bylaws'>('community');
+  const [eventsRefreshToken, setEventsRefreshToken] = useState(0);
 
   return (
     <section className="admin-view-section" aria-labelledby="admin-view-title">
@@ -98,9 +99,14 @@ function CommunityPage({ onSignOut, onOpenAdminDashboard, isAuthorizedAdmin, hom
 
       <AlumniSection />
 
-      <EventsSection />
+      <EventsSection refreshToken={eventsRefreshToken} />
 
-      <MemberGallerySection />
+      <MemberGallerySection
+        canManage={Boolean(isAuthorizedAdmin && adminRole && !isPreviewing)}
+        onEventTitleChanged={() =>
+          setEventsRefreshToken((current) => current + 1)
+        }
+      />
 
       <DigitalYearbookSection />
 

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import EventCard from '@/components/EventCard';
 import EventDetailModal from '@/components/EventDetailModal';
@@ -7,11 +7,21 @@ import type { PrivateEvent } from '@/data/events';
 import { groupPrivateEvents } from '@/lib/events';
 import { usePrivateEvents } from '@/hooks/usePrivateEvents';
 
-function EventsSection() {
+interface EventsSectionProps {
+  refreshToken?: number;
+}
+
+function EventsSection({ refreshToken = 0 }: EventsSectionProps) {
   const [selectedEvent, setSelectedEvent] = useState<PrivateEvent | null>(null);
   const { events, isLoading, loadError, refresh } = usePrivateEvents();
   const groups = useMemo(() => groupPrivateEvents(events, Date.now()), [events]);
   const handleCloseDetails = useCallback(() => setSelectedEvent(null), []);
+
+  useEffect(() => {
+    if (refreshToken > 0) {
+      void refresh();
+    }
+  }, [refreshToken, refresh]);
 
   const hasPublishedEvents = Boolean(
     groups.featured || groups.upcoming.length > 0 || groups.past.length > 0,

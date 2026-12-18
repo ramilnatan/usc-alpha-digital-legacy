@@ -326,6 +326,112 @@ export async function createHistoricalGalleryAlbum(
   return toGalleryAlbumRecord(data);
 }
 
+export interface AdminGalleryAlbumUpdateResult {
+  eventTitleChanged: boolean;
+}
+
+export async function updateAdminGalleryAlbum(input: {
+  albumId: string;
+  title: string;
+  description: string;
+}): Promise<AdminGalleryAlbumUpdateResult> {
+  if (!UUID_PATTERN.test(input.albumId)) {
+    throw new Error('The Gallery album ID is invalid.');
+  }
+
+  const cleanTitle = input.title.trim();
+  const cleanDescription = input.description.trim();
+
+  if (!cleanTitle) {
+    throw new Error('Please enter an album title.');
+  }
+
+  const { data: albumData, error: albumError } = await supabase
+    .from('gallery_albums')
+    .select(GALLERY_ALBUM_SELECT)
+    .eq('id', input.albumId)
+    .maybeSingle();
+
+  if (albumError) {
+    throw new Error(`Could not inspect the Gallery album: ${albumError.message}`);
+  }
+
+  if (!albumData) {
+    throw new Error('This Gallery album is no longer available. Please refresh the archive.');
+  }
+
+  const album = toGalleryAlbumRecord(albumData);
+
+  if (album.album_type === 'HISTORICAL_COLLECTION') {
+    const { data, error } = await supabase
+      .from('gallery_albums')
+      .update({
+        title: cleanTitle,
+        description: cleanDescription,
+      })
+      .eq('id', album.id)
+      .select('id')
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(`Could not update the Historical Collection: ${error.message}`);
+    }
+
+    if (!data) {
+      throw new Error('The Historical Collection was not updated. Refresh and try again.');
+    }
+
+    return { eventTitleChanged: false };
+  }
+
+  if (!album.event_id || !UUID_PATTERN.test(album.event_id)) {
+    throw new Error('This Event Album has an invalid Event relationship.');
+  }
+
+  // Save the album description independently. The Event title is managed
+  // through public.events so the database synchronization trigger remains authoritative.
+  const { data: descriptionUpdate, error: descriptionError } = await supabase
+    .from('gallery_albums')
+    .update({ description: cleanDescription })
+    .eq('id', album.id)
+    .select('id')
+    .maybeSingle();
+
+  if (descriptionError) {
+    throw new Error(`Could not update the Event Album description: ${descriptionError.message}`);
+  }
+
+  if (!descriptionUpdate) {
+    throw new Error('The Event Album description was not updated. Refresh and try again.');
+  }
+
+  const eventTitleChanged = cleanTitle !== album.title;
+
+  if (eventTitleChanged) {
+    const { data: updatedEvent, error: eventError } = await supabase
+      .from('events')
+      .update({ title: cleanTitle })
+      .eq('id', album.event_id)
+      .select('id')
+      .maybeSingle();
+
+    if (eventError) {
+      throw new Error(
+        `The album description was saved, but the Event title could not be updated: ${eventError.message}`,
+      );
+    }
+
+    if (!updatedEvent) {
+      throw new Error(
+        'The album description was saved, but the linked Event title was not updated. The Event may no longer be available.',
+      );
+    }
+  }
+
+  return { eventTitleChanged };
+}
+
+
 export async function deleteEmptyHistoricalGalleryAlbum(
   albumId: string,
 ): Promise<void> {

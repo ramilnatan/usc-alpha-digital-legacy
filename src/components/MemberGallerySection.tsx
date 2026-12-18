@@ -6,14 +6,25 @@ import {
   ChevronLeft,
   ChevronRight,
   ImageIcon,
+  Pencil,
+  Save,
   X,
 } from 'lucide-react';
 
 import { usePrivateGallery } from '@/hooks/usePrivateGallery';
 import { useGallerySignedUrls } from '@/hooks/useGallerySignedUrls';
 import MemberGalleryContributionSection from '@/components/MemberGalleryContributionSection';
+import { updateAdminGalleryAlbum } from '@/lib/adminGallery';
 
-function MemberGallerySection() {
+interface MemberGallerySectionProps {
+  canManage?: boolean;
+  onEventTitleChanged?: () => void;
+}
+
+function MemberGallerySection({
+  canManage = false,
+  onEventTitleChanged,
+}: MemberGallerySectionProps) {
   const {
     albums,
     items,
@@ -24,8 +35,22 @@ function MemberGallerySection() {
 
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState<number | null>(null);
+  const [isAlbumEditorOpen, setIsAlbumEditorOpen] = useState(false);
+  const [albumTitleDraft, setAlbumTitleDraft] = useState('');
+  const [albumDescriptionDraft, setAlbumDescriptionDraft] = useState('');
+  const [isAlbumSaving, setIsAlbumSaving] = useState(false);
+  const [albumEditError, setAlbumEditError] = useState<string | null>(null);
+  const [albumEditNotice, setAlbumEditNotice] = useState<string | null>(null);
 
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!canManage) {
+      setIsAlbumEditorOpen(false);
+      setAlbumEditError(null);
+      setAlbumEditNotice(null);
+    }
+  }, [canManage]);
 
   // The member-facing archive always presents published photographs,
   // including when an administrator previews the community as a member.
@@ -151,17 +176,76 @@ function MemberGallerySection() {
   }, [isLightboxOpen, selectedAlbumItems.length]);
 
   function openAlbum(albumId: string): void {
+    setIsAlbumEditorOpen(false);
+    setAlbumEditError(null);
+    setAlbumEditNotice(null);
     setActiveImageIndex(null);
     setSelectedAlbumId(albumId);
   }
 
   function closeAlbum(): void {
+    if (isAlbumSaving) return;
+    setIsAlbumEditorOpen(false);
+    setAlbumEditError(null);
+    setAlbumEditNotice(null);
     setActiveImageIndex(null);
     setSelectedAlbumId(null);
   }
 
   function closeImage(): void {
     setActiveImageIndex(null);
+  }
+
+  function openAlbumEditor(): void {
+    if (!canManage || !selectedAlbum || isAlbumSaving) return;
+
+    setAlbumTitleDraft(selectedAlbum.title);
+    setAlbumDescriptionDraft(selectedAlbum.description);
+    setAlbumEditError(null);
+    setAlbumEditNotice(null);
+    setIsAlbumEditorOpen(true);
+  }
+
+  function cancelAlbumEditor(): void {
+    if (isAlbumSaving) return;
+
+    setIsAlbumEditorOpen(false);
+    setAlbumEditError(null);
+    setAlbumTitleDraft('');
+    setAlbumDescriptionDraft('');
+  }
+
+  async function saveAlbumEdits(): Promise<void> {
+    if (!canManage || !selectedAlbum || isAlbumSaving) return;
+
+    setIsAlbumSaving(true);
+    setAlbumEditError(null);
+    setAlbumEditNotice(null);
+
+    try {
+      const result = await updateAdminGalleryAlbum({
+        albumId: selectedAlbum.id,
+        title: albumTitleDraft,
+        description: albumDescriptionDraft,
+      });
+
+      await refresh();
+      setIsAlbumEditorOpen(false);
+      setAlbumEditNotice('Album details updated successfully.');
+
+      if (result.eventTitleChanged) {
+        onEventTitleChanged?.();
+      }
+    } catch (error) {
+      await refresh();
+      setAlbumEditError(
+        error instanceof Error
+          ? error.message
+          : 'The album details could not be saved. Please try again.',
+      );
+    } finally {
+      setIsAlbumSaving(false);
+    }
   }
 
   return (
@@ -224,6 +308,7 @@ function MemberGallerySection() {
                 type="button"
                 className="member-gallery-back"
                 onClick={closeAlbum}
+                disabled={isAlbumSaving}
               >
                 <ArrowLeft size={16} aria-hidden="true" />
                 All collections
@@ -235,10 +320,102 @@ function MemberGallerySection() {
                     ? 'Event Album'
                     : 'Historical Collection'}
                 </p>
-                <h3>{selectedAlbum.title}</h3>
+                {isAlbumEditorOpen && canManage ? (
+                  <form
+                    className="member-gallery-album-editor"
+                    onSubmit={(submitEvent) => {
+                      submitEvent.preventDefault();
+                      void saveAlbumEdits();
+                    }}
+                  >
+                    <label className="member-gallery-album-editor-field">
+                      <span>
+                        {selectedAlbum.album_type === 'EVENT'
+                          ? 'Event title'
+                          : 'Album title'}
+                      </span>
+                      <input
+                        type="text"
+                        value={albumTitleDraft}
+                        onChange={(changeEvent) =>
+                          setAlbumTitleDraft(changeEvent.currentTarget.value)
+                        }
+                        required
+                        disabled={isAlbumSaving}
+                        autoComplete="off"
+                      />
+                    </label>
 
-                {selectedAlbum.description && (
-                  <p>{selectedAlbum.description}</p>
+                    <label className="member-gallery-album-editor-field">
+                      <span>Description</span>
+                      <textarea
+                        rows={4}
+                        value={albumDescriptionDraft}
+                        onChange={(changeEvent) =>
+                          setAlbumDescriptionDraft(changeEvent.currentTarget.value)
+                        }
+                        disabled={isAlbumSaving}
+                      />
+                    </label>
+
+                    <p className="member-gallery-album-editor-note">
+                      {selectedAlbum.album_type === 'EVENT'
+                        ? 'Saving the title also renames the linked Event.'
+                        : 'Update the collection title and description.'}
+                    </p>
+
+                    {albumEditError && (
+                      <p className="member-gallery-album-edit-error" role="alert">
+                        {albumEditError}
+                      </p>
+                    )}
+
+                    <div className="member-gallery-album-editor-actions">
+                      <button
+                        type="button"
+                        className="member-gallery-album-edit-cancel"
+                        onClick={cancelAlbumEditor}
+                        disabled={isAlbumSaving}
+                      >
+                        Cancel
+                      </button>
+
+                      <button
+                        type="submit"
+                        className="member-gallery-album-edit-save"
+                        disabled={isAlbumSaving || !albumTitleDraft.trim()}
+                        aria-busy={isAlbumSaving}
+                      >
+                        <Save size={15} aria-hidden="true" />
+                        {isAlbumSaving ? 'Saving...' : 'Save Changes'}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <h3>{selectedAlbum.title}</h3>
+
+                    {selectedAlbum.description && (
+                      <p className="member-gallery-album-description">{selectedAlbum.description}</p>
+                    )}
+
+                    {canManage && (
+                      <button
+                        type="button"
+                        className="member-gallery-album-edit-button"
+                        onClick={openAlbumEditor}
+                      >
+                        <Pencil size={14} aria-hidden="true" />
+                        Edit Album
+                      </button>
+                    )}
+
+                    {canManage && albumEditNotice && (
+                      <p className="member-gallery-album-edit-notice" role="status">
+                        {albumEditNotice}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
 
