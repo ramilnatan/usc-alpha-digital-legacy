@@ -1,6 +1,6 @@
 <div align="center">
 
-# USC Alpha — A Digital Legacy
+# USC Alpha — A Digital Directory & Legacy
 
 ### One Root. Many Branches. One Enduring Legacy.
 
