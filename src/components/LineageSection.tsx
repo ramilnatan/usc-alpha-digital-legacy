@@ -74,6 +74,152 @@ const TREE_PARTICLES = [
   { left: '89%', top: '68%', delay: '-9s', duration: '19s', size: 2 },
 ];
 
+const CANOPY_BACKFILL_CLUSTERS = [
+  { x: 125, y: 330, rotation: -18, scale: 1.18 },
+  { x: 110, y: 475, rotation: 14, scale: 1.22 },
+  { x: 135, y: 620, rotation: -12, scale: 1.18 },
+  { x: 175, y: 765, rotation: 18, scale: 1.18 },
+  { x: 235, y: 900, rotation: -15, scale: 1.14 },
+  { x: 315, y: 1025, rotation: 12, scale: 1.08 },
+  { x: 315, y: 255, rotation: -24, scale: 1.05 },
+  { x: 390, y: 390, rotation: 16, scale: 1.02 },
+  { x: 420, y: 535, rotation: -16, scale: 1.05 },
+  { x: 435, y: 690, rotation: 15, scale: 1.04 },
+  { x: 450, y: 845, rotation: -14, scale: 1.00 },
+  { x: 465, y: 975, rotation: 18, scale: 0.96 },
+  { x: 1275, y: 330, rotation: 18, scale: 1.18 },
+  { x: 1290, y: 475, rotation: -14, scale: 1.22 },
+  { x: 1265, y: 620, rotation: 12, scale: 1.18 },
+  { x: 1225, y: 765, rotation: -18, scale: 1.18 },
+  { x: 1165, y: 900, rotation: 15, scale: 1.14 },
+  { x: 1085, y: 1025, rotation: -12, scale: 1.08 },
+  { x: 1085, y: 255, rotation: 24, scale: 1.05 },
+  { x: 1010, y: 390, rotation: -16, scale: 1.02 },
+  { x: 980, y: 535, rotation: 16, scale: 1.05 },
+  { x: 965, y: 690, rotation: -15, scale: 1.04 },
+  { x: 950, y: 845, rotation: 14, scale: 1.00 },
+  { x: 935, y: 975, rotation: -18, scale: 0.96 },
+  { x: 82, y: 260, rotation: -15, scale: 1.10 },
+  { x: 112, y: 350, rotation: 18, scale: 1.12 },
+  { x: 90, y: 445, rotation: -12, scale: 1.18 },
+  { x: 118, y: 535, rotation: 15, scale: 1.12 },
+  { x: 145, y: 630, rotation: -17, scale: 1.14 },
+  { x: 165, y: 730, rotation: 16, scale: 1.12 },
+  { x: 205, y: 830, rotation: -14, scale: 1.10 },
+  { x: 255, y: 930, rotation: 16, scale: 1.05 },
+  { x: 235, y: 225, rotation: 18, scale: 0.98 },
+  { x: 285, y: 305, rotation: -20, scale: 1.08 },
+  { x: 330, y: 400, rotation: 14, scale: 1.08 },
+  { x: 355, y: 500, rotation: -16, scale: 1.12 },
+  { x: 370, y: 610, rotation: 17, scale: 1.08 },
+  { x: 390, y: 720, rotation: -13, scale: 1.08 },
+  { x: 420, y: 820, rotation: 15, scale: 1.05 },
+  { x: 455, y: 920, rotation: -17, scale: 1.00 },
+  { x: 495, y: 240, rotation: -18, scale: 1.00 },
+  { x: 520, y: 330, rotation: 15, scale: 1.04 },
+  { x: 500, y: 450, rotation: -15, scale: 1.08 },
+  { x: 525, y: 570, rotation: 18, scale: 1.08 },
+  { x: 510, y: 690, rotation: -16, scale: 1.06 },
+  { x: 535, y: 810, rotation: 16, scale: 1.04 },
+  { x: 555, y: 910, rotation: -14, scale: 1.00 },
+  { x: 580, y: 1010, rotation: 17, scale: 0.94 },
+
+  { x: 1318, y: 260, rotation: 15, scale: 1.10 },
+  { x: 1288, y: 350, rotation: -18, scale: 1.12 },
+  { x: 1310, y: 445, rotation: 12, scale: 1.18 },
+  { x: 1282, y: 535, rotation: -15, scale: 1.12 },
+  { x: 1255, y: 630, rotation: 17, scale: 1.14 },
+  { x: 1235, y: 730, rotation: -16, scale: 1.12 },
+  { x: 1195, y: 830, rotation: 14, scale: 1.10 },
+  { x: 1145, y: 930, rotation: -16, scale: 1.05 },
+  { x: 1165, y: 225, rotation: -18, scale: 0.98 },
+  { x: 1115, y: 305, rotation: 20, scale: 1.08 },
+  { x: 1070, y: 400, rotation: -14, scale: 1.08 },
+  { x: 1045, y: 500, rotation: 16, scale: 1.12 },
+  { x: 1030, y: 610, rotation: -17, scale: 1.08 },
+  { x: 1010, y: 720, rotation: 13, scale: 1.08 },
+  { x: 980, y: 820, rotation: -15, scale: 1.05 },
+  { x: 945, y: 920, rotation: 17, scale: 1.00 },
+  { x: 905, y: 240, rotation: 18, scale: 1.00 },
+  { x: 880, y: 330, rotation: -15, scale: 1.04 },
+  { x: 900, y: 450, rotation: 15, scale: 1.08 },
+  { x: 875, y: 570, rotation: -18, scale: 1.08 },
+  { x: 890, y: 690, rotation: 16, scale: 1.06 },
+  { x: 865, y: 810, rotation: -16, scale: 1.04 },
+  { x: 845, y: 910, rotation: 14, scale: 1.00 },
+  { x: 820, y: 1010, rotation: -17, scale: 0.94 },
+  { x: 210, y: 185, rotation: -14, scale: 0.94 },
+  { x: 295, y: 105, rotation: 18, scale: 1.02 },
+  { x: 380, y: 175, rotation: -20, scale: 0.98 },
+  { x: 470, y: 95, rotation: 14, scale: 1.02 },
+  { x: 560, y: 160, rotation: -16, scale: 1.04 },
+  { x: 650, y: 95, rotation: 18, scale: 1.06 },
+  { x: 750, y: 160, rotation: -18, scale: 1.04 },
+  { x: 840, y: 95, rotation: 16, scale: 1.02 },
+  { x: 930, y: 175, rotation: -14, scale: 0.98 },
+  { x: 1020, y: 105, rotation: 19, scale: 1.02 },
+  { x: 1105, y: 185, rotation: -17, scale: 0.96 },
+  { x: 1190, y: 150, rotation: 15, scale: 0.94 },
+
+  { x: 70, y: 330, rotation: -20, scale: 1.08 },
+  { x: 60, y: 470, rotation: 16, scale: 1.12 },
+  { x: 75, y: 610, rotation: -16, scale: 1.10 },
+  { x: 100, y: 750, rotation: 18, scale: 1.08 },
+  { x: 150, y: 890, rotation: -15, scale: 1.04 },
+  { x: 225, y: 1015, rotation: 16, scale: 0.98 },
+
+  { x: 1330, y: 330, rotation: 20, scale: 1.08 },
+  { x: 1340, y: 470, rotation: -16, scale: 1.12 },
+  { x: 1325, y: 610, rotation: 16, scale: 1.10 },
+  { x: 1300, y: 750, rotation: -18, scale: 1.08 },
+  { x: 1250, y: 890, rotation: 15, scale: 1.04 },
+  { x: 1175, y: 1015, rotation: -16, scale: 0.98 },
+
+  { x: 270, y: 270, rotation: -18, scale: 0.96 },
+  { x: 340, y: 345, rotation: 16, scale: 0.98 },
+  { x: 300, y: 475, rotation: -14, scale: 1.02 },
+  { x: 390, y: 585, rotation: 17, scale: 1.02 },
+  { x: 330, y: 710, rotation: -16, scale: 0.98 },
+  { x: 445, y: 835, rotation: 15, scale: 0.94 },
+
+  { x: 1130, y: 270, rotation: 18, scale: 0.96 },
+  { x: 1060, y: 345, rotation: -16, scale: 0.98 },
+  { x: 1100, y: 475, rotation: 14, scale: 1.02 },
+  { x: 1010, y: 585, rotation: -17, scale: 1.02 },
+  { x: 1070, y: 710, rotation: 16, scale: 0.98 },
+  { x: 955, y: 835, rotation: -15, scale: 0.94 },
+  // USC ALPHA TOP CANOPY EXPANSION V1
+  { x: 145, y: 185, rotation: -12, scale: 0.98 },
+  { x: 230, y: 75, rotation: 16, scale: 1.02 },
+  { x: 320, y: 135, rotation: -18, scale: 0.96 },
+  { x: 405, y: 55, rotation: 14, scale: 1.02 },
+  { x: 490, y: 125, rotation: -15, scale: 1.04 },
+  { x: 575, y: 55, rotation: 18, scale: 1.02 },
+  { x: 665, y: 125, rotation: -17, scale: 1.04 },
+  { x: 745, y: 48, rotation: 15, scale: 1.06 },
+  { x: 835, y: 125, rotation: -16, scale: 1.04 },
+  { x: 920, y: 55, rotation: 17, scale: 1.02 },
+  { x: 1005, y: 130, rotation: -14, scale: 1.04 },
+  { x: 1090, y: 55, rotation: 16, scale: 1.02 },
+  { x: 1175, y: 135, rotation: -18, scale: 0.98 },
+  { x: 1260, y: 75, rotation: 14, scale: 1.00 },
+  { x: 350, y: 205, rotation: 13, scale: 0.94 },
+  { x: 560, y: 205, rotation: -16, scale: 0.96 },
+  { x: 840, y: 205, rotation: 17, scale: 0.96 },
+  { x: 1300, y: 185, rotation: -13, scale: 0.94 },
+] as const;
+
+const CANOPY_BACKFILL_LEAF_PATH =
+  "M0 0 C7 -12 21 -14 31 -4 C23 6 9 7 0 0 Z " +
+  "M18 -15 C25 -28 39 -29 48 -19 C40 -9 27 -7 18 -15 Z " +
+  "M32 3 C40 -8 54 -8 61 2 C51 10 39 11 32 3 Z " +
+  "M-12 -17 C-6 -30 7 -32 16 -23 C8 -13 -3 -10 -12 -17 Z";
+
+const CANOPY_BACKFILL_VEIN_PATH =
+  "M1 0 Q16 -3 30 -4 " +
+  "M19 -15 Q33 -20 47 -19 " +
+  "M33 3 Q47 -2 60 2 " +
+  "M-11 -17 Q2 -22 15 -23";
 function getRegionLabel(region: LineageRegion): string {
   switch (region) {
     case 'CEBU':
@@ -328,9 +474,39 @@ function LineageSection() {
                   <path className="heritage-root-main" d="M650 1385 C620 1384 597 1404 580 1435 C566 1457 548 1468 524 1477" />
                   <path className="heritage-root-outline" d="M758 1392 C787 1385 811 1405 830 1437 C845 1458 867 1470 891 1478" />
                   <path className="heritage-root-main" d="M758 1392 C787 1385 811 1405 830 1437 C845 1458 867 1470 891 1478" />
-                  <path className="heritage-root-fine" d="M586 1468 C570 1480 553 1485 533 1488 M524 1477 C505 1465 489 1461 470 1458 M699 1472 C682 1482 666 1486 648 1488 M822 1468 C839 1480 856 1485 876 1488 M891 1478 C910 1466 927 1461 947 1458 M580 1435 C570 1444 563 1452 558 1463 M830 1437 C840 1447 847 1454 853 1465" />
+                  {/* USC ALPHA NATURAL ROOT EXPANSION PHASE 5 */}
+                  <path className="heritage-root-outline" d="M670 1330 C625 1345 598 1378 548 1398 C500 1420 452 1408 410 1435 C370 1460 335 1473 290 1478" />
+                  <path className="heritage-root-main" d="M670 1330 C625 1345 598 1378 548 1398 C500 1420 452 1408 410 1435 C370 1460 335 1473 290 1478" />
+
+                  <path className="heritage-root-outline" d="M730 1330 C775 1345 802 1378 852 1398 C900 1420 948 1408 990 1435 C1030 1460 1065 1473 1110 1478" />
+                  <path className="heritage-root-main" d="M730 1330 C775 1345 802 1378 852 1398 C900 1420 948 1408 990 1435 C1030 1460 1065 1473 1110 1478" />
+
+                  <path className="heritage-root-outline" d="M650 1360 C620 1385 600 1415 575 1445 C552 1470 520 1483 480 1490" />
+                  <path className="heritage-root-main" d="M650 1360 C620 1385 600 1415 575 1445 C552 1470 520 1483 480 1490" />
+
+                  <path className="heritage-root-outline" d="M750 1360 C780 1385 800 1415 825 1445 C848 1470 880 1483 920 1490" />
+                  <path className="heritage-root-main" d="M750 1360 C780 1385 800 1415 825 1445 C848 1470 880 1483 920 1490" />                  <path className="heritage-root-fine" d="M586 1468 C570 1480 553 1485 533 1488 M524 1477 C505 1465 489 1461 470 1458 M699 1472 C682 1482 666 1486 648 1488 M822 1468 C839 1480 856 1485 876 1488 M891 1478 C910 1466 927 1461 947 1458 M580 1435 C570 1444 563 1452 558 1463 M830 1437 C840 1447 847 1454 853 1465" />
+                  <path className="heritage-root-fine" d="M290 1478 C267 1482 248 1488 225 1490 M290 1478 C270 1464 250 1457 226 1455 M410 1435 C388 1443 372 1455 354 1474 M480 1490 C460 1493 442 1494 422 1493 M1110 1478 C1133 1482 1152 1488 1175 1490 M1110 1478 C1130 1464 1150 1457 1174 1455 M990 1435 C1012 1443 1028 1455 1046 1474 M920 1490 C940 1493 958 1494 978 1493 M395 1417 C378 1411 363 1405 348 1393 M1005 1417 C1022 1411 1037 1405 1052 1393" />
                 </g>
 
+                <g className="heritage-canopy-backfill" aria-hidden="true" opacity="0.9">
+                  {CANOPY_BACKFILL_CLUSTERS.map((cluster, index) => (
+                    <g
+                      className="heritage-leaf-cluster"
+                      key={`canopy-backfill-${index}`}
+                      transform={`translate(${cluster.x} ${cluster.y}) rotate(${cluster.rotation}) scale(${cluster.scale})`}
+                    >
+                      <path
+                        className="heritage-leaf-blade"
+                        d={CANOPY_BACKFILL_LEAF_PATH}
+                      />
+                      <path
+                        className="heritage-leaf-vein"
+                        d={CANOPY_BACKFILL_VEIN_PATH}
+                      />
+                    </g>
+                  ))}
+                </g>
                 <g className="heritage-branch-system">
                   {directBranches.map((chapter, index) => {
                     const position = getTreeNodePosition(chapter, index);
