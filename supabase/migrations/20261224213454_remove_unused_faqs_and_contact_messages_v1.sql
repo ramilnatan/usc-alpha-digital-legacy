@@ -1,0 +1,2 @@
+DROP TABLE IF EXISTS public.faqs RESTRICT;
+DROP TABLE IF EXISTS public.contact_messages RESTRICT;
