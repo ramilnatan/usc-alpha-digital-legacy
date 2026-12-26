@@ -179,15 +179,29 @@ function MemberGalleryContributionSection() {
   };
 
   const requestedStoragePaths = useMemo(
-    () => submissions.map((submission) => submission.storage_path),
+    () => Array.from(new Set(
+      submissions.flatMap((submission) => [
+        submission.storage_path,
+        ...(submission.thumbnail_storage_path
+          ? [submission.thumbnail_storage_path]
+          : []),
+      ]),
+    )),
     [submissions],
   );
 
   const {
     results: signedUrls,
+    isLoading: isSignedUrlLoading,
     loadError: signedUrlLoadError,
     refresh: refreshSignedUrls,
   } = useGallerySignedUrls(requestedStoragePaths);
+
+  const hasSignedUrlErrors =
+    signedUrlLoadError !== null
+    || Array.from(signedUrls.values()).some(
+      (result) => result.error !== null,
+    );
 
   const showIdentityUnavailable =
     !isLoading
@@ -362,7 +376,7 @@ function MemberGalleryContributionSection() {
               </div>
             )}
 
-            {signedUrlLoadError && submissions.length > 0 && (
+            {hasSignedUrlErrors && submissions.length > 0 && (
               <div
                 className="member-gallery-contribution-feedback member-gallery-contribution-error"
                 role="status"
@@ -375,6 +389,7 @@ function MemberGalleryContributionSection() {
                   type="button"
                   className="member-gallery-contribution-refresh"
                   onClick={() => void refreshSignedUrls()}
+                  disabled={isSignedUrlLoading}
                 >
                   Retry previews
                 </button>
@@ -384,9 +399,11 @@ function MemberGalleryContributionSection() {
             {submissions.length > 0 && (
               <div className="member-gallery-contribution-grid">
                 {submissions.map((submission) => {
-                  const imageUrl =
-                    signedUrls.get(submission.storage_path)?.signedUrl
-                    ?? null;
+                  const imageUrl = (
+                    submission.thumbnail_storage_path
+                      ? signedUrls.get(submission.thumbnail_storage_path)?.signedUrl
+                      : null
+                  ) ?? signedUrls.get(submission.storage_path)?.signedUrl ?? null;
 
                   const canRemoveSubmission =
                     (

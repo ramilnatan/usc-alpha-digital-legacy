@@ -63,6 +63,7 @@ export const GALLERY_ITEM_SELECT = [
   'title',
   'description',
   'storage_path',
+  'thumbnail_storage_path',
   'display_order',
   'published',
   'created_at',
@@ -75,6 +76,7 @@ export const GALLERY_SUBMISSION_SELECT = [
   'id',
   'contributor_master_member_id',
   'storage_path',
+  'thumbnail_storage_path',
   'title',
   'description',
   'photo_date',
@@ -109,6 +111,7 @@ export interface GalleryItemRecord {
   title: string;
   description: string;
   storage_path: string;
+  thumbnail_storage_path: string | null;
   display_order: number;
   published: boolean;
   created_at: string;
@@ -121,6 +124,7 @@ export interface GallerySubmissionRecord {
   id: string;
   contributor_master_member_id: string;
   storage_path: string;
+  thumbnail_storage_path: string | null;
   title: string;
   description: string;
   photo_date: string | null;

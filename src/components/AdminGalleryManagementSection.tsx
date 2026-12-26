@@ -33,6 +33,8 @@ import { useGallerySignedUrls } from '@/hooks/useGallerySignedUrls';
 import { usePrivateGallery } from '@/hooks/usePrivateGallery';
 
 import {
+  backfillAdminGalleryThumbnails,
+  type AdminGalleryThumbnailBackfillProgress,
   createHistoricalGalleryAlbum,
   deleteAdminGalleryItem,
   deleteEmptyHistoricalGalleryAlbum,
@@ -197,8 +199,18 @@ function AdminGalleryManagementSection({
     () =>
       Array.from(
         new Set([
-          ...items.map((item) => item.storage_path),
-          ...submissions.map((submission) => submission.storage_path),
+          ...items.flatMap((item) => [
+            item.storage_path,
+            ...(item.thumbnail_storage_path
+              ? [item.thumbnail_storage_path]
+              : []),
+          ]),
+          ...submissions.flatMap((submission) => [
+            submission.storage_path,
+            ...(submission.thumbnail_storage_path
+              ? [submission.thumbnail_storage_path]
+              : []),
+          ]),
         ]),
       ),
     [items, submissions],
@@ -218,6 +230,8 @@ function AdminGalleryManagementSection({
   const [photoQueue, setPhotoQueue] = useState<AdminGalleryQueuedPhoto[]>([]);
   const [uploadProgress, setUploadProgress] =
     useState<AdminGalleryUploadProgress | null>(null);
+  const [thumbnailBackfillProgress, setThumbnailBackfillProgress] =
+    useState<AdminGalleryThumbnailBackfillProgress | null>(null);
   const photoQueueRef = useRef<AdminGalleryQueuedPhoto[]>([]);
 
   const [isAlbumFormOpen, setIsAlbumFormOpen] = useState(false);
@@ -557,6 +571,47 @@ function AdminGalleryManagementSection({
     });
   };
 
+  const handleThumbnailBackfill = async (): Promise<void> => {
+    setThumbnailBackfillProgress(null);
+
+    await runAction('gallery-thumbnail-backfill', async () => {
+      const result = await backfillAdminGalleryThumbnails((progress) => {
+        if (progress.total > 0) {
+          setThumbnailBackfillProgress(progress);
+        }
+      });
+
+      if (result.total === 0) {
+        return {
+          tone: 'warning',
+          message: 'No Gallery photographs were found to process.',
+        };
+      }
+
+      const failureDetails = result.failures
+        .slice(0, 3)
+        .map((failure) => `${failure.title}: ${failure.message}`)
+        .join(' | ');
+
+      const remainingFailures = Math.max(
+        0,
+        result.failures.length - 3,
+      );
+
+      return {
+        tone: result.failures.length > 0 ? 'warning' : 'success',
+        message:
+          `Backfill finished: ${result.generated} generated, `
+          + `${result.alreadyPresent} already valid, `
+          + `${result.skipped} kept original fallback, `
+          + `${result.failures.length} failed out of ${result.total}.`
+          + (failureDetails ? ` Details: ${failureDetails}.` : '')
+          + (remainingFailures > 0
+            ? ` Plus ${remainingFailures} additional failures.`
+            : ''),
+      };
+    });
+  };
   const handlePublishDraft = async (
     item: GalleryItemRecord,
   ): Promise<void> => {
@@ -782,6 +837,19 @@ function AdminGalleryManagementSection({
             <span>{albums.length} album{albums.length === 1 ? '' : 's'}</span>
             <button
               type="button"
+              className="admin-action-btn"
+              onClick={() => void handleThumbnailBackfill()}
+              disabled={
+                Boolean(busyAction)
+                || isArchiveLoading
+                || items.length === 0
+              }
+            >
+              <ImagePlus size={14} aria-hidden="true" />
+              Generate Missing Previews
+            </button>
+            <button
+              type="button"
               className="directory-encode-btn"
               onClick={() => setIsAlbumFormOpen((current) => !current)}
               disabled={Boolean(busyAction)}
@@ -791,6 +859,34 @@ function AdminGalleryManagementSection({
             </button>
           </div>
 
+          <p className="directory-note">
+            Processes all Gallery albums, including unpublished drafts. Existing previews and original photographs are preserved.
+          </p>
+
+          {thumbnailBackfillProgress && (
+            <div
+              className="admin-gallery-upload-progress"
+              role="status"
+              aria-live="polite"
+            >
+              <div>
+                <span>
+                  {thumbnailBackfillProgress.currentTitle !== null
+                    ? `Processing ${thumbnailBackfillProgress.currentTitle}`
+                    : `Processed ${thumbnailBackfillProgress.completed} of ${thumbnailBackfillProgress.total} photographs`}
+                </span>
+                <strong>
+                  {Math.round(
+                    (thumbnailBackfillProgress.completed / thumbnailBackfillProgress.total) * 100,
+                  )}%
+                </strong>
+              </div>
+              <progress
+                max={thumbnailBackfillProgress.total}
+                value={thumbnailBackfillProgress.completed}
+              />
+            </div>
+          )}
           {isAlbumFormOpen && (
             <form
               className="admin-gallery-form"
@@ -848,7 +944,11 @@ function AdminGalleryManagementSection({
                   albumItems.find((item) => item.is_cover) ??
                   albumItems.find((item) => item.published);
                 const coverUrl = cover
-                  ? signedUrls.get(cover.storage_path)?.signedUrl
+                  ? (
+                      cover.thumbnail_storage_path
+                        ? signedUrls.get(cover.thumbnail_storage_path)?.signedUrl
+                        : null
+                    ) ?? signedUrls.get(cover.storage_path)?.signedUrl ?? null
                   : null;
 
                 return (
@@ -1147,8 +1247,11 @@ function AdminGalleryManagementSection({
               ) : (
                 <div className="admin-gallery-photo-grid">
                   {selectedAlbumItems.map((item) => {
-                    const imageUrl =
-                      signedUrls.get(item.storage_path)?.signedUrl ?? null;
+                    const imageUrl = (
+                      item.thumbnail_storage_path
+                        ? signedUrls.get(item.thumbnail_storage_path)?.signedUrl
+                        : null
+                    ) ?? signedUrls.get(item.storage_path)?.signedUrl ?? null;
 
                     return (
                       <article
@@ -1318,8 +1421,11 @@ function AdminGalleryManagementSection({
                   submission.contributor_master_member_id,
                 );
                 const contributorName = getContributorName(contributor);
-                const imageUrl =
-                  signedUrls.get(submission.storage_path)?.signedUrl ?? null;
+                const imageUrl = (
+                  submission.thumbnail_storage_path
+                    ? signedUrls.get(submission.thumbnail_storage_path)?.signedUrl
+                    : null
+                ) ?? signedUrls.get(submission.storage_path)?.signedUrl ?? null;
                 const destinationAlbumId =
                   reviewAlbumIds[submission.id] ?? albums[0]?.id ?? '';
 

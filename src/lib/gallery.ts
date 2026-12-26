@@ -22,6 +22,15 @@ const SUBMISSION_PATH_PATTERN = new RegExp(
   'i',
 );
 
+const ADMIN_GALLERY_THUMBNAIL_PATH_PATTERN = new RegExp(
+  `^gallery/(${UUID_SOURCE})/thumbnails/(${UUID_SOURCE})\\.webp$`,
+  'i',
+);
+
+const SUBMISSION_THUMBNAIL_PATH_PATTERN = new RegExp(
+  `^gallery/submissions/(${UUID_SOURCE})/thumbnails/(${UUID_SOURCE})\\.webp$`,
+  'i',
+);
 type UnknownRecord = Record<string, unknown>;
 
 function asRecord(value: unknown, label: string): UnknownRecord {
@@ -158,6 +167,76 @@ function validateSubmissionImagePath(
   }
 }
 
+function validateGalleryItemThumbnailPath(
+  storagePath: string,
+  thumbnailStoragePath: string | null,
+): void {
+  if (thumbnailStoragePath === null) return;
+
+  const originalAdminMatch = ADMIN_GALLERY_PATH_PATTERN.exec(storagePath);
+
+  if (originalAdminMatch) {
+    const thumbnailAdminMatch =
+      ADMIN_GALLERY_THUMBNAIL_PATH_PATTERN.exec(thumbnailStoragePath);
+
+    if (
+      !thumbnailAdminMatch
+      || thumbnailAdminMatch[1].toLowerCase()
+        !== originalAdminMatch[1].toLowerCase()
+      || thumbnailAdminMatch[2].toLowerCase()
+        !== originalAdminMatch[2].toLowerCase()
+    ) {
+      throw new Error(
+        'A Gallery photograph has an invalid thumbnail storage path.',
+      );
+    }
+
+    return;
+  }
+
+  const originalSubmissionMatch =
+    SUBMISSION_PATH_PATTERN.exec(storagePath);
+  const thumbnailSubmissionMatch =
+    SUBMISSION_THUMBNAIL_PATH_PATTERN.exec(thumbnailStoragePath);
+
+  if (
+    !originalSubmissionMatch
+    || !thumbnailSubmissionMatch
+    || thumbnailSubmissionMatch[1].toLowerCase()
+      !== originalSubmissionMatch[1].toLowerCase()
+    || thumbnailSubmissionMatch[2].toLowerCase()
+      !== originalSubmissionMatch[2].toLowerCase()
+  ) {
+    throw new Error(
+      'A Gallery photograph has an invalid thumbnail storage path.',
+    );
+  }
+}
+
+function validateSubmissionThumbnailPath(
+  storagePath: string,
+  contributorId: string,
+  thumbnailStoragePath: string | null,
+): void {
+  if (thumbnailStoragePath === null) return;
+
+  const originalMatch = SUBMISSION_PATH_PATTERN.exec(storagePath);
+  const thumbnailMatch =
+    SUBMISSION_THUMBNAIL_PATH_PATTERN.exec(thumbnailStoragePath);
+
+  if (
+    !originalMatch
+    || !thumbnailMatch
+    || originalMatch[1].toLowerCase() !== contributorId.toLowerCase()
+    || thumbnailMatch[1].toLowerCase() !== contributorId.toLowerCase()
+    || thumbnailMatch[2].toLowerCase()
+      !== originalMatch[2].toLowerCase()
+  ) {
+    throw new Error(
+      'A submitted photograph has an invalid thumbnail storage path.',
+    );
+  }
+}
 export function toGalleryAlbumRecord(value: unknown): GalleryAlbumRecord {
   const row = asRecord(value, 'Gallery album');
 
@@ -198,7 +277,13 @@ export function toGalleryItemRecord(value: unknown): GalleryItemRecord {
   const albumId = requiredUuid(row.album_id, 'Gallery album ID');
   const storagePath = requiredString(row.storage_path, 'Gallery photograph storage path');
 
+  const thumbnailStoragePath = nullableString(
+    row.thumbnail_storage_path,
+    'Gallery photograph thumbnail storage path',
+  );
+
   validateGalleryItemImagePath(storagePath, albumId);
+  validateGalleryItemThumbnailPath(storagePath, thumbnailStoragePath);
 
   return {
     id: itemId,
@@ -206,6 +291,7 @@ export function toGalleryItemRecord(value: unknown): GalleryItemRecord {
     title: requiredString(row.title, 'Gallery photograph title'),
     description: requiredString(row.description, 'Gallery photograph description', true),
     storage_path: storagePath,
+    thumbnail_storage_path: thumbnailStoragePath,
     display_order: requiredInteger(row.display_order, 'Gallery photograph display order'),
     published: requiredBoolean(row.published, 'Gallery publication status'),
     is_cover: requiredBoolean(row.is_cover, 'Gallery cover status'),
@@ -229,7 +315,17 @@ export function toGallerySubmissionRecord(
     'Gallery submission storage path',
   );
 
+  const thumbnailStoragePath = nullableString(
+    row.thumbnail_storage_path,
+    'Gallery submission thumbnail storage path',
+  );
+
   validateSubmissionImagePath(storagePath, contributorId);
+  validateSubmissionThumbnailPath(
+    storagePath,
+    contributorId,
+    thumbnailStoragePath,
+  );
 
   const reviewStatus = requiredString(
     row.review_status,
@@ -256,6 +352,7 @@ export function toGallerySubmissionRecord(
     id: submissionId,
     contributor_master_member_id: contributorId,
     storage_path: storagePath,
+    thumbnail_storage_path: thumbnailStoragePath,
     title: requiredString(row.title, 'Gallery submission title'),
     description: requiredString(row.description, 'Gallery submission description', true),
     photo_date: nullableDate(row.photo_date, 'Gallery submission photo date'),

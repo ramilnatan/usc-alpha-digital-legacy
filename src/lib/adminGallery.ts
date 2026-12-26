@@ -8,8 +8,13 @@ import {
 
 import {
   createAdminGalleryImagePath,
+  createAdminGalleryThumbnailPath,
+  createGalleryItemThumbnailPath,
   uploadGalleryImage,
+  uploadGalleryThumbnail,
 } from '@/lib/galleryStorage';
+
+import { createGalleryThumbnail } from '@/lib/galleryThumbnails';
 
 import {
   toGalleryAlbumRecord,
@@ -45,7 +50,253 @@ function errorMessage(error: unknown): string {
     ? error.message
     : 'An unexpected Gallery management error occurred.';
 }
+async function loadAllAdminGalleryItems(): Promise<GalleryItemRecord[]> {
+  const pageSize = 500;
+  const allItems: GalleryItemRecord[] = [];
 
+  for (let from = 0; ; from += pageSize) {
+    const { data, error } = await supabase
+      .from('gallery_items')
+      .select(GALLERY_ITEM_SELECT)
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(from, from + pageSize - 1);
+
+    if (error) {
+      throw new Error(
+        `Could not load Gallery photographs for thumbnail processing: ${error.message}`,
+      );
+    }
+
+    if (!Array.isArray(data)) {
+      throw new Error(
+        'The Gallery returned an unexpected response while loading photographs for thumbnail processing.',
+      );
+    }
+
+    allItems.push(...data.map(toGalleryItemRecord));
+
+    if (data.length < pageSize) {
+      return allItems;
+    }
+  }
+}
+
+
+export interface AdminGalleryThumbnailBackfillProgress {
+  completed: number;
+  total: number;
+  currentTitle: string | null;
+}
+
+export interface AdminGalleryThumbnailBackfillFailure {
+  itemId: string;
+  title: string;
+  message: string;
+}
+
+export interface AdminGalleryThumbnailBackfillResult {
+  total: number;
+  generated: number;
+  alreadyPresent: number;
+  skipped: number;
+  failures: AdminGalleryThumbnailBackfillFailure[];
+}
+
+async function inspectExistingGalleryThumbnail(
+  storagePath: string,
+): Promise<{ available: boolean; message: string | null }> {
+  const { data, error } = await supabase.storage
+    .from(GALLERY_MEDIA_BUCKET)
+    .info(storagePath);
+
+  if (error) {
+    return {
+      available: false,
+      message: error.message,
+    };
+  }
+
+  if (!data) {
+    return {
+      available: false,
+      message: 'Storage returned no thumbnail metadata.',
+    };
+  }
+
+  if (
+    data.contentType?.toLowerCase() !== 'image/webp'
+    || typeof data.size !== 'number'
+    || !Number.isFinite(data.size)
+    || data.size <= 0
+  ) {
+    throw new Error(
+      'An object already exists at the expected thumbnail path, but its metadata does not identify a nonempty WebP image. The existing object was not overwritten.',
+    );
+  }
+
+  return {
+    available: true,
+    message: null,
+  };
+}
+
+async function processAdminGalleryItemThumbnail(
+  item: GalleryItemRecord,
+): Promise<'GENERATED' | 'EXISTING' | 'SKIPPED'> {
+  const thumbnailStoragePath = createGalleryItemThumbnailPath(
+    item.album_id,
+    item.storage_path,
+  );
+
+  const hasRegisteredPath = item.thumbnail_storage_path !== null;
+
+  if (
+    hasRegisteredPath
+    && item.thumbnail_storage_path !== thumbnailStoragePath
+  ) {
+    throw new Error(
+      'The registered thumbnail path does not match the expected path for this photograph.',
+    );
+  }
+
+  let initialInspection: {
+    available: boolean;
+    message: string | null;
+  } = {
+    available: false,
+    message: 'The thumbnail path has not yet been registered.',
+  };
+
+  if (hasRegisteredPath) {
+    initialInspection = await inspectExistingGalleryThumbnail(
+      thumbnailStoragePath,
+    );
+
+    if (initialInspection.available) {
+      return 'EXISTING';
+    }
+  }
+
+  const { data: originalBlob, error: downloadError } = await supabase.storage
+    .from(GALLERY_MEDIA_BUCKET)
+    .download(item.storage_path);
+
+  if (downloadError) {
+    throw new Error(
+      `Could not download the original photograph: ${downloadError.message}`,
+    );
+  }
+
+  if (!originalBlob || originalBlob.size <= 0) {
+    throw new Error('The original photograph is empty or unavailable.');
+  }
+
+  const thumbnail = await createGalleryThumbnail(originalBlob);
+
+  if (!thumbnail) {
+    if (hasRegisteredPath) {
+      throw new Error(
+        `The registered thumbnail could not be verified, and a replacement WebP could not be generated. The original remains untouched. ${initialInspection.message ?? ''}`,
+      );
+    }
+
+    return 'SKIPPED';
+  }
+
+  // Register the deterministic path before Storage insertion.
+  if (!hasRegisteredPath) {
+    const { data, error } = await supabase.rpc(
+      'register_gallery_item_thumbnail',
+      {
+        p_gallery_item_id: item.id,
+        p_thumbnail_storage_path: thumbnailStoragePath,
+      },
+    );
+
+    if (error) {
+      throw new Error(
+        `Could not register the thumbnail path: ${error.message}`,
+      );
+    }
+
+    if (data !== thumbnailStoragePath) {
+      throw new Error(
+        'The database did not confirm the expected thumbnail storage path.',
+      );
+    }
+  }
+
+  try {
+    await uploadGalleryThumbnail(thumbnailStoragePath, thumbnail);
+    return 'GENERATED';
+  } catch (uploadError) {
+    // Never overwrite. Check whether a valid object already exists.
+    const verification = await inspectExistingGalleryThumbnail(
+      thumbnailStoragePath,
+    );
+
+    if (verification.available) {
+      return 'EXISTING';
+    }
+
+    throw new Error(
+      `Thumbnail upload failed: ${errorMessage(uploadError)}. A follow-up Storage check could not confirm a valid existing WebP: ${verification.message ?? 'No metadata was available.'}`,
+    );
+  }
+}
+
+export async function backfillAdminGalleryThumbnails(
+  onProgress?: (
+    progress: AdminGalleryThumbnailBackfillProgress,
+  ) => void,
+): Promise<AdminGalleryThumbnailBackfillResult> {
+  const items = await loadAllAdminGalleryItems();
+
+  const result: AdminGalleryThumbnailBackfillResult = {
+    total: items.length,
+    generated: 0,
+    alreadyPresent: 0,
+    skipped: 0,
+    failures: [],
+  };
+
+  onProgress?.({
+    completed: 0,
+    total: items.length,
+    currentTitle: items[0]?.title ?? null,
+  });
+
+  for (let index = 0; index < items.length; index += 1) {
+    const item = items[index];
+
+    try {
+      const outcome = await processAdminGalleryItemThumbnail(item);
+
+      if (outcome === 'GENERATED') {
+        result.generated += 1;
+      } else if (outcome === 'EXISTING') {
+        result.alreadyPresent += 1;
+      } else {
+        result.skipped += 1;
+      }
+    } catch (error) {
+      result.failures.push({
+        itemId: item.id,
+        title: item.title,
+        message: errorMessage(error),
+      });
+    }
+
+    onProgress?.({
+      completed: index + 1,
+      total: items.length,
+      currentTitle: items[index + 1]?.title ?? null,
+    });
+  }
+
+  return result;
+}
 async function getNextDisplayOrder(albumId: string): Promise<number> {
   const { data, error } = await supabase
     .from('gallery_items')
@@ -79,10 +330,23 @@ export async function uploadAdminGalleryPhoto(
 
   const albumId = input.albumId;
   const storagePath = createAdminGalleryImagePath(albumId, input.file);
+
+  // Thumbnail generation is optional. The original remains the fallback.
+  let thumbnail: Blob | null = null;
+
+  try {
+    thumbnail = await createGalleryThumbnail(input.file);
+  } catch {
+    thumbnail = null;
+  }
+
+  const thumbnailStoragePath = thumbnail
+    ? createAdminGalleryThumbnailPath(albumId, storagePath)
+    : null;
+
   const displayOrder = await getNextDisplayOrder(albumId);
 
-  // Create the unpublished database row first.
-  // The existing Storage INSERT policy requires this path reference.
+  // Register both paths before Storage uploads.
   const { data, error } = await supabase
     .from('gallery_items')
     .insert({
@@ -90,6 +354,7 @@ export async function uploadAdminGalleryPhoto(
       title,
       description: input.description.trim(),
       storage_path: storagePath,
+      thumbnail_storage_path: thumbnailStoragePath,
       display_order: displayOrder,
       published: false,
       is_cover: false,
@@ -98,18 +363,19 @@ export async function uploadAdminGalleryPhoto(
     .single();
 
   if (error) {
-    throw new Error(`Could not create the unpublished photograph record: ${error.message}`);
+    throw new Error(
+      `Could not create the unpublished photograph record: ${error.message}`,
+    );
   }
 
   const draft = toGalleryItemRecord(data);
 
+  // The original upload remains mandatory.
   try {
     await uploadGalleryImage(storagePath, input.file);
   } catch (uploadError) {
     const originalMessage = errorMessage(uploadError);
 
-    // Storage deletion is allowed only after its Gallery Item
-    // reference has been removed.
     const { error: rowDeleteError } = await supabase
       .from('gallery_items')
       .delete()
@@ -121,9 +387,14 @@ export async function uploadAdminGalleryPhoto(
       );
     }
 
+    const pathsToRemove = [
+      storagePath,
+      ...(thumbnailStoragePath ? [thumbnailStoragePath] : []),
+    ];
+
     const { error: storageDeleteError } = await supabase.storage
       .from(GALLERY_MEDIA_BUCKET)
-      .remove([storagePath]);
+      .remove(pathsToRemove);
 
     if (storageDeleteError) {
       throw new Error(
@@ -134,7 +405,37 @@ export async function uploadAdminGalleryPhoto(
     throw new Error(originalMessage);
   }
 
-  // Publishing happens only after Storage confirms the upload.
+  // A failed thumbnail must not prevent publication of the original.
+  if (thumbnail && thumbnailStoragePath) {
+    try {
+      await uploadGalleryThumbnail(thumbnailStoragePath, thumbnail);
+    } catch (thumbnailError) {
+      const thumbnailMessage = errorMessage(thumbnailError);
+
+      const { data: clearedDraft, error: clearError } = await supabase
+        .from('gallery_items')
+        .update({ thumbnail_storage_path: null })
+        .eq('id', draft.id)
+        .eq('published', false)
+        .select('id')
+        .maybeSingle();
+
+      if (clearError || !clearedDraft) {
+        throw new Error(
+          `The original photograph was uploaded, but its thumbnail could not be uploaded and its database reference could not be cleared. It remains safely saved as an unpublished draft. ${thumbnailMessage}${clearError ? ` Reference cleanup failed: ${clearError.message}` : ''}`,
+        );
+      }
+
+      try {
+        await supabase.storage
+          .from(GALLERY_MEDIA_BUCKET)
+          .remove([thumbnailStoragePath]);
+      } catch {
+        // An unreferenced leftover remains private.
+      }
+    }
+  }
+
   const { data: publishedData, error: publishError } = await supabase
     .from('gallery_items')
     .update({ published: true })
@@ -157,7 +458,6 @@ export async function uploadAdminGalleryPhoto(
 
   return toGalleryItemRecord(publishedData);
 }
-
 export async function publishAdminGalleryDraft(
   itemId: string,
 ): Promise<GalleryItemRecord> {
@@ -201,12 +501,15 @@ export async function deleteAdminGalleryItem(
   // The database reference must be removed before Storage deletion.
   const { error: storageError } = await supabase.storage
     .from(GALLERY_MEDIA_BUCKET)
-    .remove([item.storage_path]);
+    .remove([
+      item.storage_path,
+      ...(item.thumbnail_storage_path ? [item.thumbnail_storage_path] : []),
+    ]);
 
   return {
     storageRemoved: !storageError,
     cleanupMessage: storageError
-      ? `The Gallery record was removed, but its Storage object needs cleanup: ${storageError.message}`
+      ? `The Gallery record was removed, but its Storage objects need cleanup: ${storageError.message}`
       : null,
   };
 }

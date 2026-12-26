@@ -97,19 +97,41 @@ function MemberGallerySection({
 
   const requestedStoragePaths = useMemo(() => {
     const coverPaths = albumCards.flatMap(({ coverItem }) =>
-      coverItem ? [coverItem.storage_path] : [],
+      coverItem
+        ? [
+            coverItem.storage_path,
+            ...(coverItem.thumbnail_storage_path
+              ? [coverItem.thumbnail_storage_path]
+              : []),
+          ]
+        : [],
     );
+
+    const selectedItemPaths = selectedAlbumItems.flatMap((item) => [
+      item.storage_path,
+      ...(item.thumbnail_storage_path
+        ? [item.thumbnail_storage_path]
+        : []),
+    ]);
 
     return Array.from(new Set([
       ...coverPaths,
-      ...selectedAlbumItems.map((item) => item.storage_path),
+      ...selectedItemPaths,
     ]));
   }, [albumCards, selectedAlbumItems]);
 
   const {
     results: signedUrls,
+    isLoading: isSignedUrlLoading,
     loadError: signedUrlLoadError,
+    refresh: refreshSignedUrls,
   } = useGallerySignedUrls(requestedStoragePaths);
+
+  const hasSignedUrlErrors =
+    signedUrlLoadError !== null
+    || Array.from(signedUrls.values()).some(
+      (result) => result.error !== null,
+    );
 
   const activeImage = activeImageIndex === null
     ? null
@@ -280,14 +302,21 @@ function MemberGallerySection({
           </div>
         )}
 
-        {signedUrlLoadError && (
-          <p
+        {hasSignedUrlErrors && (
+          <div
             className="member-gallery-feedback member-gallery-feedback-error"
             role="status"
           >
-            Some photographs could not be loaded securely. You can refresh the
-            archive to try again.
-          </p>
+            <span>Some photograph previews could not be loaded securely.</span>
+            <button
+              type="button"
+              className="admin-action-btn"
+              onClick={() => void refreshSignedUrls()}
+              disabled={isSignedUrlLoading}
+            >
+              Retry previews
+            </button>
+          </div>
         )}
 
         {isLoading && albums.length === 0 && !loadError ? (
@@ -430,8 +459,11 @@ function MemberGallerySection({
 
             <div className="member-gallery-grid">
               {selectedAlbumItems.map((record, index) => {
-                const imageUrl =
-                  signedUrls.get(record.storage_path)?.signedUrl ?? null;
+                const imageUrl = (
+                  record.thumbnail_storage_path
+                    ? signedUrls.get(record.thumbnail_storage_path)?.signedUrl
+                    : null
+                ) ?? signedUrls.get(record.storage_path)?.signedUrl ?? null;
 
                 return (
                   <button
@@ -482,7 +514,11 @@ function MemberGallerySection({
           <div className="member-gallery-album-grid">
             {albumCards.map(({ album, items: albumItems, coverItem }) => {
               const coverUrl = coverItem
-                ? signedUrls.get(coverItem.storage_path)?.signedUrl ?? null
+                ? (
+                    coverItem.thumbnail_storage_path
+                      ? signedUrls.get(coverItem.thumbnail_storage_path)?.signedUrl
+                      : null
+                  ) ?? signedUrls.get(coverItem.storage_path)?.signedUrl ?? null
                 : null;
 
               return (

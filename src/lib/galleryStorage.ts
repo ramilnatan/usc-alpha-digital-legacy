@@ -17,6 +17,11 @@ const ADMIN_GALLERY_PATH_PATTERN =
 const GALLERY_SUBMISSION_PATH_PATTERN =
   /^gallery\/submissions\/([0-9a-fA-F-]{36})\/([0-9a-fA-F-]{36})\.(jpg|jpeg|png|webp)$/i;
 
+const ADMIN_GALLERY_THUMBNAIL_PATH_PATTERN =
+  /^gallery\/([0-9a-fA-F-]{36})\/thumbnails\/([0-9a-fA-F-]{36})\.webp$/i;
+
+const GALLERY_SUBMISSION_THUMBNAIL_PATH_PATTERN =
+  /^gallery\/submissions\/([0-9a-fA-F-]{36})\/thumbnails\/([0-9a-fA-F-]{36})\.webp$/i;
 function validateUuid(value: string, label: string): void {
   if (!UUID_PATTERN.test(value)) {
     throw new Error(`The ${label} is invalid.`);
@@ -43,6 +48,20 @@ function getFileExtension(file: File): string {
 }
 
 function validateGalleryStoragePath(storagePath: string): string {
+  const adminThumbnailMatch =
+    ADMIN_GALLERY_THUMBNAIL_PATH_PATTERN.exec(storagePath);
+
+  if (adminThumbnailMatch) {
+    return 'webp';
+  }
+
+  const submissionThumbnailMatch =
+    GALLERY_SUBMISSION_THUMBNAIL_PATH_PATTERN.exec(storagePath);
+
+  if (submissionThumbnailMatch) {
+    return 'webp';
+  }
+
   const adminMatch = ADMIN_GALLERY_PATH_PATTERN.exec(storagePath);
 
   if (adminMatch) {
@@ -58,7 +77,58 @@ function validateGalleryStoragePath(storagePath: string): string {
 
   throw new Error('The Gallery image storage path is invalid.');
 }
+export function createAdminGalleryThumbnailPath(
+  albumId: string,
+  originalStoragePath: string,
+): string {
+  validateUuid(albumId, 'Gallery album ID');
 
+  const match = ADMIN_GALLERY_PATH_PATTERN.exec(originalStoragePath);
+
+  if (
+    !match
+    || match[1].toLowerCase() !== albumId.toLowerCase()
+  ) {
+    throw new Error('The original Gallery image path is invalid for this album.');
+  }
+
+  validateUuid(match[2], 'Gallery image ID');
+
+  return (
+    'gallery/'
+    + albumId.toLowerCase()
+    + '/thumbnails/'
+    + match[2].toLowerCase()
+    + '.webp'
+  );
+}
+
+export function createGallerySubmissionThumbnailPath(
+  masterMemberId: string,
+  originalStoragePath: string,
+): string {
+  validateUuid(masterMemberId, 'Master Member ID');
+
+  const match =
+    GALLERY_SUBMISSION_PATH_PATTERN.exec(originalStoragePath);
+
+  if (
+    !match
+    || match[1].toLowerCase() !== masterMemberId.toLowerCase()
+  ) {
+    throw new Error('The original submission image path is invalid for this member.');
+  }
+
+  validateUuid(match[2], 'Gallery image ID');
+
+  return (
+    'gallery/submissions/'
+    + masterMemberId.toLowerCase()
+    + '/thumbnails/'
+    + match[2].toLowerCase()
+    + '.webp'
+  );
+}
 export function createAdminGalleryImagePath(
   albumId: string,
   file: File,
@@ -81,10 +151,76 @@ export function createGallerySubmissionImagePath(
   return `gallery/submissions/${masterMemberId.toLowerCase()}/${crypto.randomUUID()}.${extension}`;
 }
 
+export function createGalleryItemThumbnailPath(
+  albumId: string,
+  originalStoragePath: string,
+): string {
+  validateUuid(albumId, 'Gallery album ID');
+
+  if (ADMIN_GALLERY_PATH_PATTERN.test(originalStoragePath)) {
+    return createAdminGalleryThumbnailPath(
+      albumId,
+      originalStoragePath,
+    );
+  }
+
+  const submissionMatch =
+    GALLERY_SUBMISSION_PATH_PATTERN.exec(originalStoragePath);
+
+  if (submissionMatch) {
+    return createGallerySubmissionThumbnailPath(
+      submissionMatch[1],
+      originalStoragePath,
+    );
+  }
+
+  throw new Error('The Gallery item original image path is invalid.');
+}
+export async function uploadGalleryThumbnail(
+  storagePath: string,
+  thumbnail: Blob,
+): Promise<void> {
+  const isValidThumbnailPath =
+    ADMIN_GALLERY_THUMBNAIL_PATH_PATTERN.test(storagePath)
+    || GALLERY_SUBMISSION_THUMBNAIL_PATH_PATTERN.test(storagePath);
+
+  if (!isValidThumbnailPath) {
+    throw new Error('The Gallery thumbnail storage path is invalid.');
+  }
+
+  if (
+    typeof Blob === 'undefined'
+    || !(thumbnail instanceof Blob)
+    || thumbnail.type.toLowerCase() !== 'image/webp'
+    || thumbnail.size <= 0
+    || thumbnail.size > MAX_GALLERY_IMAGE_SIZE_BYTES
+  ) {
+    throw new Error('Please provide a valid WebP Gallery thumbnail.');
+  }
+
+  const { error } = await supabase.storage
+    .from(GALLERY_MEDIA_BUCKET)
+    .upload(storagePath, thumbnail, {
+      cacheControl: '3600',
+      contentType: 'image/webp',
+      upsert: false,
+    });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+}
 export async function uploadGalleryImage(
   storagePath: string,
   file: File,
 ): Promise<void> {
+  if (
+    ADMIN_GALLERY_THUMBNAIL_PATH_PATTERN.test(storagePath)
+    || GALLERY_SUBMISSION_THUMBNAIL_PATH_PATTERN.test(storagePath)
+  ) {
+    throw new Error('Use the dedicated Gallery thumbnail upload function.');
+  }
+
   const pathExtension = validateGalleryStoragePath(storagePath);
   const fileExtension = getFileExtension(file);
 

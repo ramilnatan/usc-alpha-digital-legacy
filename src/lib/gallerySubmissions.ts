@@ -8,8 +8,12 @@ import { supabase } from '@/lib/supabase';
 
 import {
   createGallerySubmissionImagePath,
+  createGallerySubmissionThumbnailPath,
   uploadGalleryImage,
+  uploadGalleryThumbnail,
 } from '@/lib/galleryStorage';
+
+import { createGalleryThumbnail } from '@/lib/galleryThumbnails';
 
 const UUID_PATTERN =
   /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
@@ -173,7 +177,7 @@ export async function submitGalleryPhoto(
 ): Promise<GallerySubmissionResult> {
   validateSubmissionInput(input);
 
-  // Resolve the permanent identity from the signed-in account.
+  // Resolve permanent identity from the signed-in account.
   // No member UUID is accepted from browser form input.
   const masterMemberId = await getCurrentMasterMemberId();
 
@@ -182,12 +186,56 @@ export async function submitGalleryPhoto(
     input.file,
   );
 
-  // Member workflow: upload first, then register through the protected RPC.
+  // Thumbnail generation is optional. The original is always retained.
+  let thumbnail: Blob | null = null;
+
+  try {
+    thumbnail = await createGalleryThumbnail(input.file);
+  } catch {
+    thumbnail = null;
+  }
+
+  const proposedThumbnailStoragePath = thumbnail
+    ? createGallerySubmissionThumbnailPath(masterMemberId, storagePath)
+    : null;
+
+  // The original upload remains mandatory.
   await uploadGalleryImage(storagePath, input.file);
+
+  // A thumbnail failure must not prevent the member from submitting.
+  let uploadedThumbnailStoragePath: string | null = null;
+
+  if (thumbnail && proposedThumbnailStoragePath) {
+    try {
+      await uploadGalleryThumbnail(
+        proposedThumbnailStoragePath,
+        thumbnail,
+      );
+
+      uploadedThumbnailStoragePath = proposedThumbnailStoragePath;
+    } catch {
+      // The upload may have reached Storage despite returning an error.
+      // Attempt cleanup while the thumbnail remains unreferenced.
+      try {
+        const { error: cleanupError } = await supabase.storage
+          .from(GALLERY_MEDIA_BUCKET)
+          .remove([proposedThumbnailStoragePath]);
+
+        if (cleanupError) {
+          // Any leftover remains private and unreferenced.
+        }
+      } catch {
+        // Cleanup is best-effort; preserve the original submission.
+      }
+
+      // Register the original-only submission through V2.
+      uploadedThumbnailStoragePath = null;
+    }
+  }
 
   try {
     const { data, error } = await supabase.rpc(
-      'submit_gallery_submission',
+      'submit_gallery_submission_v2',
       {
         p_storage_path: storagePath,
         p_title: input.title.trim(),
@@ -198,6 +246,7 @@ export async function submitGalleryPhoto(
         p_people_or_subjects: input.peopleOrSubjects.trim(),
         p_location: input.location.trim() || null,
         p_source_note: input.sourceNote.trim() || null,
+        p_thumbnail_storage_path: uploadedThumbnailStoragePath,
       },
     );
 
@@ -211,9 +260,8 @@ export async function submitGalleryPhoto(
 
     return { submissionId: data };
   } catch (error) {
-    // Resolve uncertain RPC outcomes with one lookup by unique Storage path.
-    // Members have no direct Storage delete permission, so never attempt
-    // unauthorized cleanup or delete a possibly referenced object.
+    // Resolve uncertain RPC outcomes using the unique original Storage path.
+    // Never delete an uploaded object when registration may have succeeded.
     const message = getErrorMessage(error);
     const existingId = await findExistingSubmissionId(storagePath);
 
@@ -226,10 +274,6 @@ export async function submitGalleryPhoto(
     );
   }
 }
-
-
-
-
 export interface GallerySubmissionRemovalResult {
   storageRemoved: boolean;
   storageCleanupError: string | null;
@@ -238,6 +282,36 @@ export interface GallerySubmissionRemovalResult {
 const GALLERY_SUBMISSION_STORAGE_PATH_PATTERN =
   /^gallery\/submissions\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\.(jpg|jpeg|png|webp)$/i;
 
+const GALLERY_SUBMISSION_THUMBNAIL_STORAGE_PATH_PATTERN =
+  /^gallery\/submissions\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\/thumbnails\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})\.webp$/i;
+
+function validateOwnedSubmissionThumbnailStoragePath(
+  storagePath: string,
+  thumbnailStoragePath: string | null,
+  masterMemberId: string,
+): void {
+  if (thumbnailStoragePath === null) return;
+
+  const originalMatch =
+    GALLERY_SUBMISSION_STORAGE_PATH_PATTERN.exec(storagePath);
+
+  const thumbnailMatch =
+    GALLERY_SUBMISSION_THUMBNAIL_STORAGE_PATH_PATTERN.exec(
+      thumbnailStoragePath,
+    );
+
+  if (
+    !originalMatch
+    || !thumbnailMatch
+    || originalMatch[1].toLowerCase() !== masterMemberId.toLowerCase()
+    || thumbnailMatch[1].toLowerCase() !== masterMemberId.toLowerCase()
+    || originalMatch[2].toLowerCase() !== thumbnailMatch[2].toLowerCase()
+  ) {
+    throw new Error(
+      'The thumbnail path could not be verified as belonging to this photograph. Please refresh your contributions and try again.',
+    );
+  }
+}
 function validateOwnedSubmissionStoragePath(
   storagePath: string,
   masterMemberId: string,
@@ -275,7 +349,7 @@ export async function removeMyGallerySubmission(
   // The database DELETE policy remains the final authorization boundary.
   const { data: submission, error: lookupError } = await supabase
     .from('gallery_submissions')
-    .select('storage_path')
+    .select('storage_path, thumbnail_storage_path')
     .eq('id', submissionId)
     .eq('contributor_master_member_id', masterMemberId)
     .in('review_status', ['PENDING', 'REJECTED'])
@@ -299,6 +373,16 @@ export async function removeMyGallerySubmission(
   }
 
   const storagePath = submission.storage_path;
+  const thumbnailStoragePath = submission.thumbnail_storage_path;
+
+  if (
+    thumbnailStoragePath !== null
+    && typeof thumbnailStoragePath !== 'string'
+  ) {
+    throw new Error(
+      'The contribution thumbnail path is invalid. Please contact an administrator.',
+    );
+  }
 
   // Validate ownership and path before removing the database record.
   validateOwnedSubmissionStoragePath(
@@ -306,9 +390,15 @@ export async function removeMyGallerySubmission(
     masterMemberId,
   );
 
+  validateOwnedSubmissionThumbnailStoragePath(
+    storagePath,
+    thumbnailStoragePath,
+    masterMemberId,
+  );
+
   // Recheck every eligibility condition during DELETE.
   // If an administrator approves first, this returns no row.
-  const { data: deletedSubmission, error: deleteError } = await supabase
+  const deleteQuery = supabase
     .from('gallery_submissions')
     .delete()
     .eq('id', submissionId)
@@ -316,9 +406,17 @@ export async function removeMyGallerySubmission(
     .eq('storage_path', storagePath)
     .in('review_status', ['PENDING', 'REJECTED'])
     .is('approved_gallery_item_id', null)
-    .is('approved_gallery_item_deleted_at', null)
-    .select('id')
-    .maybeSingle();
+    .is('approved_gallery_item_deleted_at', null);
+
+  // Ensure the thumbnail reference has not changed since the lookup.
+  const scopedDeleteQuery = thumbnailStoragePath === null
+    ? deleteQuery.is('thumbnail_storage_path', null)
+    : deleteQuery.eq('thumbnail_storage_path', thumbnailStoragePath);
+
+  const { data: deletedSubmission, error: deleteError } =
+    await scopedDeleteQuery
+      .select('id')
+      .maybeSingle();
 
   if (deleteError) {
     throw new Error(
@@ -338,7 +436,10 @@ export async function removeMyGallerySubmission(
   try {
     const { error: storageError } = await supabase.storage
       .from(GALLERY_MEDIA_BUCKET)
-      .remove([storagePath]);
+      .remove([
+        storagePath,
+        ...(thumbnailStoragePath ? [thumbnailStoragePath] : []),
+      ]);
 
     if (storageError) {
       return {
